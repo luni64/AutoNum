@@ -170,6 +170,37 @@
                 </ScrollViewer>
             </TabItem>
 
+            <TabItem Header="Bildgröße">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+                    <StackPanel Margin="12,0">
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,14" FontSize="12">
+							<Run FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource MahApps.Brushes.Accent}">
+								Größe des nummerierten Bildes
+							</Run>
+							<LineBreak/>
+							<Run>
+								Hier legen Sie fest, wie groß das Foto im nummerierten Bild (JPG oder PDF) höchstens wird. So bleiben die erzeugten Dateien auch bei hochauflösenden Scans handlich, etwa für E-Mail oder Forum. 24 Megapixel entsprechen etwa einem A3-Blatt mit 300 dpi. Ihre Originaldatei bleibt immer unverändert.
+							</Run>
+                        </TextBlock>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <TextBlock Text="Maximale Größe:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <mah:NumericUpDown Value="{Binding MaxImageMegapixels, Mode=TwoWay}"
+                                               Minimum="1" Maximum="500" Interval="1" NumericInputMode="Numbers"
+                                               Width="110" VerticalAlignment="Center"/>
+                            <TextBlock Text="Megapixel" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,14" FontSize="12">
+							<Run FontWeight="SemiBold">Achtung:</Run>
+							<Run>
+								Sehr hohe Werte können dazu führen, dass AutoNumber sehr langsam wird, Gesichter nicht mehr zuverlässig erkennt oder – abhängig vom verfügbaren Arbeitsspeicher – mit einer Fehlermeldung oder ganz ohne Meldung abstürzt. Ab etwa 200 Megapixeln ist mit Abstürzen zu rechnen. Auch die gespeicherten Dateien werden entsprechend groß.
+							</Run>
+                        </TextBlock>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <TabItem Header="Export">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
                     <StackPanel Margin="12,0">

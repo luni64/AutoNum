@@ -33,7 +33,7 @@ Oben im Fenster befindet sich die Menüleiste mit den Menüs **Datei** und **Hil
 
 Jeder Block rechts hat ein Augen-Symbol zum Ein-/Ausblenden und ein Zahnrad-Symbol zum Formatieren.
 
-Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportieren (siehe [Kapitel 4](#4-bild-öffnen) und [Kapitel 9](#9-speichern--export)) sowie den Zugang zu den **Einstellungen** (siehe [Kapitel 10](#10-einstellungen)). Das Menü **Hilfe** verlinkt auf dieses Handbuch und öffnet die Protokolldatei (siehe [10.5](#105-protokoll)).
+Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportieren (siehe [Kapitel 4](#4-bild-öffnen) und [Kapitel 9](#9-speichern--export)) sowie den Zugang zu den **Einstellungen** (siehe [Kapitel 10](#10-einstellungen)). Das Menü **Hilfe** verlinkt auf dieses Handbuch und öffnet die Protokolldatei (siehe [10.6](#106-protokoll)).
 
 ![Hauptfenster – Gesamtansicht](Pictures/02_oberflaeche_gesamt.png)
 
@@ -55,6 +55,7 @@ Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportiere
 - Wählen Sie **Datei → Öffnen...**.
 - Unterstützte Formate: JPG, PDF, PNG, TIFF, BMP, GIF.
 - Nach dem Öffnen startet die Gesichtserkennung automatisch (sofern in den Einstellungen aktiviert).
+- Sehr große Fotos und Scans werden beim Öffnen auf die in den Einstellungen festgelegte Größe gebracht (Standard: 24 Megapixel, siehe [10.4](#104-bildgröße)). Ihre Originaldatei bleibt dabei unverändert.
 - Bereits mit AutoNumber bearbeitete JPG- oder PDF-Dateien können ebenfalls hier geöffnet werden – Layout, Sichtbarkeit und Schriftgrößen werden dabei wiederhergestellt (siehe [Kapitel 9](#9-speichern--export)).
 
 ![Datei-Menü mit Öffnen](Pictures/04_bild_oeffnen.png)
@@ -208,7 +209,7 @@ Das Menü **Datei** bietet zwei Speichern-Befehle, die sich wie in den meisten a
 ### 9.2 Speichern unter...
 
 - Öffnet den Standard-Speichern-Dialog von Windows. Sie wählen Ort und Dateinamen frei; das Format ergibt sich aus der gewählten Dateiendung (`.jpg` oder `.pdf`).
-- Welches Format im Dialog vorausgewählt ist, legen Sie in den Einstellungen fest (siehe [10.4](#104-export), „Standardformat“).
+- Welches Format im Dialog vorausgewählt ist, legen Sie in den Einstellungen fest (siehe [10.5](#105-export), „Standardformat“).
 - Die Original-Bilddatei wird unter keinen Umständen verändert oder überschrieben – ein Speichern unter dem Originalnamen wird von AutoNumber verweigert.
 - In beiden Formaten (JPG und PDF) werden zusätzlich unsichtbar Bearbeitungsdaten eingebettet, sodass sich die gespeicherte Datei später in AutoNumber erneut öffnen und weiterbearbeiten lässt (siehe [9.5](#95-wieder-öffnen-zur-bearbeitung)).
 
@@ -236,7 +237,7 @@ In den Einstellungen (Tab **Export**) können Sie zusätzlich ein Suffix festleg
 
 ## 10. Einstellungen
 
-Über **Datei → Einstellungen...** öffnen Sie die **Einstellungen**. Der Dialog ist in vier Tabs gegliedert. Die hier festgelegten Werte sind Standardwerte für neue Bilder und überschreiben nie die Werte eines bereits bearbeiteten (gespeicherten) Bildes.
+Über **Datei → Einstellungen...** öffnen Sie die **Einstellungen**. Der Dialog ist in sechs Tabs gegliedert. Die hier festgelegten Werte sind Standardwerte für neue Bilder und überschreiben nie die Werte eines bereits bearbeiteten (gespeicherten) Bildes.
 
 Für die meisten Nutzer reichen die mitgelieferten Standardwerte aus – ein Blick in die Einstellungen lohnt sich vor allem, wenn Sie viele ähnliche Fotos in Serie bearbeiten und einmalig eigene Standardgrößen/-farben festlegen möchten.
 
@@ -257,7 +258,7 @@ Unter der Namensliste legen Sie außerdem die **Position der Namensliste** (unte
 Der Button **„Auf das aktuelle Bild anwenden"** überträgt alle hier eingestellten Standardwerte sofort auf das gerade geöffnete Bild.
 
 ![Einstellungen – Tab Formatierung](Pictures/10a_einstellungen_formatierung.png)
-<!-- Zeigt: Formatierung-Tab mit den Schriftgrößen-/Farbreglern für Nummern, Titel, Beschreibung, Bild-ID, Namensliste sowie Position und Breite der Namensliste. Screenshot für V2.5 neu aufgenommen (fünf Reiter). -->
+<!-- Zeigt: Formatierung-Tab mit den Schriftgrößen-/Farbreglern für Nummern, Titel, Beschreibung, Bild-ID, Namensliste sowie Position und Breite der Namensliste. Screenshot für V2.5.1 neu aufgenommen (sechs Reiter). -->
 
 ### 10.2 Sichtbarkeit
 
@@ -271,7 +272,7 @@ Legt fest, welche Elemente bei neu geöffneten Bildern standardmäßig sichtbar 
 Diese Einstellungen wirken sich nur auf neue Bilder aus; die Sichtbarkeit lässt sich pro Bild jederzeit über die Augen-Symbole im Text-/Listenbereich individuell anpassen. Der Button **„Anwenden"** überträgt die gewählten Standardwerte sofort auf das gerade geöffnete Bild.
 
 ![Einstellungen – Tab Sichtbarkeit](Pictures/10b_einstellungen_sichtbarkeit.png)
-<!-- Zeigt: Sichtbarkeit-Tab mit den vier Toggle-Switches. Screenshot für V2.5 neu aufgenommen (fünf Reiter). -->
+<!-- Zeigt: Sichtbarkeit-Tab mit den vier Toggle-Switches. Screenshot für V2.5.1 neu aufgenommen (sechs Reiter). -->
 
 ### 10.3 Erkennung
 
@@ -288,9 +289,26 @@ Die Gesichtserkennung läuft vollständig lokal auf Ihrem Rechner: Es werden kei
 Für Nutzer mit technischem Interesse: eine ausführliche Erklärung des Verfahrens findet sich im offiziellen [OpenCV-Beitrag zu YuNet](https://docs.opencv.org/4.x/df/d20/classcv_1_1FaceDetectorYN.html).
 
 ![Einstellungen – Tab Erkennung](Pictures/10c_einstellungen_erkennung.png)
-<!-- Zeigt: Erkennung-Tab mit Gesichts-/Reihenerkennung-Toggles, 3x3-Anker-Raster und dem Schalter "Mit der untersten Reihe beginnen" (ohne "Neu Erkennen"-Button). Screenshot für V2.5 neu aufgenommen (fünf Reiter). -->
+<!-- Zeigt: Erkennung-Tab mit Gesichts-/Reihenerkennung-Toggles, 3x3-Anker-Raster und dem Schalter "Mit der untersten Reihe beginnen" (ohne "Neu Erkennen"-Button). Screenshot für V2.5.1 neu aufgenommen (sechs Reiter). -->
 
-### 10.4 Export
+### 10.4 Bildgröße
+
+Hier legen Sie fest, wie groß das Foto im nummerierten Bild (JPG oder PDF) höchstens wird.
+
+- **Maximale Größe:** Wert in Megapixeln (1–500, Standard: **24**). 24 Megapixel entsprechen etwa einem A3-Blatt mit 300 dpi – zum Erkennen der Personen reicht das auch bei großen Gruppenfotos gut aus.
+
+Ist ein Foto oder Scan größer als dieser Wert, bringt AutoNumber es **beim Öffnen** auf diese Größe und arbeitet anschließend nur noch mit dem verkleinerten Bild: Vorschau, Gesichtserkennung und das gespeicherte JPG/PDF haben alle diese Größe. So bleiben die erzeugten Dateien auch bei hochauflösenden Archivscans handlich (etwa für E-Mail oder Forum), und das Programm arbeitet flüssig. **Ihre Originaldatei bleibt immer unverändert.** Fotos, die kleiner sind als der eingestellte Wert, werden nicht verändert.
+
+Wenn Sie Fotos einer hochauflösenden Kamera (z. B. 45 oder 60 Megapixel) in voller Größe nummerieren möchten, stellen Sie einen entsprechend höheren Wert ein.
+
+**Achtung:** Sehr hohe Werte können dazu führen, dass AutoNumber sehr langsam wird, Gesichter nicht mehr zuverlässig erkennt oder – abhängig vom verfügbaren Arbeitsspeicher – mit einer Fehlermeldung oder ganz ohne Meldung abstürzt. Ab etwa 200 Megapixeln ist mit Abstürzen zu rechnen. Auch die gespeicherten Dateien werden entsprechend groß.
+
+Die Einstellung gilt für neu geöffnete Fotos. Bereits mit AutoNumber gespeicherte JPG- oder PDF-Dateien werden immer in ihrer gespeicherten Größe geöffnet, unabhängig vom hier eingestellten Wert.
+
+![Einstellungen – Tab Bildgröße](Pictures/10f_einstellungen_bildgroesse.png)
+<!-- Zeigt: Bildgröße-Tab mit dem Zahlenfeld "Maximale Größe" (24 Megapixel) und dem Warnhinweis. Screenshot für V2.5.1 aufgenommen. -->
+
+### 10.5 Export
 
 - **Standardformat für „Speichern unter“:** JPG oder PDF – legt fest, welches Format im Speichern-unter-Dialog vorausgewählt ist (siehe [9.2](#92-speichern-unter)).
 - **Suffix für gespeicherte Dateien:** wird beim Speichern automatisch an den Dateinamen angehängt (Standard: `_num`), z. B. auch `revision_01` oder leer für kein Suffix.
@@ -298,9 +316,9 @@ Für Nutzer mit technischem Interesse: eine ausführliche Erklärung des Verfahr
 - **CSV (Excel) Daten** / **JSON Daten:** aktiviert den zusätzlichen Metadaten-Export beim Speichern (siehe [Kapitel 11](#11-csvjson-metadaten-export)).
 
 ![Einstellungen – Tab Export](Pictures/10d_einstellungen_export.png)
-<!-- Zeigt: Export-Tab mit Standardformat, Suffix, Ausgabeordner und den CSV/JSON-Schaltern. Screenshot für V2.5 neu aufgenommen (fünf Reiter). -->
+<!-- Zeigt: Export-Tab mit Standardformat, Suffix, Ausgabeordner und den CSV/JSON-Schaltern. Screenshot für V2.5.1 neu aufgenommen (sechs Reiter). -->
 
-### 10.5 Protokoll
+### 10.6 Protokoll
 
 AutoNumber hält die wichtigsten Schritte – geöffnete und gespeicherte Dateien, gefundene AutoNum-Daten, erkannte Gesichter, Warnungen und Fehler – in einer Protokolldatei fest. Sie enthält keine Bildinhalte oder Namen, nur Dateinamen und technische Angaben. Wenn etwas nicht wie erwartet funktioniert, hilft diese Datei bei der Fehlersuche: Bitte fügen Sie sie einer Fehlermeldung bei. Über **Hilfe → Protokolldatei öffnen** wird die aktuelle Datei im Standard-Texteditor geöffnet.
 
@@ -310,7 +328,7 @@ AutoNumber hält die wichtigsten Schritte – geöffnete und gespeicherte Dateie
 - **Speicherort der Protokolldatei:** leer lassen für den Standard-Speicherort `%AppData%\AutoNum\autonum.log`, oder über **Durchsuchen...** eine andere Datei wählen. Wird die Datei größer als etwa 1 MB, wird sie beim nächsten Programmstart als `autonum.log.1` beiseitegelegt und eine neue begonnen.
 
 ![Einstellungen – Tab Protokoll](Pictures/10e_einstellungen_protokoll.png)
-<!-- Zeigt: Protokoll-Tab mit dem Schalter "Protokoll schreiben" und dem Speicherort der Protokolldatei. Screenshot für V2.5 aufgenommen. -->
+<!-- Zeigt: Protokoll-Tab mit dem Schalter "Protokoll schreiben" und dem Speicherort der Protokolldatei. Screenshot für V2.5.1 neu aufgenommen (sechs Reiter). -->
 
 ---
 

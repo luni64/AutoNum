@@ -56,6 +56,22 @@ public class AppSettings
 
     /// <summary>Default width of a names table beside the photo, as a fraction of the photo width.</summary>
     public double DefaultNamesSideWidthScale { get; set; } = NamesSideWidth.Default;
+
+    /// <summary>
+    /// Largest photo the app works with, in megapixels. A bigger one is reduced to this size
+    /// when it is opened (<see cref="BitmapExtensions.ReduceIfOversized"/>), and display, face
+    /// detection and the saved JPG/PDF all use the reduced copy. Archive scans of several
+    /// hundred megapixels otherwise run into memory and library limits (the face detector
+    /// crashes natively above ~200 MP, WPF fails with UCEERR_RENDERTHREADFAILURE) without
+    /// making the numbered copy any more useful. 24 MP is about A3 at 300 dpi.
+    /// </summary>
+    public int MaxImageMegapixels { get; set; } = DefaultMaxImageMegapixels;
+
+    public const int DefaultMaxImageMegapixels = 24;
+    public const int MinMaxImageMegapixels = 1;
+    public const int MaxMaxImageMegapixels = 500;   // GDI+ fails beyond 2 GB of pixel data
+
+    public static int ClampMaxImageMegapixels(int value) => Math.Clamp(value, MinMaxImageMegapixels, MaxMaxImageMegapixels);
 }
 
 public static class AppSettingsStore
@@ -104,7 +120,7 @@ public static class AppSettingsStore
     {
         try
         {
-            settings.SchemaVersion = 11;
+            settings.SchemaVersion = 12;
             Directory.CreateDirectory(SettingsDirectory);
             var json = JsonSerializer.Serialize(settings, _jsonOptions);
             File.WriteAllText(SettingsPath, json);
@@ -118,7 +134,7 @@ public static class AppSettingsStore
 
     private static AppSettings CreateDefault() => new()
     {
-        SchemaVersion = 11,
+        SchemaVersion = 12,
         FaceDetectionEnabled = true,
         RowDetectionEnabled = true,
         DefaultFaceLabelAnchor = FaceLabelAnchor.BottomCenter,
@@ -166,6 +182,12 @@ public static class AppSettingsStore
             settings.DefaultNamesPlacement = NamesPlacement.Below;
             settings.DefaultNamesSideWidthScale = NamesSideWidth.Default;
             settings.SchemaVersion = 11;
+        }
+
+        if (settings.SchemaVersion < 12)
+        {
+            settings.MaxImageMegapixels = AppSettings.DefaultMaxImageMegapixels;
+            settings.SchemaVersion = 12;
         }
     }
 }

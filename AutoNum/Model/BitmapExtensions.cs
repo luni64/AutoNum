@@ -1,4 +1,6 @@
 ﻿using AutoNumber.Infrastructure;
+using Emgu.CV;
+using Emgu.CV.CvEnum;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -19,6 +21,71 @@ namespace AutoNumber.Model
         /// Decodes a bitmap from an in-memory file image. GDI+ keeps the stream alive internally.
         /// </summary>
         public static Bitmap LoadBitmapFromBytes(byte[] bytes) => new(new MemoryStream(bytes));
+
+        /// <summary>
+        /// Returns the bitmap itself if it has at most <paramref name="maxPixels"/> pixels (the
+        /// size limit from the settings, see <see cref="AppSettings.MaxImageMegapixels"/>);
+        /// otherwise a copy reduced to that size with the same aspect ratio, see
+        /// <see cref="ReduceTo"/>.
+        /// </summary>
+        public static Bitmap ReduceIfOversized(this Bitmap bitmap, long maxPixels)
+        {
+            long pixels = (long)bitmap.Width * bitmap.Height;
+            if (pixels <= maxPixels)
+            {
+                return bitmap;
+            }
+
+            double factor = Math.Sqrt((double)maxPixels / pixels);
+            return bitmap.ReduceTo(new Size(Math.Max(1, (int)(bitmap.Width * factor)), Math.Max(1, (int)(bitmap.Height * factor))));
+        }
+
+        /// <summary>
+        /// Returns a 24bpp copy of the bitmap scaled to <paramref name="size"/> and disposes the
+        /// source. Read the source's property items before calling this.
+        /// </summary>
+        public static Bitmap ReduceTo(this Bitmap bitmap, Size size)
+        {
+            var reduced = new Bitmap(size.Width, size.Height, PixelFormat.Format24bppRgb);
+            try
+            {
+                // Area-average straight from one locked pixel buffer into the other. Asking for
+                // 24bpp makes GDI+ normalize every source format (indexed, gray, 48bpp, ...).
+                var sourceData = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+                try
+                {
+                    var targetData = reduced.LockBits(new Rectangle(0, 0, reduced.Width, reduced.Height), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
+                    try
+                    {
+                        using var source = new Mat(bitmap.Height, bitmap.Width, DepthType.Cv8U, 3, sourceData.Scan0, sourceData.Stride);
+                        using var target = new Mat(reduced.Height, reduced.Width, DepthType.Cv8U, 3, targetData.Scan0, targetData.Stride);
+                        CvInvoke.Resize(source, target, target.Size, 0, 0, Inter.Area);
+                    }
+                    finally
+                    {
+                        reduced.UnlockBits(targetData);
+                    }
+                }
+                finally
+                {
+                    bitmap.UnlockBits(sourceData);
+                }
+
+                // Same physical size as the scan, at correspondingly fewer dots per inch
+                reduced.SetResolution(
+                    bitmap.HorizontalResolution * reduced.Width / bitmap.Width,
+                    bitmap.VerticalResolution * reduced.Height / bitmap.Height);
+            }
+            catch
+            {
+                reduced.Dispose();
+                throw;
+            }
+
+            AppLog.Info($"Open: {bitmap.Width}x{bitmap.Height} px ({(long)bitmap.Width * bitmap.Height / 1e6:0.#} MP) is above the size limit, reduced to {reduced.Width}x{reduced.Height} px");
+            bitmap.Dispose();
+            return reduced;
+        }
 
         /// <summary>
         /// Reads AutoNum metadata from the EXIF UserComment tag — the storage used by AutoNum

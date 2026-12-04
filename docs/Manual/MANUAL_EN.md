@@ -35,7 +35,7 @@ At the top of the window is the menu bar with the **File** and **Help** menus. B
 
 Every block on the right has an eye icon to show/hide it and a gear icon to format it.
 
-The **File** menu holds all actions for opening, saving, and exporting (see [Chapter 4](#4-opening-an-image) and [Chapter 9](#9-saving--export)) as well as access to **Settings** (see [Chapter 10](#10-settings)). The **Help** menu links to this manual and opens the log file (see [10.5](#105-log)).
+The **File** menu holds all actions for opening, saving, and exporting (see [Chapter 4](#4-opening-an-image) and [Chapter 9](#9-saving--export)) as well as access to **Settings** (see [Chapter 10](#10-settings)). The **Help** menu links to this manual and opens the log file (see [10.6](#106-log)).
 
 ![Main window – overview](Pictures/02_oberflaeche_gesamt.png)
 
@@ -57,6 +57,7 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 - Choose **File → Open...**.
 - Supported formats: JPG, PDF, PNG, TIFF, BMP, GIF.
 - Face detection starts automatically after opening (if enabled in Settings).
+- Very large photos and scans are brought down to the size set in Settings when they are opened (default: 24 megapixels, see [10.4](#104-image-size)). Your original file is never changed.
 - JPG or PDF files previously saved with AutoNumber can also be opened here – layout, visibility, and font sizes are restored (see [Chapter 9](#9-saving--export)).
 
 ![File menu with Open](Pictures/04_bild_oeffnen.png)
@@ -203,7 +204,7 @@ The **File** menu offers two save commands that behave like in most other applic
 ### 9.2 Save As...
 
 - Opens the standard Windows Save dialog. You choose the location and file name freely; the format follows the extension you pick (`.jpg` or `.pdf`).
-- Which format is preselected in the dialog is set in Settings (see [10.4](#104-export), "Default format").
+- Which format is preselected in the dialog is set in Settings (see [10.5](#105-export), "Default format").
 - The original image file is never modified or overwritten — AutoNumber refuses to save under the original name.
 - Both formats (JPG and PDF) additionally contain invisibly embedded editing data, so the saved file can later be reopened and edited again in AutoNumber (see [9.5](#95-reopening-for-editing)).
 
@@ -230,7 +231,7 @@ In Settings (tab **Export**) you can additionally set a suffix that AutoNumber a
 
 ## 10. Settings
 
-Open **Settings** via **File → Settings...**. The dialog is organized into four tabs. Values set here are defaults for new images and never override the values of an already-edited (saved) image.
+Open **Settings** via **File → Settings...**. The dialog is organized into six tabs. Values set here are defaults for new images and never override the values of an already-edited (saved) image.
 
 For most users the built-in defaults work fine – checking Settings is mainly worthwhile if you're processing a series of similar photos and want to set your own default sizes/colors once.
 
@@ -281,7 +282,23 @@ For technically interested users: a detailed explanation of the method is availa
 
 ![Settings – Detection tab](Pictures/10c_einstellungen_erkennung.png)
 
-### 10.4 Export
+### 10.4 Image Size
+
+This tab ("Bildgröße") sets how large the photo in the numbered picture (JPG or PDF) may become.
+
+- **Maximum size:** a value in megapixels (1–500, default: **24**). 24 megapixels is about an A3 sheet at 300 dpi — plenty for identifying people, even in large group photos.
+
+If a photo or scan is larger than this value, AutoNumber brings it down to this size **when it is opened** and works only with the reduced image from then on: the preview, face detection and the saved JPG/PDF all have this size. This keeps the generated files manageable even for high-resolution archive scans (for e-mail or a forum, say) and keeps the program responsive. **Your original file is never changed.** Photos smaller than the value are left as they are.
+
+If you want to number photos from a high-resolution camera (e.g. 45 or 60 megapixels) at full size, set a correspondingly higher value.
+
+**Caution:** Very high values can make AutoNumber very slow, make face detection unreliable, or — depending on the available memory — crash the program with an error message or without any message at all. Expect crashes from about 200 megapixels. The saved files grow accordingly, too.
+
+The setting applies to newly opened photos. JPG or PDF files already saved with AutoNumber always open at their saved size, whatever value is set here.
+
+![Settings – Image Size tab](Pictures/10f_einstellungen_bildgroesse.png)
+
+### 10.5 Export
 
 - **Default format for "Save As":** JPG or PDF — sets which format is preselected in the Save As dialog (see [9.2](#92-save-as)).
 - **Suffix for saved files:** automatically appended to the file name when saving (default: `_num`), e.g. also `revision_01` or empty for no suffix.
@@ -290,7 +307,7 @@ For technically interested users: a detailed explanation of the method is availa
 
 ![Settings – Export tab](Pictures/10d_einstellungen_export.png)
 
-### 10.5 Log
+### 10.6 Log
 
 AutoNumber records its main steps — files opened and saved, AutoNum data found, faces detected, warnings and errors — in a log file. It contains no image content or names, only file names and technical details. If something doesn't work as expected, this file helps with troubleshooting: please attach it to your bug report. **Help → Open log file** opens the current file in your default text editor.
 

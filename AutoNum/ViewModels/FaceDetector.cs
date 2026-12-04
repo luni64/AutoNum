@@ -11,49 +11,47 @@ namespace AutoNumber.ViewModels
         private const float NmsThreshold = 0.3f;
         private const int TopK = 5000;
 
-        private static FaceDetectorYN? _detector;
-        private static Size _detectorInputSize;
-
-        /// <summary>
-        /// Upper bound for the pixel count YuNet is run on; larger images are downscaled for
-        /// detection only (the returned rectangles are always in full-image coordinates).
-        /// The network runs at its input size and needs roughly 50 bytes of working memory per
-        /// pixel, and OpenCV's DNN module dies with a native access violation — which no .NET
-        /// handler can catch, so the app just vanishes — somewhere above 200 megapixels.
-        /// Huge scans also detect worse at full size, because the faces get bigger than
-        /// anything the model was trained on. 40 MP leaves ordinary camera photos untouched.
-        /// </summary>
-        private const long MaxDetectionPixels = 40_000_000;
+        // YuNet only finds faces up to a few hundred pixels wide, so one pass at full size
+        // misses the faces of a close-up portrait entirely. Further passes on copies shrunk by
+        // PyramidStep each time pick those up. A coarse pass only contributes faces that are
+        // large at its own scale (i.e. beyond what the finer pass before it handles reliably)
+        // and that the finer passes have not found already, so for ordinary group photos the
+        // result of the first pass stands.
+        private const int PyramidStep = 3;
+        private const int MinPyramidLongSide = 200;
+        private const float MinCoarseFaceWidth = 64f;
 
         static public List<Rectangle> Detect(Bitmap bitmap)
         {
-            using var fullMat = ToBgrMat(bitmap);
-            using var mat = LimitDetectionSize(fullMat);
-            EnsureDetector(new Size(mat.Width, mat.Height));
+            using var full = ToBgrMat(bitmap);
 
-            using var faces = new Mat();
-            _detector!.Detect(mat, faces);
+            // All rectangles are collected in full-image coordinates.
+            var found = DetectLevel(full);
 
-            return ExtractRectangles(faces, (float)fullMat.Width / mat.Width, (float)fullMat.Height / mat.Height);
-        }
-
-        /// <summary>
-        /// Returns the image to run the detector on: a downscaled copy when the image exceeds
-        /// <see cref="MaxDetectionPixels"/>, otherwise a header sharing the original's data.
-        /// </summary>
-        private static Mat LimitDetectionSize(Mat mat)
-        {
-            long pixels = (long)mat.Width * mat.Height;
-            if (pixels <= MaxDetectionPixels)
+            int longSide = Math.Max(full.Width, full.Height);
+            for (int divisor = PyramidStep; longSide / divisor >= MinPyramidLongSide; divisor *= PyramidStep)
             {
-                return new Mat(mat, new Rectangle(Point.Empty, mat.Size));
+                using var coarse = new Mat();
+                CvInvoke.Resize(full, coarse, new Size(Math.Max(1, full.Width / divisor), Math.Max(1, full.Height / divisor)), 0, 0, Inter.Area);
+                float scaleX = (float)full.Width / coarse.Width;
+                float scaleY = (float)full.Height / coarse.Height;
+
+                foreach (var face in DetectLevel(coarse))
+                {
+                    if (face.Width < MinCoarseFaceWidth)
+                    {
+                        continue;
+                    }
+
+                    var scaled = new RectangleF(face.X * scaleX, face.Y * scaleY, face.Width * scaleX, face.Height * scaleY);
+                    if (!found.Any(f => IsSameFace(f, scaled)))
+                    {
+                        found.Add(scaled);
+                    }
+                }
             }
 
-            var factor = Math.Sqrt((double)MaxDetectionPixels / pixels);
-            var size = new Size(Math.Max(1, (int)(mat.Width * factor)), Math.Max(1, (int)(mat.Height * factor)));
-            var small = new Mat();
-            CvInvoke.Resize(mat, small, size, 0, 0, Inter.Area);
-            return small;
+            return found.ConvertAll(Rectangle.Round);
         }
 
         /// <summary>
@@ -82,25 +80,16 @@ namespace AutoNumber.ViewModels
             return bgrMat;
         }
 
-        private static void EnsureDetector(Size inputSize)
+        /// <summary>Runs YuNet on one image (3-channel BGR) and returns the face rectangles in its pixels.</summary>
+        private static List<RectangleF> DetectLevel(Mat mat)
         {
-            if (_detector is not null && _detectorInputSize == inputSize)
-            {
-                return;
-            }
+            // The network is built for a fixed input size, so each level gets its own instance
+            // (the model is tiny; creating it is negligible next to the detection itself).
+            using var detector = new FaceDetectorYN(ModelPath, string.Empty, mat.Size, ScoreThreshold, NmsThreshold, TopK);
+            using var faces = new Mat();
+            detector.Detect(mat, faces);
 
-            _detector?.Dispose();
-            _detector = new FaceDetectorYN(ModelPath, string.Empty, inputSize, ScoreThreshold, NmsThreshold, TopK);
-            _detectorInputSize = inputSize;
-        }
-
-        /// <summary>
-        /// Converts the detector output into rectangles, scaled from detection-image to
-        /// full-image coordinates (both factors are 1 unless the image was downscaled).
-        /// </summary>
-        private static List<Rectangle> ExtractRectangles(Mat faces, float scaleX, float scaleY)
-        {
-            var result = new List<Rectangle>();
+            var result = new List<RectangleF>();
             if (faces.Rows == 0)
             {
                 return result;
@@ -109,14 +98,23 @@ namespace AutoNumber.ViewModels
             var data = (float[,])faces.GetData();
             for (int i = 0; i < faces.Rows; i++)
             {
-                result.Add(new Rectangle(
-                    (int)MathF.Round(data[i, 0] * scaleX),
-                    (int)MathF.Round(data[i, 1] * scaleY),
-                    (int)MathF.Round(data[i, 2] * scaleX),
-                    (int)MathF.Round(data[i, 3] * scaleY)));
+                result.Add(new RectangleF(data[i, 0], data[i, 1], data[i, 2], data[i, 3]));
             }
 
             return result;
+        }
+
+        /// <summary>Two detections are the same face when they cover most of the smaller one.</summary>
+        private static bool IsSameFace(RectangleF a, RectangleF b)
+        {
+            var overlap = RectangleF.Intersect(a, b);
+            if (overlap.IsEmpty)
+            {
+                return false;
+            }
+
+            float smaller = Math.Min(a.Width * a.Height, b.Width * b.Height);
+            return smaller > 0 && overlap.Width * overlap.Height > 0.5f * smaller;
         }
     }
 }

@@ -68,6 +68,7 @@ public class SettingsManager : BaseViewModel
         _logFilePath = _settings.LogFilePath ?? string.Empty;
         _namesPlacement = _settings.DefaultNamesPlacement;
         _namesSideWidthScale = NamesSideWidth.Clamp(_settings.DefaultNamesSideWidthScale);
+        _maxImageMegapixels = AppSettings.ClampMaxImageMegapixels(_settings.MaxImageMegapixels);
 
         // The log file can only be opened once the settings are known — this is that moment.
         LoggingError = AppLog.Configure(_loggingEnabled, _logFilePath);
@@ -191,6 +192,18 @@ public class SettingsManager : BaseViewModel
         set => SetProperty(ref _namesSideWidthScale, NamesSideWidth.Clamp(value));
     }
 
+    /// <summary>
+    /// Size limit for freshly opened photos in megapixels; larger ones are reduced to it on
+    /// open (see <see cref="AppSettings.MaxImageMegapixels"/>).
+    /// </summary>
+    public int MaxImageMegapixels
+    {
+        get => _maxImageMegapixels;
+        set => SetProperty(ref _maxImageMegapixels, AppSettings.ClampMaxImageMegapixels(value));
+    }
+
+    public long MaxImagePixels => MaxImageMegapixels * 1_000_000L;
+
     /// <summary>Whether the application log file is written (see <see cref="AppLog"/>).</summary>
     public bool LoggingEnabled
     {
@@ -258,6 +271,7 @@ public class SettingsManager : BaseViewModel
         LogFilePath = snapshot.LogFilePath;
         NamesPlacement = snapshot.NamesPlacement;
         NamesSideWidthScale = snapshot.NamesSideWidthScale;
+        MaxImageMegapixels = snapshot.MaxImageMegapixels;
     }
 
     private SettingsSnapshot CaptureSnapshot() => new(
@@ -266,7 +280,7 @@ public class SettingsManager : BaseViewModel
         SaveFileSuffix, UseCustomOutputFolder, OutputFolder,
         ExportCsvMetadata, ExportJsonMetadata, DefaultSaveFormat,
         LoggingEnabled, LogFilePath,
-        NamesPlacement, NamesSideWidthScale);
+        NamesPlacement, NamesSideWidthScale, MaxImageMegapixels);
 
     private sealed record SettingsSnapshot(
         ElementDefaults.Snapshot Labels,
@@ -287,7 +301,8 @@ public class SettingsManager : BaseViewModel
         bool LoggingEnabled,
         string LogFilePath,
         NamesPlacement NamesPlacement,
-        double NamesSideWidthScale);
+        double NamesSideWidthScale,
+        int MaxImageMegapixels);
 
     #endregion
 
@@ -336,6 +351,7 @@ public class SettingsManager : BaseViewModel
         _settings.LogFilePath = LogFilePath;
         _settings.DefaultNamesPlacement = NamesPlacement;
         _settings.DefaultNamesSideWidthScale = NamesSideWidthScale;
+        _settings.MaxImageMegapixels = MaxImageMegapixels;
 
         AppSettingsStore.Save(_settings);
         LoggingError = AppLog.Configure(LoggingEnabled, LogFilePath);
@@ -430,4 +446,5 @@ public class SettingsManager : BaseViewModel
     private string _logFilePath = string.Empty;
     private NamesPlacement _namesPlacement = NamesPlacement.Below;
     private double _namesSideWidthScale = NamesSideWidth.Default;
+    private int _maxImageMegapixels = AppSettings.DefaultMaxImageMegapixels;
 }

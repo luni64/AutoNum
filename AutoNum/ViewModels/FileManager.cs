@@ -50,6 +50,7 @@ namespace AutoNumber.ViewModels
                     pvm.OriginalImageFilename = filename;
                     pvm.CurrentImageFilename = filename;
                     pvm.OriginalPropertyItems = bitmap.PropertyItems;
+                    bitmap = bitmap.ReduceIfOversized(_mainVM.SettingsManager.MaxImagePixels);
                     pvm.Bitmap = bitmap;
                     pvm.Init();
 
@@ -489,6 +490,17 @@ namespace AutoNumber.ViewModels
             var originalBitmap = BitmapExtensions.LoadBitmapFromFile(metadata.OriginalImage);
             originalBitmap.ApplyExifOrientation();
             pvm.OriginalPropertyItems = originalBitmap.PropertyItems;
+            if (metadata is AutoNumMetaData_V2 v2
+                && (long)v2.OriginalImageWidth * v2.OriginalImageHeight < (long)originalBitmap.Width * originalBitmap.Height)
+            {
+                // The numbered file was made from the reduced copy of an oversized original
+                // (its coordinates refer to that copy), so bring the original to that size —
+                // whatever the size limit is set to now. The copy may have been rotated since.
+                bool sameOrientation = (originalBitmap.Width >= originalBitmap.Height) == (v2.OriginalImageWidth >= v2.OriginalImageHeight);
+                originalBitmap = originalBitmap.ReduceTo(sameOrientation
+                    ? new Size(v2.OriginalImageWidth, v2.OriginalImageHeight)
+                    : new Size(v2.OriginalImageHeight, v2.OriginalImageWidth));
+            }
             pvm.Bitmap = originalBitmap;
             pvm.OriginalImageFilename = metadata.OriginalImage;
             pvm.CurrentImageFilename = currentFilename;

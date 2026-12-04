@@ -2,6 +2,18 @@
 
 Alle wesentlichen Änderungen an AutoNumber werden in dieser Datei dokumentiert. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); die Versionen entsprechen den getaggten [GitHub-Releases](https://github.com/luni64/AutoNum/releases).
 
+## V2.5.1 - 2026-12-04
+
+**Neu**
+
+- Die Größe des nummerierten Bildes ist einstellbar: Im neuen Reiter „Bildgröße" der Einstellungen legen Sie fest, wie groß das Foto im nummerierten Bild (JPG oder PDF) höchstens wird (Standard: 24 Megapixel, etwa ein A3-Blatt mit 300 dpi). Größere Fotos und Scans werden beim Öffnen auf diese Größe gebracht; die Originaldatei bleibt unverändert. Bereits mit AutoNumber gespeicherte Dateien werden weiterhin in ihrer gespeicherten Größe geöffnet.
+
+**Behoben**
+
+- Sehr große Scans (ab etwa 230 Megapixeln, z. B. eine TIFF-Datei mit 695 MB) beendeten das Programm beim Öffnen ohne jede Meldung.
+- Die Fehlermeldung „UCEERR_RENDERTHREADFAILURE" bei sehr großen Scans, z. B. nach „Gesichter neu erkennen", tritt nicht mehr auf.
+- Gesichter in Nahaufnahmen und hochauflösenden Porträtscans wurden nicht erkannt („0 Gesichter"). Große Gesichter werden jetzt ebenfalls gefunden; bei normalen Gruppenfotos ändert sich nichts.
+
 ## V2.5.0 - 2026-10-15
 
 **Neu**

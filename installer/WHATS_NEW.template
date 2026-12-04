@@ -1,9 +1,17 @@
 AutoNum ${VERSION} — Was ist neu
 =================================
 
-Dies ist eine Vorabversion (Beta) zum Testen. Rückmeldungen bitte im Forum oder unter https://github.com/luni64/AutoNum/issues.
+Neue Funktionen
+---------------
+- Größe des nummerierten Bildes einstellbar: Im neuen Reiter "Bildgröße" der Einstellungen (Datei -> Einstellungen) legen Sie fest, wie groß das Foto im nummerierten Bild (JPG oder PDF) höchstens wird. Voreingestellt sind 24 Megapixel, etwa ein A3-Blatt mit 300 dpi. Größere Fotos und Scans werden beim Öffnen auf diese Größe gebracht; so bleiben die erzeugten Dateien auch bei hochauflösenden Scans handlich. Ihre Originaldatei bleibt immer unverändert.
+- Für Fotos hochauflösender Kameras kann ein höherer Wert eingestellt werden. Sehr hohe Werte können das Programm verlangsamen oder - je nach Arbeitsspeicher - zum Absturz bringen.
 
 Fehlerbehebungen
 ----------------
-- Sehr große Scans (ab etwa 230 Megapixel, z. B. eine TIFF-Datei mit 695 MB) beendeten das Programm beim Öffnen ohne jede Meldung. Ursache war die Gesichtserkennung, die auf dem Bild in voller Größe lief; sie arbeitet bei solchen Bildern jetzt auf einer verkleinerten Kopie. Das Bild selbst bleibt unverändert in voller Auflösung.
-- Große Scans öffnen dadurch außerdem deutlich schneller und mit viel weniger Arbeitsspeicher, und die Gesichter darin werden zuverlässiger gefunden.
+- Sehr große Scans (ab etwa 230 Megapixeln, z. B. eine TIFF-Datei mit 695 MB) beendeten das Programm beim Öffnen ohne jede Meldung. Solche Bilder lassen sich jetzt öffnen, bearbeiten und speichern.
+- Die Fehlermeldung "UCEERR_RENDERTHREADFAILURE" bei sehr großen Scans, z. B. nach "Gesichter neu erkennen", tritt nicht mehr auf.
+- Gesichter in Nahaufnahmen und hochauflösenden Porträtscans wurden nicht erkannt ("0 Gesichter"). Große Gesichter werden jetzt ebenfalls gefunden; bei normalen Gruppenfotos ändert sich nichts.
+
+Hinweise für bestehende Dateien
+-------------------------------
+- Bereits mit AutoNumber gespeicherte Bilder und PDFs werden unverändert in ihrer gespeicherten Größe geöffnet.

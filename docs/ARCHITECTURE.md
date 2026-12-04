@@ -23,7 +23,7 @@ AutoNum/
 │   ├── AutoNumMetaData_V5.cs   # V5 marker: label CenterX/CenterY are the true center (not top-left)
 │   ├── FaceLabelAnchor.cs      # 3x3 anchor enum + fractional mapping for face-relative label placement
 │   ├── AppSettings.cs          # App-wide settings model + %AppData% JSON store
-│   ├── BitmapExtensions.cs     # EXIF copy/orientation, legacy UserComment read + patch restore
+│   ├── BitmapExtensions.cs     # EXIF copy/orientation, legacy UserComment read + patch restore, reduce-on-open size limit
 │   ├── ExtensionMethods.cs     # Render/export pipeline
 │   ├── AppSegmentIO.cs         # JPEG APP4 segment read/write (metadata JSON + patches)
 │   ├── SizingModel.cs          # Shared label/name/title baseline + scale math
@@ -161,7 +161,7 @@ AutoNum/
 ## Data Flow
 
 ### Open fresh image (no AutoNum metadata)
-1. `FileManager` loads bitmap and applies EXIF orientation.
+1. `FileManager` loads bitmap and applies EXIF orientation. A photo above the size limit (`SettingsManager.MaxImageMegapixels`, default 24 MP ≈ A3 at 300 dpi, user-adjustable 1–500 on the settings dialog's **Bildgröße** tab) is replaced by a reduced copy (`BitmapExtensions.ReduceIfOversized`); from here on the app only knows the reduced image — display, detection and the saved JPG/PDF all use it, the original file is never touched. Reason: archive scans of several hundred megapixels hit memory and library limits (YuNet runs at input size and OpenCV DNN dies with an uncatchable native access violation above ~200 MP; WPF fails with `UCEERR_RENDERTHREADFAILURE`) without making the numbered copy more useful. The original's EXIF items are kept.
 2. `ImageVM` is initialized.
 3. If `SettingsManager.FaceDetectionEnabled` is true, fresh-image face detection runs via `FaceDetector` and `NewImageOpenedMessage` triggers `LabelManager.SetLabels(...)`.
 4. `LabelManager.SetLabels(...)` initializes persons, computes baseline label diameter, and optionally assigns rows when `SettingsManager.RowDetectionEnabled` is true (see Row Detection above — this also stores the detected slanted row boundaries in `CurrentMetadata`).
@@ -175,7 +175,7 @@ AutoNum/
 1. Metadata is loaded from either:
    - JPEG (`_num.jpg`): the AutoNum APP4 segment (`AppSegmentIO.ReadMetadataJson`, AutoNum ≥ 2.5), falling back to the EXIF UserComment (`BitmapExtensions.GetLegacyMetadata`) for files written by older versions — see JPEG Metadata Storage above, or
    - embedded PDF payload zip (`_num.pdf`) via `PdfPayloadStore`.
-2. For JPEG V2/V3, the clean base image is reconstructed from embedded patches (`AppSegmentIO`/`RestoreFromPatches`). For editable PDF payloads, the clean base image is read directly from the embedded payload image.
+2. For JPEG V2/V3, the clean base image is reconstructed from embedded patches (`AppSegmentIO`/`RestoreFromPatches`). For editable PDF payloads, the clean base image is read directly from the embedded payload image. Saved files are opened at their own size (no size limit applied: their coordinates and patches refer to it). Only when a V2+ file without patches falls back to the original file and that original is larger than the size recorded in the metadata, it is scaled to exactly the recorded size (`BitmapExtensions.ReduceTo`), independent of the current size-limit setting.
 3. `ImageVM.InitFromMetadata(...)` rebuilds persons and publishes `MetadataLoadedMessage`.
 4. Managers restore styling/toggles/scales/font families from metadata:
    - V3 restores exact sizing anchors/scales
@@ -241,10 +241,11 @@ Each manager that uses scale (LabelManager, NameManager, TitleManager, ImageInfo
 - App-wide defaults are persisted in `%AppData%/AutoNum/settings.json`.
 - `SettingsManager` exposes bindable settings in `SettingsWindow` (modal dialog opened via Datei → Einstellungen... in the main menu, `MainWindow.xaml.cs`'s `OpenSettings_Click`). Per-element formatting defaults (scale/colors/visibility) live in five `ElementDefaults` sub-viewmodels (`Labels`/`Title`/`ImageInfo`/`ImageId`/`Names`); scalar settings (detection, export, output folder) are plain properties. The flat `AppSettings` JSON schema is unchanged — `SettingsManager` maps records ↔ flat fields on load/save.
 - **Persistence is intent-driven, never automatic.** Property setters only mutate memory; `Save()` runs at exactly two user actions: the settings dialog's **OK** and the format dialogs' **"Als Standard übernehmen"**. The settings dialog is transactional (`BeginEdit`/`CommitEdit`/`CancelEdit`): it edits the live `SettingsManager` (so "Auf das aktuelle Bild anwenden" sees the edited values), OK commits + saves once, Abbrechen/✕/Esc restore the snapshot and write nothing. Note the one asymmetry: "Anwenden" changes applied to the *image* during the dialog are not rolled back by Abbrechen — only the defaults are.
-- Four tabs:
+- Tabs (plus **Protokoll**, see Logging above):
   - **Formatierung**: scale factor sliders for numbers, title, description (image info), image-ID, and names fonts (0.25–4.0 range via exponential mapping), plus colors; "Auf das aktuelle Bild anwenden" restores all saved defaults to the current image; per-element "Use as default" buttons in formatting dialogs save individual element scales.
   - **Sichtbarkeit**: default show/hide toggles for title, description, image-ID, and names list on newly opened images; "Anwenden" applies them to the current image.
   - **Erkennung** (Detection): Face detection enable/disable, row detection enable/disable, the face-relative label anchor (3x3 grid, see Face-Relative Label Anchor above), the default numbering direction (see Numbering Direction above), and a manual "Neu Erkennen" action that re-runs face detection. The detector (YuNet, see External Dependencies) has no user-configurable tuning parameters.
+  - **Bildgröße**: `MaxImageMegapixels` (numeric, 1–500, default 24) — fresh photos above it are reduced on open (see Open fresh image); carries a warning that very high values can be slow or crash depending on memory. Not a per-image value: saved AutoNum files always open at their own size.
   - **Export**: save-file suffix (`SaveFileSuffix`), custom output folder (`UseCustomOutputFolder`/`OutputFolder`, absolute or relative — see File Menu Commands above), CSV/JSON auto-export-alongside-save toggles (`ExportCsvMetadata`/`ExportJsonMetadata`), and `DefaultSaveFormat` (JPG/PDF radio buttons controlling which filter is preselected in the Speichern-unter dialog).
 - Scope:
   - affects **new fresh-image sessions** and detector/save defaults
@@ -270,7 +271,7 @@ Reviewed and deliberately kept (see `docs/CODE_REVIEW_2026-07-11.md`):
 - **`ZoomBorder`** keeps the generic naming of the well-known pan/zoom snippet it is based on ("child" etc.); it is self-contained view plumbing.
 
 ## External Dependencies
-- **Emgu.CV** — face detection via `FaceDetectorYN` (YuNet ONNX model, `Classifiers/face_detection_yunet_2023mar.onnx`); fixed score/NMS thresholds, not user-configurable. Images above `FaceDetector.MaxDetectionPixels` (40 MP) are downscaled for detection only and the rectangles scaled back: the network runs at input size (~50 bytes working memory per pixel) and OpenCV DNN dies with an uncatchable native access violation somewhere above ~200 MP
+- **Emgu.CV** — face detection via `FaceDetectorYN` (YuNet ONNX model, `Classifiers/face_detection_yunet_2023mar.onnx`); fixed score/NMS thresholds, not user-configurable. Because YuNet only finds faces up to a few hundred pixels wide, `FaceDetector.Detect` adds passes on copies shrunk by 3 each time; a coarse pass only contributes faces that are large at its own scale and not already found, so close-up portraits work while ordinary group photos keep the result of the first pass. Also used for the area-averaging resize in `BitmapExtensions.ReduceIfOversized`
 - **MahApps.Metro** — WPF shell + dialogs
 - **CommunityToolkit.Mvvm** — messenger only
 - **QuestPDF** — PDF rendering and standards-compliant PDF attachment embedding
