@@ -45,3 +45,6 @@ BenchmarkDotNet.Artifacts/
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Third-party test photos (not ours to publish)
+test images/forum_*
