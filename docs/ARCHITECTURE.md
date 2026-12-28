@@ -13,8 +13,11 @@ AutoNum/
 │   ├── DialogService.cs        # Open/Save/error dialogs
 │   ├── AppLog.cs               # Application log file (%AppData%/AutoNum/autonum.log) over System.Diagnostics.Trace
 │   ├── IDialogService.cs
+│   ├── SilentDialogService.cs  # For batch processing: throws instead of asking
+│   ├── BatchLauncher.cs        # Starts the batch window in a process of its own; decides the window at startup
 │   └── Converters.cs           # WPF  converters (bitmap/color/visibility/etc.)
 ├── Model/                      # Persistence and image-processing helpers
+│   ├── NameTemplate.cs, WordNameTemplate.cs # Form for others to fill in the names (text, Word)
 │   ├── Analyzer.cs             # Text layout and measurement logic
 │   ├── AutoNumMetaData.cs      # Metadata schema + JSON (V1-V5 router)
 │   ├── AutoNumMetaData_V2.cs   # V2 metadata additions
@@ -50,11 +53,15 @@ AutoNum/
 │   ├── RowBoundaryMath.cs      # Shared row-resolve + midline-boundary geometry (single source)
 │   ├── SettingsManager.cs      # App-wide defaults (persisted settings, OK/Cancel transaction)
 │   ├── ElementDefaults.cs      # Per-element formatting defaults bound by the settings dialog
+│   ├── BatchVM.cs, BatchItemVM.cs # Batch window: options, progress, results
+│   ├── BatchInput.cs           # Files/folders → list of photos
+│   ├── BatchProcessor.cs       # Numbers and saves the photos on a worker thread, creates the ZIP
 │   ├── FaceDetector.cs         # Static OpenCV detector configuration/execution
 │   ├── Person.cs, MarkerVM.cs, MarkerLabel.cs, TextLabel.cs
 │   └── LabelStyle.cs, TextStyle.cs
 ├── Views/
 │   ├── MainWindow.xaml/.cs
+│   ├── BatchWindow.xaml/.cs    # "Mehrere Bilder nummerieren"
 │   ├── PictureDisplay.xaml/.cs
 │   ├── FontManager.xaml/.cs
 │   ├── FaceAnchorPicker.xaml/.cs
@@ -162,18 +169,31 @@ AutoNum/
 - Column count, row dividers and divider text have the same scope and the same two UI places (`SettingsManager.NamesColumnCount`/`NamesRowDividersEnabled`/`NamesRowDividerTemplate`, schema 13).
 
 ### File Menu Commands
-- `MainWindow.xaml` hosts a top `Menu` (Datei: Öffnen/Speichern/Speichern unter/Metadaten exportieren/Einstellungen; Hilfe: Handbuch) instead of the old left-panel buttons — there is no left column in the main grid anymore, and no title-bar gear button (Einstellungen now lives in the Datei menu, `MainWindow.xaml.cs`'s `OpenSettings_Click`).
+- `MainWindow.xaml` hosts a top `Menu` (Datei: Öffnen/Speichern/Speichern unter/Namensvorlage exportieren/Metadaten exportieren/Einstellungen; Hilfe: Handbuch) instead of the old left-panel buttons — there is no left column in the main grid anymore, and no title-bar gear button (Einstellungen now lives in the Datei menu, `MainWindow.xaml.cs`'s `OpenSettings_Click`).
 - `FileManager.ResolveOutputFolder(sourcePath)` decides the Save-As/Export-metadata dialog's initial directory from `SettingsManager.UseCustomOutputFolder`/`OutputFolder`: an absolute (`Path.IsPathFullyQualified`) folder must already exist (set via the Browse button); a relative folder (e.g. `AutoNum`, or `/AutoNum` — leading separators are trimmed) is created on demand as a subfolder next to the source image. Everything is normalized through `Path.GetFullPath` before being handed to `SaveFileDialog.InitialDirectory`, since the underlying shell API throws on a mixed-separator path (e.g. `C:\Photos\AutoNum/test`) even though `Directory.CreateDirectory` tolerates it.
 - `DialogService.ShowDialog` passes `SaveFileInfo`/`OpenFileInfo.FilterIndex` through to the native dialog's `FilterIndex`, used to preselect the JPG/PDF filter in Save As per `SettingsManager.DefaultSaveFormat`.
 
 ### Opening Files
 - `FileManager.OpenFileAsync(filename)` is the single way in: the Open dialog, files dropped on the main window (`MainWindow.Window_PreviewDrop`) and startup arguments (`App.startup`, i.e. a file dropped on the program icon) all end there. It asks before replacing an image in which names have been entered. There is no tracking of unsaved changes, so it also asks if they were saved.
-- `FileManager.CanOpen(paths)` decides what is accepted: one existing file with a supported extension. Several files and folders are reserved for batch processing. The window uses it for the cursor during the drag, `OpenPathsAsync` explains a rejected startup argument in a dialog.
+- `FileManager.CanOpen(paths)` decides what is accepted: one existing file with a supported extension. Several files and folders go to the batch window (`BatchInput.CanProcess`, see Batch Processing). The window uses it for the cursor during the drag, `OpenPathsAsync` explains a rejected startup argument in a dialog.
 - The window handles the *preview* drag events, because text boxes would otherwise reject files. Drops are ignored while a dialog is open, and the file is opened after the drop handler has returned, as Explorer is blocked until then.
 - **"Senden an"** (`Infrastructure/SendToShortcut`): a shortcut in the user's SendTo folder, off by default, switched in the settings dialog's **Explorer** tab. The shortcut itself is the setting, nothing is stored in `settings.json`: `SettingsManager.BeginEdit` reads it, `CommitEdit` creates or deletes it. The app manages it instead of the installer because it belongs to the Windows user, and so that it works for the ZIP version; at startup it is repaired if its target no longer exists. The uninstaller deletes it for the user who uninstalls.
 - **"Öffnen mit"** is registered by the installer only (`[Registry]` in `setup.iss`: ProgID `AutoNumber.File`, listed under `OpenWithProgids` of each supported extension). Keep the list in step with `FileManager.SupportedExtensions`. Default programs are not touched.
 - Every start with a file opens a new window. The windows share the settings file (the last save wins) and the log file (`AppLog` appends at the current end, so lines of both windows are kept).
 - Started from Explorer, the current directory can be any folder. `FaceDetector` therefore switches it to the program folder before loading the model; OpenCV can't open an absolute path with characters outside the system's code page.
+
+### Batch Processing
+- **Own process**: `MarkerLabel.Style`/`TextLabel.Style` and the default messenger are shared by a whole process, so a second `MainVM` would restyle the image open in the editor. One `AutoNumber.exe` therefore chooses its window at startup (`BatchLauncher.IsBatchStart`): several files, a folder or `--batch` → `BatchWindow`, anything else → `MainWindow`. The editor (menu, drop) starts a second process with `--batch <list file>`; the paths go through a temporary file because of the length limit of command lines. The two processes don't communicate.
+- **`BatchProcessor`** runs a `MainVM` without a window on one STA thread with its own dispatcher (the persons' weak event handlers are only cleaned up when a dispatcher gets idle). Each run uses a new `MainVM`, after `WeakReferenceMessenger.Default.Reset()` has silenced the previous one.
+- **Same code as the editor**: `FileManager.LoadAsync` (`mayAsk: false`) and `WriteJpgOrPdf`. Dialogs are replaced by `SilentDialogService`, which throws; the message ends up in the result list. New code on this path must not open dialogs other than through `IDialogService`.
+- **Files**: nothing is overwritten. `Output.Add` reserves a name (" (2)", " (3)", ... appended) that is free both on disk and among the names used in the ZIP file. If a photo fails, everything written for it is deleted. The default target folder is left out when searching subfolders; a target folder the user chose is searched, as it may contain photos.
+- **Name templates**: per image and/or one common file (`BatchTemplateScope`), see Name Templates below. CSV/JSON sidecars are switched off on the run's own `SettingsManager` (never saved), as there are no names yet.
+- **Files already saved by AutoNumber** are restored like in the editor, but not saved again: they get a template with their names and are added to the ZIP file unchanged. If the original of a V1 file is missing, that is an error in the list.
+- **ZIP only**: the images are written to a temporary folder first. After cancelling, no ZIP file is created.
+
+### Name Templates
+- A form for people without AutoNumber: `FileManager.BuildNameTemplate` collects the current image as a `NameTemplateImage` (photo with labels from `ToPhotoWithLabelsBitmap`, reduced to 1400 px; groups as in the names list), `NameTemplate.Write` writes one or more of them as `.txt` or, through `WordNameTemplate` (Open XML SDK, Word not needed), as `.docx`.
+- For reading names back in later (#32), the Word file contains a custom XML part (`urn:autonumber:name-template`, with a `version`): per image the file name, image ID, size and the position of each number. The caption of each table (`AutoNumber <index>`) links it to its image. Templates already sent out must stay readable, so raise the version when changing this.
 
 ## Data Flow
 
@@ -292,6 +312,7 @@ Reviewed and deliberately kept (see `docs/CODE_REVIEW_2026-07-11.md`):
 - **MahApps.Metro** — WPF shell + dialogs
 - **CommunityToolkit.Mvvm** — messenger only
 - **QuestPDF** — PDF rendering and standards-compliant PDF attachment embedding
+- **DocumentFormat.OpenXml** — writes the Word name template
 - **PdfPig** — extraction of embedded PDF payload attachments on import
 - **System.Drawing.Common** — referenced explicitly to pin the GDI+ wrapper version the app was tested with
 - License texts live in `licenses/` (overview: `THIRD_PARTY_LICENCES.md`) and are copied to the build output, so ZIP and installer both ship them. Update them together with the packages.

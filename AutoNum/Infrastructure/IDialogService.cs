@@ -14,6 +14,12 @@ namespace AutoNumber.Infrastructure
         /// <summary>Native open-file dialog. Returns the chosen path, or null when cancelled.</summary>
         string? ShowOpenFileDialog(FileDialogInfo info);
 
+        /// <summary>Native open-file dialog for several files. Returns an empty array when cancelled.</summary>
+        string[] ShowOpenFilesDialog(FileDialogInfo info);
+
+        /// <summary>Native folder dialog. Returns the chosen folder, or null when cancelled.</summary>
+        string? ShowFolderDialog(string title, string? initialDirectory);
+
         /// <summary>Native save-file dialog. Returns the chosen path, or null when cancelled.</summary>
         string? ShowSaveFileDialog(FileDialogInfo info);
 

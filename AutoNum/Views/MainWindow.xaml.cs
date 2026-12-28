@@ -35,10 +35,13 @@ namespace AutoNumber
         {
             if (e.Data.GetData(DataFormats.FileDrop) is string[] paths)
             {
-                e.Effects = FileManager.CanOpen(paths) && !IsAnyDialogOpen ? DragDropEffects.Copy : DragDropEffects.None;
+                e.Effects = CanDrop(paths) ? DragDropEffects.Copy : DragDropEffects.None;
                 e.Handled = true;
             }
         }
+
+        private bool CanDrop(string[] paths) =>
+            !IsAnyDialogOpen && (FileManager.CanOpen(paths) || BatchInput.CanProcess(paths));
 
         // Only reached by what neither is a file nor accepted by a text box
         private void Window_DragOver(object sender, DragEventArgs e)
@@ -55,11 +58,32 @@ namespace AutoNumber
             }
 
             e.Handled = true;
-            if (DataContext is MainVM mainVM && FileManager.CanOpen(paths) && !IsAnyDialogOpen)
+            if (DataContext is MainVM mainVM && CanDrop(paths))
             {
+                if (!FileManager.CanOpen(paths))
+                {
+                    StartBatch(paths);
+                    return;
+                }
+
                 Activate();
                 // Explorer is blocked until this handler returns, so open afterwards
                 Dispatcher.BeginInvoke(() => mainVM.FileManager.OpenPathsAsync(paths));
+            }
+        }
+
+        private void OpenBatch_Click(object sender, RoutedEventArgs e) => StartBatch([]);
+
+        private void StartBatch(string[] paths)
+        {
+            try
+            {
+                BatchLauncher.Start(paths);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("Could not start the batch window", ex);
+                MessageBox.Show(this, $"Das Fenster für mehrere Bilder konnte nicht geöffnet werden:\n\n{ex.Message}", "Mehrere Bilder nummerieren", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 

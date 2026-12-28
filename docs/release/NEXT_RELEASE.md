@@ -9,6 +9,8 @@
   - Replaces the setting "Reihenerkennung verwenden". Existing settings are carried over: row detection off → Von links nach rechts, face detection off → Manuelle Nummerierung
 - Face detection library changed from Emgu.CV (GPLv3) to OpenCvSharp4 (Apache-2.0); detection results are unchanged. Installer and ZIP get smaller and now contain all third-party licence texts.
 
+- #19 — Number many photos in one go (Datei → Mehrere Bilder nummerieren..., or several pictures/a folder via drag & drop or "Senden an"): own window with target folder, optional subfolders, JPG or PDF, progress, cancel and a result per picture. Name templates (#31) per picture, one common for all pictures, or both; pictures already saved by AutoNumber get one with their names filled in. All results can be combined in a ZIP file, alone or in addition to the single images. Nothing is overwritten, a new file gets a number such as "Foto_num (2).jpg"
+- #31 — Name template for others to fill in the names without AutoNumber (Datei → Namensvorlage exportieren..., and for many pictures in the batch window): Word document with the numbered photo and a table Nr./Name/Bemerkung, or plain text. Known names are filled in
 - #27 — Pictures, saved AutoNumber files and PDFs can be dragged onto the window or onto the program icon. The installer adds AutoNumber to "Öffnen mit", and an entry in "Senden an" can be switched on in the settings (new tab Explorer, off by default). If names have been entered, AutoNumber asks before replacing the picture, now also with Datei → Öffnen
 
 ## Bug Fixes

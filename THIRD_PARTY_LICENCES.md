@@ -16,6 +16,8 @@ source repository and next to the installed program.
 | Libraries built into OpenCV | | Permissive licenses | `OpenCV-bundled-libraries.txt` | https://github.com/opencv/opencv/tree/4.x/3rdparty |
 | Intel IPP (built into OpenCV) | 2026.0.0 | Intel Simplified Software License | `Intel-IPP-EULA.rtf` | https://www.intel.com |
 | YuNet face detection model | 2023mar | MIT | `YuNet-LICENSE.txt` | https://github.com/opencv/opencv_zoo |
+| DocumentFormat.OpenXml and DocumentFormat.OpenXml.Framework | 3.5.1 | MIT | `DocumentFormat.OpenXml-LICENSE.txt` | https://github.com/dotnet/Open-XML-SDK |
+| System.IO.Packaging (used by DocumentFormat.OpenXml) | 8.0.1 | MIT | `System.IO.Packaging-LICENSE.txt` | https://github.com/dotnet/runtime |
 | PdfPig | 0.1.15 | Apache-2.0 | `PdfPig-LICENSE.txt` | https://github.com/UglyToad/PdfPig |
 | QuestPDF | 2026.6.1 | QuestPDF Community License | `QuestPDF-LICENSE.md`, `QuestPDF-dependencies` | https://www.questpdf.com/license |
 | System.Drawing.Common | 9.0.0 | MIT | `System.Drawing.Common-LICENSE.txt` | https://github.com/dotnet/winforms |

@@ -35,12 +35,12 @@ namespace AutoNumber.ViewModels
         /// <summary>Whether <see cref="OpenPathsAsync"/> accepts these files, e.g. while they are dragged over the window.</summary>
         public static bool CanOpen(IReadOnlyList<string> paths) => paths.Count == 1 && IsSupportedFile(paths[0]);
 
-        private static bool IsSupportedFile(string path) =>
+        public static bool IsSupportedFile(string path) =>
             SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase) && File.Exists(path);
 
         /// <summary>
         /// Opens what was dropped on the window or passed on the command line (dropped on the
-        /// program icon). So far a single file only; several files are reserved for batch processing.
+        /// program icon). A single file only, several files and folders go to the batch window.
         /// </summary>
         public async Task OpenPathsAsync(IReadOnlyList<string> paths)
         {
@@ -51,10 +51,8 @@ namespace AutoNumber.ViewModels
             }
 
             AppLog.Warn($"Open: not accepted: {string.Join(", ", paths.Select(path => $"'{path}'"))}");
-            var message = paths.Count != 1
-                ? "AutoNumber kann nur ein einzelnes Bild auf einmal öffnen."
-                : Directory.Exists(paths[0]) ? "AutoNumber kann keine Ordner öffnen. Bitte wählen Sie ein einzelnes Bild."
-                : !File.Exists(paths[0]) ? $"Die Datei wurde nicht gefunden:\n{paths[0]}"
+            var message = !File.Exists(paths[0])
+                ? $"Die Datei wurde nicht gefunden:\n{paths[0]}"
                 : $"Das Dateiformat wird nicht unterstützt:\n{Path.GetFileName(paths[0])}";
             await _mainVM.DialogCoordinator.ShowMessageAsync(_mainVM, "Öffnen nicht möglich", message);
         }
@@ -73,77 +71,7 @@ namespace AutoNumber.ViewModels
                     return;
                 }
 
-                AppLog.Info($"Open '{filename}'");
-                var pvm = _mainVM.PictureVM;
-
-                if (string.Equals(Path.GetExtension(filename), ".pdf", StringComparison.OrdinalIgnoreCase))
-                {
-                    OpenFromPdfFile(filename, pvm);
-                    return;
-                }
-
-                var fileBytes = File.ReadAllBytes(filename);
-                var bitmap = BitmapExtensions.LoadBitmapFromBytes(fileBytes);
-                bitmap.ApplyExifOrientation();
-                var metadata = ReadJpegMetadata(fileBytes, bitmap);
-
-                if (metadata is null)  // not written by AutoNumber => use as original image
-                {
-                    pvm.OriginalImageFilename = filename;
-                    pvm.CurrentImageFilename = filename;
-                    pvm.OriginalPropertyItems = bitmap.PropertyItems;
-                    bitmap = bitmap.ReduceIfOversized(_mainVM.SettingsManager.MaxImagePixels);
-                    pvm.Bitmap = bitmap;
-                    pvm.Init();
-
-                    if (_mainVM.SettingsManager.FaceDetectionEnabled)
-                    {
-                        var faces = FaceDetector.Detect(bitmap);
-                        AppLog.Info($"Open: plain photo {bitmap.Width}x{bitmap.Height} px, {faces.Count} face(s) detected");
-                        WeakReferenceMessenger.Default.Send(new NewImageOpenedMessage(faces));
-                    }
-                    else
-                    {
-                        AppLog.Info($"Open: plain photo {bitmap.Width}x{bitmap.Height} px, face detection disabled");
-                        // No faces to report, but LabelManager still needs this to (re)compute
-                        // BaseLabelDiameter for the new image via the fallback formula — otherwise
-                        // it would keep whatever diameter was left over from a previous photo.
-                        WeakReferenceMessenger.Default.Send(new NewImageOpenedMessage([]));
-                    }
-
-                    _mainVM.SettingsManager.ApplyFreshImageDefaults(_mainVM.LabelManager, _mainVM.NameManager, _mainVM.TitleManager, _mainVM.ImageInfoManager, _mainVM.ImageIdManager);
-                    System.Windows.Input.CommandManager.InvalidateRequerySuggested();
-                }
-                else if (metadata is AutoNumMetaData_V2 v2)
-                {
-                    // V2: self-contained — restore clean base image from embedded patches
-                    var patches = AppSegmentIO.ReadPatches(fileBytes);
-
-                    if (patches is not null && patches.Count > 0)
-                    {
-                        AppLog.Info($"Open: restoring base image from {patches.Count} embedded patch(es), {v2.Persons.Count} person(s)");
-                        var restored = bitmap.RestoreFromPatches(v2, patches);
-                        bitmap.Dispose();
-
-                        pvm.OriginalPropertyItems = restored.PropertyItems;
-                        pvm.Bitmap = restored;
-                        pvm.OriginalImageFilename = string.IsNullOrWhiteSpace(v2.OriginalImage) ? filename : v2.OriginalImage;
-                        pvm.CurrentImageFilename = filename;
-                        pvm.InitFromMetadata(v2);
-
-                        RefreshPreviewAfterMetadataLoad();
-                    }
-                    else
-                    {
-                        // V2 without patches — fall back to V1 original-file flow
-                        await OpenFromOriginalFile(bitmap, metadata, pvm, filename);
-                    }
-                }
-                else
-                {
-                    // V1: needs the original file on disk
-                    await OpenFromOriginalFile(bitmap, metadata, pvm, filename);
-                }
+                await LoadAsync(filename, _mainVM.SettingsManager.FaceDetectionEnabled, mayAsk: true);
             }
             catch (Exception ex)
             {
@@ -161,6 +89,96 @@ namespace AutoNumber.ViewModels
             {
                 _isOpening = false;
             }
+        }
+
+        /// <summary>
+        /// Loads a file without looking at what is open now, and lets exceptions through. Returns
+        /// true for a new photo, false for a file saved by AutoNumber, which is restored as it was.
+        /// </summary>
+        /// <param name="mayAsk">False for batch processing: a missing original is an error then.</param>
+        internal async Task<bool> LoadAsync(string filename, bool detectFaces, bool mayAsk)
+        {
+            AppLog.Info($"Open '{filename}'");
+            var pvm = _mainVM.PictureVM;
+
+            if (string.Equals(Path.GetExtension(filename), ".pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                OpenFromPdfFile(filename, pvm);
+                return false;
+            }
+
+            var fileBytes = File.ReadAllBytes(filename);
+            var bitmap = BitmapExtensions.LoadBitmapFromBytes(fileBytes);
+            bitmap.ApplyExifOrientation();
+            var metadata = ReadJpegMetadata(fileBytes, bitmap);
+
+            if (metadata is null)  // not written by AutoNumber => use as original image
+            {
+                StartWithNewPhoto(filename, bitmap, detectFaces);
+                return true;
+            }
+
+            if (metadata is AutoNumMetaData_V2 v2)
+            {
+                // V2: self-contained — restore clean base image from embedded patches
+                var patches = AppSegmentIO.ReadPatches(fileBytes);
+
+                if (patches is not null && patches.Count > 0)
+                {
+                    AppLog.Info($"Open: restoring base image from {patches.Count} embedded patch(es), {v2.Persons.Count} person(s)");
+                    var restored = bitmap.RestoreFromPatches(v2, patches);
+                    bitmap.Dispose();
+
+                    pvm.OriginalPropertyItems = restored.PropertyItems;
+                    pvm.Bitmap = restored;
+                    pvm.OriginalImageFilename = string.IsNullOrWhiteSpace(v2.OriginalImage) ? filename : v2.OriginalImage;
+                    pvm.CurrentImageFilename = filename;
+                    pvm.InitFromMetadata(v2);
+
+                    RefreshPreviewAfterMetadataLoad();
+                }
+                else
+                {
+                    // V2 without patches — fall back to V1 original-file flow
+                    await OpenFromOriginalFile(bitmap, metadata, pvm, filename, mayAsk);
+                }
+            }
+            else
+            {
+                // V1: needs the original file on disk
+                await OpenFromOriginalFile(bitmap, metadata, pvm, filename, mayAsk);
+            }
+
+            return false;
+        }
+
+        private void StartWithNewPhoto(string filename, Bitmap bitmap, bool detectFaces)
+        {
+            var pvm = _mainVM.PictureVM;
+            pvm.OriginalImageFilename = filename;
+            pvm.CurrentImageFilename = filename;
+            pvm.OriginalPropertyItems = bitmap.PropertyItems;
+            bitmap = bitmap.ReduceIfOversized(_mainVM.SettingsManager.MaxImagePixels);
+            pvm.Bitmap = bitmap;
+            pvm.Init();
+
+            if (detectFaces)
+            {
+                var faces = FaceDetector.Detect(bitmap);
+                AppLog.Info($"Open: plain photo {bitmap.Width}x{bitmap.Height} px, {faces.Count} face(s) detected");
+                WeakReferenceMessenger.Default.Send(new NewImageOpenedMessage(faces));
+            }
+            else
+            {
+                AppLog.Info($"Open: plain photo {bitmap.Width}x{bitmap.Height} px, face detection disabled");
+                // No faces to report, but LabelManager still needs this to (re)compute
+                // BaseLabelDiameter for the new image via the fallback formula — otherwise
+                // it would keep whatever diameter was left over from a previous photo.
+                WeakReferenceMessenger.Default.Send(new NewImageOpenedMessage([]));
+            }
+
+            _mainVM.SettingsManager.ApplyFreshImageDefaults(_mainVM.LabelManager, _mainVM.NameManager, _mainVM.TitleManager, _mainVM.ImageInfoManager, _mainVM.ImageIdManager);
+            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
         }
 
         private async Task<bool> ConfirmReplaceImageAsync()
@@ -212,6 +230,7 @@ namespace AutoNumber.ViewModels
         }
 
         private const string SaveAsFilter = "JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|PDF Files (*.pdf)|*.pdf";
+        private const string NameTemplateFilter = "Word-Dokument (*.docx)|*.docx|Text (*.txt)|*.txt";
         private const string ExportMetadataFilter = "CSV Files (*.csv)|*.csv|JSON Files (*.json)|*.json";
 
         public RelayCommand SaveCommand => _saveCommand ??= new(ExecuteSave, CanExecuteSave);
@@ -243,7 +262,8 @@ namespace AutoNumber.ViewModels
             }
         }
 
-        private void WriteJpgOrPdf(string filename)
+        /// <summary>Saves the current image; problems are reported through the <see cref="IDialogService"/>.</summary>
+        internal void WriteJpgOrPdf(string filename)
         {
             var extension = Path.GetExtension(filename);
             if (string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase))
@@ -354,6 +374,70 @@ namespace AutoNumber.ViewModels
                 : TryWriteWithRetry(filename, () => WriteCsv(filename, exportData), "CSV");
 
             return ok ? filename : null;
+        }
+
+        /// <summary>Exports a form for others to fill in the names, see <see cref="NameTemplate"/>.</summary>
+        public RelayCommand ExportNameTemplateCommand => _exportNameTemplateCommand ??= new(ExecuteExportNameTemplate, _ => _mainVM.PictureVM.Persons.Count > 0);
+
+        private void ExecuteExportNameTemplate(object? o)
+        {
+            var current = GetCurrentSaveFilename();
+            var info = CreateSaveFileInfo(current, string.Empty, NameTemplateFilter, 1);
+            info.Filename += NameTemplateSuffix + NameTemplate.WordExtension;
+            if (_mainVM.DialogService.ShowSaveFileDialog(info) is not string filename || string.IsNullOrEmpty(filename))
+            {
+                return;
+            }
+
+            var extension = Path.GetExtension(filename);
+            if (!string.Equals(extension, NameTemplate.WordExtension, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(extension, NameTemplate.TextExtension, StringComparison.OrdinalIgnoreCase))
+            {
+                _mainVM.DialogService.ShowError($"Nicht unterstütztes Dateiformat '{extension}'. Bitte '.docx' oder '.txt' verwenden.");
+                return;
+            }
+
+            var image = BuildNameTemplate(Path.GetFileName(current));
+            if (TryWriteWithRetry(filename, () => NameTemplate.Write(filename, [image]), "Namensvorlage"))
+            {
+                AppLog.Info($"Save: name template '{filename}'");
+            }
+        }
+
+        /// <summary>The current image as one page of a name template, with the names entered so far.</summary>
+        internal NameTemplateImage BuildNameTemplate(string shownFilename)
+        {
+            var pvm = _mainVM.PictureVM;
+            var names = _mainVM.NameManager;
+            bool divided = names.HasGroups && names.ShowRowDividers;
+
+            // By lowest number, like the names list. Persons without a row come last.
+            var groups = pvm.Persons
+                .GroupBy(person => divided ? names.GroupOf(person) : 0)
+                .OrderBy(group => divided && group.Key <= 0)
+                .ThenBy(group => group.Min(person => person.Label.Number))
+                .Select(group => new NameTemplateGroup(
+                    group.Key > 0 ? names.FormatRowDividerText(group.Key) : null,
+                    [.. group.OrderBy(person => person.Label.Number)
+                        .Select(person => new NameTemplatePerson(person.Label.Number, person.Name.Text ?? string.Empty, person.Label.CenterX, person.Label.CenterY))]))
+                .ToList();
+
+            var photo = pvm.ToPhotoWithLabelsBitmap() ?? throw new InvalidOperationException("Es ist kein Bild geladen.");
+            double scale = (double)NameTemplatePhotoSize / Math.Max(photo.Width, photo.Height);
+            if (scale < 1)
+            {
+                photo = photo.ReduceTo(new Size(Math.Max(1, (int)(photo.Width * scale)), Math.Max(1, (int)(photo.Height * scale))));
+            }
+
+            using (photo)
+            using (var stream = new MemoryStream())
+            {
+                photo.Save(stream, DrawingImageFormat.Jpeg);
+                return new NameTemplateImage(shownFilename, _mainVM.TitleManager.Title ?? string.Empty,
+                    _mainVM.ImageInfoManager.ImageInfo ?? string.Empty, _mainVM.ImageIdManager.ImageId ?? string.Empty,
+                    pvm.ImageWidth, pvm.ImageHeight,
+                    stream.ToArray(), photo.Width, photo.Height, groups);
+            }
         }
 
         private SidecarExportData BuildExportData()
@@ -514,7 +598,7 @@ namespace AutoNumber.ViewModels
         {
             if (!PdfPayloadStore.TryExtractPayloadFromPdfAttachment(pdfFilename, out var payloadZipBytes) || payloadZipBytes is null)
             {
-                throw new InvalidDataException("Die PDF enthält keine editierbaren AutoNum-Daten.");
+                throw new NotAnAutoNumberPdfException("Die PDF enthält keine editierbaren AutoNum-Daten.");
             }
 
             if (!PdfPayloadStore.TryReadPayloadZip(payloadZipBytes, out var payload) || payload is null)
@@ -538,12 +622,17 @@ namespace AutoNumber.ViewModels
             RefreshPreviewAfterMetadataLoad();
         }
 
-        private async Task OpenFromOriginalFile(Bitmap numberedBitmap, AutoNumMetaData_V1 metadata, ImageVM pvm, string currentFilename)
+        private async Task OpenFromOriginalFile(Bitmap numberedBitmap, AutoNumMetaData_V1 metadata, ImageVM pvm, string currentFilename, bool mayAsk)
         {
             AppLog.Info($"Open: no embedded patches, {metadata.Persons.Count} person(s), needs original file '{metadata.OriginalImage}' (exists: {File.Exists(metadata.OriginalImage)})");
 
             if (!File.Exists(metadata.OriginalImage))
             {
+                if (!mayAsk)
+                {
+                    throw new FileNotFoundException($"Das Originalbild wurde nicht gefunden: {metadata.OriginalImage}");
+                }
+
                 string imagePath = await AskForOriginalFilename(metadata.OriginalImage);
                 if (string.IsNullOrEmpty(imagePath))
                 {
@@ -604,12 +693,22 @@ namespace AutoNumber.ViewModels
             }
             return string.Empty;
         }
+
+        /// <summary>Open dialog filter for all files AutoNumber can open.</summary>
+        public static string SupportedFilesFilter
+        {
+            get
+            {
+                var pattern = string.Join(";", SupportedExtensions.Select(extension => $"*{extension}"));
+                return $"AutoNum Dateien ({pattern})|{pattern}";
+            }
+        }
+
         private bool GetFilename(out string filename)
         {
-            var supported = string.Join(";", SupportedExtensions.Select(extension => $"*{extension}"));
             var info = new FileDialogInfo
             {
-                Filter = $"AutoNum Dateien ({supported})|{supported}|JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG Files (*.png)|*.png|TIFF Files (*.tif;*.tiff)|*.tif;*.tiff|GIF Files (*.gif)|*.gif|PDF Files (*.pdf)|*.pdf|All Files (*.*)|*.*",
+                Filter = $"{SupportedFilesFilter}|JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG Files (*.png)|*.png|TIFF Files (*.tif;*.tiff)|*.tif;*.tiff|GIF Files (*.gif)|*.gif|PDF Files (*.pdf)|*.pdf|All Files (*.*)|*.*",
                 FilterIndex = 1, // Sets AutoNum-compatible files as the default filter
                 InitialDirectory = GetLastOpenFolder(),
             };
@@ -707,22 +806,25 @@ namespace AutoNumber.ViewModels
             // SaveFileDialog.InitialDirectory (via the shell's IFileDialog) throws
             // ArgumentException on a mixed-separator path like "C:\Photos\AutoNum/test", even
             // though Directory.CreateDirectory tolerates it fine.
-            var relativeFolder = configuredFolder.TrimStart('\\', '/').Replace('/', '\\');
             try
             {
-                var resolvedFolder = Path.GetFullPath(Path.Combine(sourcePath, relativeFolder));
+                var resolvedFolder = ResolveSubfolder(sourcePath, configuredFolder);
                 Directory.CreateDirectory(resolvedFolder);
                 return resolvedFolder;
             }
             catch (Exception ex)
             {
-                AppLog.Warn($"Output folder '{relativeFolder}' under '{sourcePath}' could not be created, falling back to the image folder", ex);
+                AppLog.Warn($"Output folder '{configuredFolder}' under '{sourcePath}' could not be created, falling back to the image folder", ex);
                 _mainVM.DialogService.ShowWarning(
                     $"Der Unterordner \"{configuredFolder}\" konnte nicht angelegt werden ({ex.Message}). " +
                     "Es wird stattdessen der Ordner des Bildes vorgeschlagen.");
                 return sourcePath;
             }
         }
+
+        /// <summary>The configured relative output folder below the folder of the photos.</summary>
+        internal static string ResolveSubfolder(string sourcePath, string relativeFolder) =>
+            Path.GetFullPath(Path.Combine(sourcePath, relativeFolder.TrimStart('\\', '/').Replace('/', '\\')));
 
         private static bool IsProtectedOriginalPath(string selectedPath, string protectedOriginalPath)
         {
@@ -741,5 +843,15 @@ namespace AutoNumber.ViewModels
         private RelayCommand? _openImageCommand;
         private RelayCommand? _saveCommand;
         private RelayCommand? _saveAsCommand;
+        private RelayCommand? _exportNameTemplateCommand;
+
+        /// <summary>Added to the image's name: "Foto_num_Namen.docx".</summary>
+        internal const string NameTemplateSuffix = "_Namen";
+
+        /// <summary>Long side in pixels: about 200 dpi across an A4 page, small enough for e-mail.</summary>
+        private const int NameTemplatePhotoSize = 1400;
     }
+
+    /// <summary>A PDF without AutoNumber's data; batch processing passes over it.</summary>
+    public class NotAnAutoNumberPdfException(string message) : Exception(message);
 }

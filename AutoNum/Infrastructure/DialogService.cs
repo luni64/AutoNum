@@ -21,6 +21,28 @@ namespace AutoNumber.Infrastructure
             return dialog.ShowDialog() == true ? dialog.FileName : null;
         }
 
+        public string[] ShowOpenFilesDialog(FileDialogInfo info)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = info.Filter,
+                InitialDirectory = info.InitialDirectory,
+                CheckFileExists = true,
+                Multiselect = true,
+            };
+            return dialog.ShowDialog() == true ? dialog.FileNames : [];
+        }
+
+        public string? ShowFolderDialog(string title, string? initialDirectory)
+        {
+            var dialog = new OpenFolderDialog
+            {
+                Title = title,
+                InitialDirectory = Directory.Exists(initialDirectory) ? initialDirectory : null,
+            };
+            return dialog.ShowDialog() == true ? dialog.FolderName : null;
+        }
+
         public string? ShowSaveFileDialog(FileDialogInfo info)
         {
             var dialog = new SaveFileDialog

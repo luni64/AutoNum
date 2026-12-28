@@ -36,7 +36,9 @@ namespace AutoNumber.Model
             }
 
             double factor = Math.Sqrt((double)maxPixels / pixels);
-            return bitmap.ReduceTo(new Size(Math.Max(1, (int)(bitmap.Width * factor)), Math.Max(1, (int)(bitmap.Height * factor))));
+            var size = new Size(Math.Max(1, (int)(bitmap.Width * factor)), Math.Max(1, (int)(bitmap.Height * factor)));
+            AppLog.Info($"Open: {bitmap.Width}x{bitmap.Height} px ({pixels / 1e6:0.#} MP) is above the size limit, reducing to {size.Width}x{size.Height} px");
+            return bitmap.ReduceTo(size);
         }
 
         /// <summary>
@@ -81,7 +83,6 @@ namespace AutoNumber.Model
                 throw;
             }
 
-            AppLog.Info($"Open: {bitmap.Width}x{bitmap.Height} px ({(long)bitmap.Width * bitmap.Height / 1e6:0.#} MP) is above the size limit, reduced to {reduced.Width}x{reduced.Height} px");
             bitmap.Dispose();
             return reduced;
         }

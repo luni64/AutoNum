@@ -1,0 +1,162 @@
+<mah:MetroWindow x:Class="AutoNumber.Views.BatchWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:Infrastructure="clr-namespace:AutoNumber.Infrastructure"
+                 xmlns:vm="clr-namespace:AutoNumber.ViewModels"
+                 mc:Ignorable="d"
+                 d:DataContext="{d:DesignInstance Type=vm:BatchVM}"
+                 Title="{Binding Title}"
+                 TitleCharacterCasing="Normal"
+                 Width="760" Height="720" MinWidth="560" MinHeight="540"
+                 WindowStartupLocation="CenterScreen"
+                 AllowDrop="True"
+                 PreviewDragEnter="Window_PreviewDragOver" PreviewDragOver="Window_PreviewDragOver" PreviewDrop="Window_PreviewDrop">
+    <mah:MetroWindow.Resources>
+        <Infrastructure:EnumBooleanConverter x:Key="EnumBooleanConverter"/>
+        <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,16,0"/>
+        </Style>
+    </mah:MetroWindow.Resources>
+    <mah:MetroWindow.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="Taskbar" ProgressValue="{Binding Progress}"/>
+    </mah:MetroWindow.TaskbarItemInfo>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid IsEnabled="{Binding CanEdit}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Bilder" Style="{StaticResource Caption}"/>
+            <TextBox Grid.Column="1" Text="{Binding SourceText, Mode=OneWay}" IsReadOnly="True" VerticalContentAlignment="Center"/>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0">
+                <Button Content="Ordner..." Command="{Binding ChooseFolderCommand}" Padding="10,4"/>
+                <Button Content="Bilder..." Command="{Binding ChoosePicturesCommand}" Padding="10,4" Margin="8,0,0,0"/>
+            </StackPanel>
+
+            <DockPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,14">
+                <CheckBox DockPanel.Dock="Right" Content="mit Unterordnern" IsChecked="{Binding IncludeSubfolders}"
+                          Visibility="{Binding HasFolders, Converter={StaticResource VisibleIfTrue}}" Margin="16,0,0,0"/>
+                <TextBlock Text="{Binding CountText}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <TextBlock Grid.Row="2" Text="Zielordner" Style="{StaticResource Caption}"/>
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding TargetFolder, Mode=OneWay}" IsReadOnly="True" VerticalContentAlignment="Center"/>
+            <Button Grid.Row="2" Grid.Column="2" Content="Durchsuchen..." Command="{Binding ChooseTargetCommand}" Padding="10,4" Margin="8,0,0,0"/>
+
+            <TextBlock Grid.Row="3" Text="Format" Style="{StaticResource Caption}" Margin="0,14,16,0"/>
+            <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,14,0,0">
+                <RadioButton GroupName="Format" Content="JPG" Margin="0,0,20,0"
+                                 IsChecked="{Binding Format, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Jpg}"/>
+                <RadioButton GroupName="Format" Content="PDF"
+                                 IsChecked="{Binding Format, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Pdf}"/>
+            </StackPanel>
+
+            <TextBlock Grid.Row="4" Text="Namensvorlage" Style="{StaticResource Caption}" VerticalAlignment="Top" Margin="0,15,16,0"/>
+            <StackPanel Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,14,0,0">
+                <StackPanel Orientation="Horizontal" ToolTip="Zum Eintragen der Namen für andere: mit Foto (Word) oder zum Einfügen in E-Mails (Text)">
+                    <CheckBox Content="Word" IsChecked="{Binding WordTemplates}" Margin="0,0,20,0"/>
+                    <CheckBox Content="Text" IsChecked="{Binding TextTemplates}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" IsEnabled="{Binding HasTemplates}" Margin="26,6,0,0">
+                    <RadioButton GroupName="TemplateScope" Content="je Bild" Margin="0,0,20,0"
+                                 IsChecked="{Binding TemplateScope, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=PerImage}"/>
+                    <RadioButton GroupName="TemplateScope" Content="eine gemeinsame für alle Bilder" Margin="0,0,20,0"
+                                 IsChecked="{Binding TemplateScope, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Combined}"/>
+                    <RadioButton GroupName="TemplateScope" Content="beides"
+                                 IsChecked="{Binding TemplateScope, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Both}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock Grid.Row="5" Text="ZIP-Datei" Style="{StaticResource Caption}" VerticalAlignment="Top" Margin="0,15,16,0"/>
+            <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,14,0,14">
+                <CheckBox Content="Alle erzeugten Bilder in einer ZIP-Datei zusammenfassen" IsChecked="{Binding CombineInZip}"/>
+                <CheckBox Content="Bilder zusätzlich einzeln speichern" IsChecked="{Binding KeepSingleFiles}"
+                          IsEnabled="{Binding CombineInZip}" Margin="26,6,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <ListView x:Name="ItemList" Grid.Row="1" ItemsSource="{Binding Items}" SelectionMode="Single"
+                  BorderThickness="1" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  MouseDoubleClick="ItemList_MouseDoubleClick">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource MahApps.Styles.ListViewItem}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="ToolTip" Value="Doppelklick öffnet das Bild in AutoNumber"/>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="4,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                        <TextBlock Grid.Column="1" Text="{Binding StatusText}" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                            <Setter Property="Foreground" Value="#C62828"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="NoFaces">
+                                            <Setter Property="Foreground" Value="#B45F06"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Skipped">
+                                            <Setter Property="Foreground" Value="#707070"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="AlreadyNumbered">
+                                            <Setter Property="Foreground" Value="#707070"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                <ProgressBar Height="8" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
+                             Visibility="{Binding IsRunning, Converter={StaticResource VisibleIfTrue}}" Margin="0,0,0,6"/>
+                <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Ordner öffnen" Command="{Binding OpenTargetCommand}" Padding="14,6"
+                        Visibility="{Binding HasResults, Converter={StaticResource VisibleIfTrue}}" Margin="0,0,8,0"/>
+                <Button Content="Starten" Command="{Binding StartCommand}" Padding="14,6" MinWidth="100"
+                        Background="{DynamicResource MahApps.Brushes.Accent}" Foreground="{DynamicResource MahApps.Brushes.IdealForeground}"/>
+                <Button Content="Abbrechen" Command="{Binding CancelCommand}" Padding="14,6" MinWidth="100" Margin="8,0,0,0"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</mah:MetroWindow>

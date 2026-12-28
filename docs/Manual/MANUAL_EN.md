@@ -59,7 +59,7 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 - In Windows Explorer you can also right-click the image:
     - **Open with → AutoNumber** is available if you installed AutoNumber with the installer. Your default programs stay as they are.
     - **Send to → AutoNumber** is switched on in Settings (see [10.7](#107-explorer)).
-- Only one image can be opened at a time. For several files, folders or unsupported formats, the mouse pointer shows "not allowed" while dragging.
+- Several images or a whole folder are numbered in one go in a window of their own (see [9.6](#96-numbering-several-images)). For unsupported formats, the mouse pointer shows "not allowed" while dragging.
 - If names have already been entered in the current image, AutoNumber asks before replacing it with another one.
 - Supported formats: JPG, PDF, PNG, TIFF, BMP, GIF.
 - Face detection starts automatically after opening (if enabled in Settings).
@@ -241,6 +241,48 @@ In Settings (tab **Export**) you can additionally set a suffix that AutoNumber a
 - Layout, element visibility, font sizes, and name assignments are restored.
 - Since it's no longer the original photo, **Save** is available immediately afterward.
 
+### 9.6 Numbering Several Images
+
+You can number many photos in one go, for example a whole digitized album. The names are added later by opening the results one by one.
+
+To open the window:
+
+- **File → Number several images...** ("Mehrere Bilder nummerieren...")
+- drag several images or a folder into the program window or onto the program icon
+- select several images or a folder in Windows Explorer and choose **Send to → AutoNumber** (see [10.7](#107-explorer))
+
+An image that is already open is not affected, and you can keep working on it in the meantime.
+
+1. Use **Folder...** ("Ordner...") or **Images...** ("Bilder...") to choose what to number. With **include subfolders** ("mit Unterordnern"), the images in them are numbered too; the folder structure is kept in the target folder.
+2. Check the **target folder** ("Zielordner"). The suggestion is the output folder from Settings (see [9.3](#93-custom-output-folder)), otherwise the subfolder `Nummeriert`.
+3. Choose JPG or PDF as the format.
+4. Choose whether AutoNumber creates a **name template** ("Namensvorlage") for filling in the names, as a Word document or text (see [9.7](#97-name-template-for-others)): **per image** ("je Bild"), **a common one for all images** ("eine gemeinsame für alle Bilder") or **both** ("beides").
+5. For sharing, you can **combine all generated images in a ZIP file** ("Alle erzeugten Bilder in einer ZIP-Datei zusammenfassen"). The target folder then only contains the ZIP file, which also includes the name templates. With **also save the images individually** ("Bilder zusätzlich einzeln speichern") you get both.
+6. Click **Start** ("Starten").
+
+The list shows the result for each image. Double-click a line to open the image in AutoNumber, for example to correct numbers.
+
+- Font, colors, type of numbering and the other defaults come from Settings (see [Chapter 10](#10-settings)). Faces are always searched for, even if automatic detection is switched off there.
+- Nothing is overwritten. If a file already exists, the new one gets a number, e.g. `Photo_num (2).jpg`.
+- Images already saved with AutoNumber (JPG and PDF) are not numbered again. They do get a name template with the existing names filled in, and are added to the ZIP file unchanged.
+- Images without detected faces appear in the list but are not saved. After an error, the next image is processed.
+- No CSV or JSON files are created here. They are created as usual when you save an image with its names (see [Chapter 11](#11-csvjson-metadata-export)).
+- **Cancel** ("Abbrechen") only finishes the current image. Images saved individually up to then are kept, no ZIP file is created.
+
+### 9.7 Name Template for Others
+
+Relatives or friends often know who is in a photo. With a name template they can fill in the names without having AutoNumber. Names you already know are filled in.
+
+- For the open image: **File → Export name template...** ("Namensvorlage exportieren...")
+- For many images at once: in the window for numbering several images (see [9.6](#96-numbering-several-images))
+
+There are two formats:
+
+- **Word (.docx):** contains the photo with its numbers, in a size suitable for e-mail, and a table with **No.**, **Name** and **Remark**. It can be filled in on the computer or printed. The headings and instructions are in German.
+- **Text (.txt):** one line per person, for example `4 = Maria Huber`, suitable for pasting into e-mails and messengers. Send the numbered image along with it.
+
+Title, description, image ID and row dividers are included if present. You enter the returned names in AutoNumber yourself.
+
 ---
 
 ## 10. Settings
@@ -334,7 +376,7 @@ AutoNumber records its main steps — files opened and saved, AutoNum data found
 
 ### 10.7 Explorer
 
-- **Show AutoNumber in the "Send to" menu:** adds AutoNumber to the **Send to** menu of Windows Explorer (default: off). Then right-click an image and choose **Send to → AutoNumber**. On Windows 11, **Send to** is under **Show more options**.
+- **Show AutoNumber in the "Send to" menu:** adds AutoNumber to the **Send to** menu of Windows Explorer (default: off). Then right-click an image and choose **Send to → AutoNumber**. With several images or a folder, the window for numbering several images opens (see [9.6](#96-numbering-several-images)). On Windows 11, **Send to** is under **Show more options**.
 
 The setting applies to the current Windows user and also works with the ZIP version. Before you delete the ZIP version, switch the entry off again. Windows shows it for all file types, but AutoNumber only opens the supported formats (see [Chapter 4](#4-opening-an-image)).
 

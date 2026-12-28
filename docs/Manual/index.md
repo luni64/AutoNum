@@ -11,7 +11,8 @@ AutoNumber hilft Ihnen dabei,
 - Gesichter auf Fotos automatisch zu erkennen und mit Nummern zu versehen,
 - Nummern manuell direkt auf dem Bild zu platzieren,
 - eine passende Namensliste zu pflegen,
-- und das Ergebnis als **JPG** oder **bearbeitbares PDF** zu speichern.
+- das Ergebnis als **JPG** oder **bearbeitbares PDF** zu speichern,
+- und auf Wunsch viele Bilder in einem Durchgang zu nummerieren.
 
 So können Sie Familienfotos, Klassenbilder oder Gruppenaufnahmen schnell aufbereiten.
 
@@ -57,7 +58,7 @@ Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportiere
 - Im Windows-Explorer geht es auch mit einem Rechtsklick auf das Bild:
     - **Öffnen mit → AutoNumber** steht zur Verfügung, wenn Sie AutoNumber mit dem Installationsprogramm installiert haben. Ihre Standardprogramme bleiben unverändert.
     - **Senden an → AutoNumber** schalten Sie in den Einstellungen ein (siehe [10.7](#107-explorer)).
-- Es lässt sich immer nur ein einzelnes Bild öffnen. Bei mehreren Dateien, Ordnern oder nicht unterstützten Formaten zeigt der Mauszeiger beim Ziehen „nicht erlaubt" an.
+- Mehrere Bilder oder ein ganzer Ordner werden in einem eigenen Fenster in einem Durchgang nummeriert (siehe [9.6](#96-mehrere-bilder-nummerieren)). Bei nicht unterstützten Formaten zeigt der Mauszeiger beim Ziehen „nicht erlaubt" an.
 - Sind im aktuellen Bild schon Namen eingetragen, fragt AutoNumber nach, bevor es durch ein anderes ersetzt wird.
 - Unterstützte Formate: JPG, PDF, PNG, TIFF, BMP, GIF.
 - Nach dem Öffnen startet die Gesichtserkennung automatisch (sofern in den Einstellungen aktiviert).
@@ -247,6 +248,48 @@ In den Einstellungen (Tab **Export**) können Sie zusätzlich ein Suffix festleg
 - Layout, Sichtbarkeit der Elemente, Schriftgrößen und Namenszuordnung werden dabei wiederhergestellt.
 - Da es sich nicht mehr um das Originalfoto handelt, ist **Speichern** danach sofort verfügbar.
 
+### 9.6 Mehrere Bilder nummerieren
+
+Viele Fotos, zum Beispiel ein ganzes digitalisiertes Album, können Sie in einem Durchgang nummerieren. Die Namen tragen Sie später ein, indem Sie die Ergebnisse einzeln öffnen.
+
+So öffnen Sie das Fenster:
+
+- **Datei → Mehrere Bilder nummerieren...**
+- mehrere Bilder oder einen Ordner in das Programmfenster oder auf das Programmsymbol ziehen
+- im Windows-Explorer mehrere Bilder oder einen Ordner markieren und **Senden an → AutoNumber** wählen (siehe [10.7](#107-explorer))
+
+Ein bereits geöffnetes Bild bleibt davon unberührt, und Sie können währenddessen daran weiterarbeiten.
+
+1. Wählen Sie über **Ordner...** oder **Bilder...** aus, was nummeriert werden soll. Mit **mit Unterordnern** werden auch die Bilder darin nummeriert; die Ordnerstruktur bleibt im Zielordner erhalten.
+2. Prüfen Sie den **Zielordner**. Vorgeschlagen wird der Ausgabeordner aus den Einstellungen (siehe [9.3](#93-eigener-ausgabeordner)), sonst der Unterordner `Nummeriert`.
+3. Wählen Sie das Format JPG oder PDF.
+4. Wählen Sie, ob AutoNumber eine **Namensvorlage** zum Eintragen der Namen erstellt, als Word-Dokument oder Text (siehe [9.7](#97-namensvorlage-für-andere)): **je Bild**, **eine gemeinsame für alle Bilder** oder **beides**.
+5. Zum Weitergeben können Sie **Alle erzeugten Bilder in einer ZIP-Datei zusammenfassen**. Im Zielordner liegt dann nur die ZIP-Datei, die auch die Namensvorlagen enthält. Mit **Bilder zusätzlich einzeln speichern** erhalten Sie beides.
+6. Klicken Sie auf **Starten**.
+
+Die Liste zeigt zu jedem Bild das Ergebnis. Ein Doppelklick öffnet das Bild in AutoNumber, zum Beispiel um Nummern zu korrigieren.
+
+- Schrift, Farben, Art der Nummerierung und die übrigen Vorgaben kommen aus den Einstellungen (siehe [Kapitel 10](#10-einstellungen)). Gesichter werden immer gesucht, auch wenn die automatische Erkennung dort ausgeschaltet ist.
+- Es wird nichts überschrieben. Gibt es eine Datei schon, erhält die neue eine Nummer, z. B. `Foto_num (2).jpg`.
+- Bereits mit AutoNumber gespeicherte Bilder (JPG und PDF) werden nicht neu nummeriert. Sie erhalten aber eine Namensvorlage, in der die vorhandenen Namen schon stehen, und kommen unverändert mit in die ZIP-Datei.
+- Bilder ohne erkannte Gesichter stehen in der Liste, werden aber nicht gespeichert. Bei einem Fehler geht es mit dem nächsten Bild weiter.
+- CSV- und JSON-Dateien werden hier nicht erstellt. Sie entstehen wie gewohnt, wenn Sie ein Bild mit seinen Namen speichern (siehe [Kapitel 11](#11-csvjson-metadaten-export)).
+- Mit **Abbrechen** wird nur das laufende Bild noch fertiggestellt. Bis dahin einzeln gespeicherte Bilder bleiben erhalten, eine ZIP-Datei wird nicht erstellt.
+
+### 9.7 Namensvorlage für andere
+
+Oft wissen Verwandte oder Bekannte, wer auf einem Foto zu sehen ist. Mit einer Namensvorlage können sie die Namen eintragen, ohne AutoNumber zu haben. Bereits bekannte Namen stehen schon darin.
+
+- Für das geöffnete Bild: **Datei → Namensvorlage exportieren...**
+- Für viele Bilder auf einmal: im Fenster **Mehrere Bilder nummerieren** (siehe [9.6](#96-mehrere-bilder-nummerieren))
+
+Es gibt zwei Formate:
+
+- **Word (.docx):** enthält das Foto mit Nummern in einer für E-Mails geeigneten Größe, dazu eine Tabelle mit **Nr.**, **Name** und **Bemerkung**. Sie lässt sich am Computer ausfüllen oder ausdrucken.
+- **Text (.txt):** eine Zeile je Person, zum Beispiel `4 = Maria Huber`, geeignet zum Einfügen in E-Mails und Messenger. Das nummerierte Bild schicken Sie dazu mit.
+
+Titel, Beschreibung, Bild-ID und Reihentrenner werden übernommen, sofern vorhanden. Die zurückgeschickten Namen tragen Sie selbst in AutoNumber ein.
+
 ---
 
 ## 10. Einstellungen
@@ -346,7 +389,7 @@ AutoNumber hält die wichtigsten Schritte – geöffnete und gespeicherte Dateie
 
 ### 10.7 Explorer
 
-- **AutoNumber im Menü „Senden an" anzeigen:** fügt AutoNumber dem Menü **Senden an** des Windows-Explorers hinzu (Standard: aus). Klicken Sie dann mit der rechten Maustaste auf ein Bild und wählen Sie **Senden an → AutoNumber**. Unter Windows 11 finden Sie **Senden an** unter **Weitere Optionen anzeigen**.
+- **AutoNumber im Menü „Senden an" anzeigen:** fügt AutoNumber dem Menü **Senden an** des Windows-Explorers hinzu (Standard: aus). Klicken Sie dann mit der rechten Maustaste auf ein Bild und wählen Sie **Senden an → AutoNumber**. Mit mehreren Bildern oder einem Ordner öffnet sich das Fenster **Mehrere Bilder nummerieren** (siehe [9.6](#96-mehrere-bilder-nummerieren)). Unter Windows 11 finden Sie **Senden an** unter **Weitere Optionen anzeigen**.
 
 Die Einstellung gilt für den angemeldeten Windows-Benutzer und funktioniert auch mit der ZIP-Version. Bevor Sie die ZIP-Version löschen, schalten Sie den Eintrag wieder aus. Windows zeigt ihn bei allen Dateitypen an, AutoNumber öffnet aber nur die unterstützten Formate (siehe [Kapitel 4](#4-bild-öffnen)).
 

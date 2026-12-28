@@ -44,10 +44,12 @@
         <Menu DockPanel.Dock="Top" Margin="15,4,15,0">
             <MenuItem Header="_Datei">
                 <MenuItem Header="_Öffnen..." Command="{Binding FileManager.OpenImageCommand}"/>
+                <MenuItem Header="Mehrere _Bilder nummerieren..." Click="OpenBatch_Click"/>
                 <Separator/>
                 <MenuItem Header="_Speichern" Command="{Binding FileManager.SaveCommand}" InputGestureText="Strg+S"/>
                 <MenuItem Header="Speichern _unter..." Command="{Binding FileManager.SaveAsCommand}"/>
                 <Separator/>
+                <MenuItem Header="_Namensvorlage exportieren..." Command="{Binding FileManager.ExportNameTemplateCommand}"/>
                 <MenuItem Header="_Metadaten exportieren..." Click="ExportMetadata_Click"/>
                 <Separator/>
                 <MenuItem Header="_Einstellungen..." Click="OpenSettings_Click"/>

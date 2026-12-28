@@ -1,6 +1,6 @@
 ﻿using AutoNumber.Infrastructure;
 using AutoNumber.ViewModels;
-using System.IO;
+using AutoNumber.Views;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -27,16 +27,20 @@ namespace AutoNumber
             {
                 global::QuestPDF.Settings.License = global::QuestPDF.Infrastructure.LicenseType.Community;
 
+                if (BatchLauncher.IsBatchStart(e.Args, out var paths))
+                {
+                    new BatchWindow(new BatchVM(dialogService, paths)).Show();
+                    return;
+                }
+
                 var mainVM = new MainVM(dialogService);
                 var mainWin = new MainWindow(mainVM);
                 mainWin.Show();
                 SendToShortcut.RepairIfBroken();
 
-                if (e.Args.Length > 0)
+                if (paths.Length > 0)
                 {
-                    // Dropped on the program icon. Resolved now, as the current directory may change;
-                    // opened once the window is visible and can show dialogs.
-                    string[] paths = [.. e.Args.Select(Path.GetFullPath)];
+                    // Opened once the window is visible and can show dialogs
                     mainWin.ContentRendered += async (_, _) => await mainVM.FileManager.OpenPathsAsync(paths);
                 }
             }

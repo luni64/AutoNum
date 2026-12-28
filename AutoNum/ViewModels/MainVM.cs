@@ -20,7 +20,7 @@ namespace AutoNumber.ViewModels
         public IDialogService DialogService { get; }
 
         /// <summary>App name + version from the csproj's Version property — the single source.</summary>
-        private static readonly string AppTitle =
+        public static string AppTitle { get; } =
             $"AutoNumber V{System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?"}";
 
         public string Title => string.IsNullOrEmpty(PictureVM.CurrentImageFilename)
