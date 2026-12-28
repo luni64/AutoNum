@@ -42,6 +42,11 @@ public partial class SettingsWindow : MetroWindow
             {
                 MessageBox.Show(this, loggingError, "Protokolldatei", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+
+            if (settingsManager.SendToError is string sendToError)
+            {
+                MessageBox.Show(this, sendToError, "Senden an", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         Close();

@@ -30,6 +30,7 @@ namespace AutoNumber
                 var mainVM = new MainVM(dialogService);
                 var mainWin = new MainWindow(mainVM);
                 mainWin.Show();
+                SendToShortcut.RepairIfBroken();
 
                 if (e.Args.Length > 0)
                 {

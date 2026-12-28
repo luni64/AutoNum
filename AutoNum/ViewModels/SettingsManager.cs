@@ -229,6 +229,19 @@ public class SettingsManager : BaseViewModel
     /// </summary>
     public string? LoggingError { get; private set; }
 
+    /// <summary>
+    /// Whether Explorer's "Senden an" menu has an AutoNumber entry. Not part of the settings file:
+    /// read from Windows by <see cref="BeginEdit"/>, applied by <see cref="CommitEdit"/>.
+    /// </summary>
+    public bool SendToEnabled
+    {
+        get => _sendToEnabled;
+        set => SetProperty(ref _sendToEnabled, value);
+    }
+
+    /// <summary>Set by <see cref="CommitEdit"/>: why the "Senden an" entry could not be changed, or null.</summary>
+    public string? SendToError { get; private set; }
+
     #endregion
 
     #region Edit transaction (settings dialog) -----------------------------
@@ -236,6 +249,7 @@ public class SettingsManager : BaseViewModel
     /// <summary>Captures the current state so <see cref="CancelEdit"/> can restore it.</summary>
     public void BeginEdit()
     {
+        SendToEnabled = SendToShortcut.Exists;
         _editSnapshot = CaptureSnapshot();
     }
 
@@ -244,6 +258,7 @@ public class SettingsManager : BaseViewModel
     {
         _editSnapshot = null;
         Save();
+        SendToError = SendToShortcut.Apply(SendToEnabled);
     }
 
     /// <summary>Restores the state captured by <see cref="BeginEdit"/>; nothing is written.</summary>
@@ -448,6 +463,7 @@ public class SettingsManager : BaseViewModel
     }
 
     private SettingsSnapshot? _editSnapshot;
+    private bool _sendToEnabled;
     private bool _faceDetectionEnabled = true;
     private NumberingMode _numberingMode = NumberingMode.ByRow;
     private FaceLabelAnchor _faceLabelAnchor;

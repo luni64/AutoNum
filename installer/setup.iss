@@ -57,6 +57,10 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
+; Tell Explorer to refresh its "Open with" lists after (un)installing
+ChangesAssociations=yes
+; [UninstallDelete] removes the current user's "Send to" entry on purpose
+UsedUserAreasWarning=no
 UninstallDisplayIcon={app}\{#MyAppExeName}
 DisableProgramGroupPage=yes
 ; Required so the dependency installer can elevate if needed
@@ -102,6 +106,25 @@ Source: "{#SourceDir}\licenses\*";      DestDir: "{app}\licenses"; Flags: ignore
 Name: "{group}\{#MyAppName}";                            Filename: "{app}\{#MyAppExeName}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}";      Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}";                      Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Registry]
+; Offer AutoNumber under "Open with" for the supported formats. This only adds it to the list,
+; the default programs stay as they are.
+Root: HKA; Subkey: "Software\Classes\AutoNumber.File"; ValueType: string; ValueName: ""; ValueData: "AutoNumber"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\AutoNumber.File\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKA; Subkey: "Software\Classes\AutoNumber.File\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\.jpg\OpenWithProgids"; ValueType: string; ValueName: "AutoNumber.File"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.jpeg\OpenWithProgids"; ValueType: string; ValueName: "AutoNumber.File"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.png\OpenWithProgids"; ValueType: string; ValueName: "AutoNumber.File"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.tif\OpenWithProgids"; ValueType: string; ValueName: "AutoNumber.File"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.tiff\OpenWithProgids"; ValueType: string; ValueName: "AutoNumber.File"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.bmp\OpenWithProgids"; ValueType: string; ValueName: "AutoNumber.File"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.gif\OpenWithProgids"; ValueType: string; ValueName: "AutoNumber.File"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "AutoNumber.File"; ValueData: ""; Flags: uninsdeletevalue
+
+[UninstallDelete]
+; "Send to" entry, created by the program itself if switched on in its settings
+Type: files; Name: "{usersendto}\AutoNumber.lnk"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent

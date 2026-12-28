@@ -54,6 +54,9 @@ Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportiere
 
 - Wählen Sie **Datei → Öffnen...** oder ziehen Sie das Bild aus dem Windows-Explorer **in das Programmfenster**.
 - Sie können ein Bild auch **auf das Programmsymbol** auf dem Desktop ziehen. AutoNumber startet dann mit diesem Bild. Läuft das Programm bereits, öffnet sich ein zweites Fenster.
+- Im Windows-Explorer geht es auch mit einem Rechtsklick auf das Bild:
+    - **Öffnen mit → AutoNumber** steht zur Verfügung, wenn Sie AutoNumber mit dem Installationsprogramm installiert haben. Ihre Standardprogramme bleiben unverändert.
+    - **Senden an → AutoNumber** schalten Sie in den Einstellungen ein (siehe [10.7](#107-explorer)).
 - Es lässt sich immer nur ein einzelnes Bild öffnen. Bei mehreren Dateien, Ordnern oder nicht unterstützten Formaten zeigt der Mauszeiger beim Ziehen „nicht erlaubt" an.
 - Sind im aktuellen Bild schon Namen eingetragen, fragt AutoNumber nach, bevor es durch ein anderes ersetzt wird.
 - Unterstützte Formate: JPG, PDF, PNG, TIFF, BMP, GIF.
@@ -248,7 +251,7 @@ In den Einstellungen (Tab **Export**) können Sie zusätzlich ein Suffix festleg
 
 ## 10. Einstellungen
 
-Über **Datei → Einstellungen...** öffnen Sie die **Einstellungen**. Der Dialog ist in sechs Tabs gegliedert. Die hier festgelegten Werte sind Standardwerte für neue Bilder und überschreiben nie die Werte eines bereits bearbeiteten (gespeicherten) Bildes.
+Über **Datei → Einstellungen...** öffnen Sie die **Einstellungen**. Der Dialog ist in sieben Tabs gegliedert. Die hier festgelegten Werte sind Standardwerte für neue Bilder und überschreiben nie die Werte eines bereits bearbeiteten (gespeicherten) Bildes.
 
 Für die meisten Nutzer reichen die mitgelieferten Standardwerte aus – ein Blick in die Einstellungen lohnt sich vor allem, wenn Sie viele ähnliche Fotos in Serie bearbeiten und einmalig eigene Standardgrößen/-farben festlegen möchten.
 
@@ -340,6 +343,12 @@ AutoNumber hält die wichtigsten Schritte – geöffnete und gespeicherte Dateie
 
 ![Einstellungen – Tab Protokoll](Pictures/10e_einstellungen_protokoll.png)
 <!-- Zeigt: Protokoll-Tab mit dem Schalter "Protokoll schreiben" und dem Speicherort der Protokolldatei. Screenshot für V2.5.1 neu aufgenommen (sechs Reiter). -->
+
+### 10.7 Explorer
+
+- **AutoNumber im Menü „Senden an" anzeigen:** fügt AutoNumber dem Menü **Senden an** des Windows-Explorers hinzu (Standard: aus). Klicken Sie dann mit der rechten Maustaste auf ein Bild und wählen Sie **Senden an → AutoNumber**. Unter Windows 11 finden Sie **Senden an** unter **Weitere Optionen anzeigen**.
+
+Die Einstellung gilt für den angemeldeten Windows-Benutzer und funktioniert auch mit der ZIP-Version. Bevor Sie die ZIP-Version löschen, schalten Sie den Eintrag wieder aus. Windows zeigt ihn bei allen Dateitypen an, AutoNumber öffnet aber nur die unterstützten Formate (siehe [Kapitel 4](#4-bild-öffnen)).
 
 ---
 

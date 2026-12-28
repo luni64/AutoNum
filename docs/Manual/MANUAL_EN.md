@@ -56,6 +56,9 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 
 - Choose **File → Open...** or drag the image from Windows Explorer **into the program window**.
 - You can also drag an image **onto the program icon** on the desktop. AutoNumber then starts with that image. If the program is already running, a second window opens.
+- In Windows Explorer you can also right-click the image:
+    - **Open with → AutoNumber** is available if you installed AutoNumber with the installer. Your default programs stay as they are.
+    - **Send to → AutoNumber** is switched on in Settings (see [10.7](#107-explorer)).
 - Only one image can be opened at a time. For several files, folders or unsupported formats, the mouse pointer shows "not allowed" while dragging.
 - If names have already been entered in the current image, AutoNumber asks before replacing it with another one.
 - Supported formats: JPG, PDF, PNG, TIFF, BMP, GIF.
@@ -242,7 +245,7 @@ In Settings (tab **Export**) you can additionally set a suffix that AutoNumber a
 
 ## 10. Settings
 
-Open **Settings** via **File → Settings...**. The dialog is organized into six tabs. Values set here are defaults for new images and never override the values of an already-edited (saved) image.
+Open **Settings** via **File → Settings...**. The dialog is organized into seven tabs. Values set here are defaults for new images and never override the values of an already-edited (saved) image.
 
 For most users the built-in defaults work fine – checking Settings is mainly worthwhile if you're processing a series of similar photos and want to set your own default sizes/colors once.
 
@@ -328,6 +331,12 @@ AutoNumber records its main steps — files opened and saved, AutoNum data found
 - **Log file location:** leave empty for the default location `%AppData%\AutoNum\autonum.log`, or pick another file via **Browse...**. Once the file grows beyond about 1 MB, it is set aside as `autonum.log.1` at the next start and a new one is begun.
 
 ![Settings – Log tab](Pictures/10e_einstellungen_protokoll.png)
+
+### 10.7 Explorer
+
+- **Show AutoNumber in the "Send to" menu:** adds AutoNumber to the **Send to** menu of Windows Explorer (default: off). Then right-click an image and choose **Send to → AutoNumber**. On Windows 11, **Send to** is under **Show more options**.
+
+The setting applies to the current Windows user and also works with the ZIP version. Before you delete the ZIP version, switch the entry off again. Windows shows it for all file types, but AutoNumber only opens the supported formats (see [Chapter 4](#4-opening-an-image)).
 
 ---
 

@@ -335,6 +335,24 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+
+            <TabItem Header="Explorer">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+                    <StackPanel Margin="12,0">
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,14" FontSize="12">
+							<Run FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource MahApps.Brushes.Accent}">
+								Senden an
+							</Run>
+							<LineBreak/>
+							<Run>
+								Mit diesem Eintrag öffnen Sie ein Bild direkt aus dem Windows-Explorer: Rechtsklick auf das Bild, dann "Senden an" und "AutoNumber". Unter Windows 11 finden Sie "Senden an" unter "Weitere Optionen anzeigen".
+							</Run>
+                        </TextBlock>
+
+                        <mah:ToggleSwitch IsOn="{Binding SendToEnabled, Mode=TwoWay}" Content="AutoNumber im Menü &quot;Senden an&quot; anzeigen" Margin="0,0,0,8"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button
