@@ -25,7 +25,7 @@ At the top of the window is the menu bar with the **File** and **Help** menus. B
 
 1. **Left: Image preview**
    - Shows the photo with numbers and additional text.
-   - Below it are the action groups **Image** (rotate, zoom) and **Numbering** (row mode, delete all, redetect faces, formatting).
+   - Below it are the action groups **Image** (rotate, zoom) and **Numbering** (numbering type, row mode, delete all, redetect faces, formatting).
 
 2. **Right: Text and list area**
    - Title
@@ -72,7 +72,7 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 
 ## 5. Toolbar
 
-Below the image preview there are two tool groups: **Image** (zoom and rotate) and **Numbering** (row mode, delete all, redetect faces, formatting). This chapter covers the **Image** group; the numbering tools are explained in detail in [Chapter 6](#6-faces--numbering).
+Below the image preview there are two tool groups: **Image** (zoom and rotate) and **Numbering** (numbering type, row mode, delete all, redetect faces, formatting). This chapter covers the **Image** group; the numbering tools are explained in detail in [Chapter 6](#6-faces--numbering).
 
 ![Tools below the image preview](Pictures/05_werkzeugleiste.png)
 
@@ -121,6 +121,9 @@ You can edit number labels directly in the image preview with the mouse:
     - **Manual numbering ("Manuelle Nummerierung"):** existing numbers don't change. A new person gets the next free number; if you delete a person, their number stays free until you add the next one. Choose this once you have passed on the numbered image. Row mode is not available, and "Redetect faces" only while the image has no numbers yet. The name list is divided by number instead of by row (see [Chapter 7](#7-name-list)).
 
     The choice applies to the current image and is saved with it. Leaving manual numbering reassigns the numbers; if numbers or dividers you set by hand would be lost, AutoNumber asks first. Names stay with their people. The default for new images is in Settings (see [10.3](#103-detection)).
+
+    ![Numbering dropdown](Pictures/06e_nummerierung.png)
+
 - **Left-click and drag a label:** moves only that one label.
 - **Hold Ctrl and drag a label:** moves all other labels by the same offset. This is handy for quickly realigning the whole numbering after a zoom or rotation, without moving each label individually.
 - **Hover over a number:** shows the assigned name as a tooltip – a quick way to check the assignment without looking at the name list.
@@ -184,6 +187,8 @@ Use the eye icon to show/hide the name list, and the gear icon to open formattin
 ![Name list formatting dialog](Pictures/07c_namensliste_formatieren.png)
 
 **Row dividers:** With the numbering type *by row*, a divider line precedes each row. With *manual numbering*, the list is divided by number: in the formatting dialog, enter the last number of each group under **Trennen nach Nr.** ("divide after no."). For example, "7, 16" gives the groups 1–7, 8–16 and 17 onwards. An empty field means no division. When you switch from *by row* to manual numbering, the field starts with the existing rows. Change the divider text under **Reihentext** ("row text"), e.g. to "Gruppe n:".
+
+![Name list formatting dialog with manual numbering](Pictures/07d_namensliste_manuell.png)
 
 **Name list position:** By default the name list sits below the image. Alternatively it can go **to the right of the image** — handy for portrait photos or when the result should be wide rather than tall. Set the position and the width of the side list (15–100 % of the image width) for the current image in the name list's formatting dialog; "Use as default" or the *Formatting* tab in Settings (see [10.1](#101-formatting)) makes the choice the default for newly opened images. The title and description then span image and list, the image ID stays below the image. If the list is taller than the image, the result grows accordingly.
 
@@ -262,6 +267,8 @@ An image that is already open is not affected, and you can keep working on it in
 
 The list shows the result for each image. Double-click a line to open the image in AutoNumber, for example to correct numbers.
 
+![Window for numbering several images after a run](Pictures/09c_mehrere_bilder.png)
+
 - Font, colors, type of numbering and the other defaults come from Settings (see [Chapter 10](#10-settings)). Faces are always searched for, even if automatic detection is switched off there.
 - Nothing is overwritten. If a file already exists, the new one gets a number, e.g. `Photo_num (2).jpg`.
 - Images already saved with AutoNumber (JPG and PDF) are not numbered again. They do get a name template with the existing names filled in, and are added to the ZIP file unchanged.
@@ -282,6 +289,10 @@ There are two formats:
 - **Text (.txt):** one line per person, for example `4 = Maria Huber`, suitable for pasting into e-mails and messengers. Send the numbered image along with it.
 
 Title, description, image ID and row dividers are included if present. You enter the returned names in AutoNumber yourself.
+
+<img src="Pictures/09d_namensvorlage_word.png" alt="Name template as a Word document" width="480">
+
+*The name template as a Word document.*
 
 ---
 
@@ -379,6 +390,8 @@ AutoNumber records its main steps — files opened and saved, AutoNum data found
 - **Show AutoNumber in the "Send to" menu:** adds AutoNumber to the **Send to** menu of Windows Explorer (default: off). Then right-click an image and choose **Send to → AutoNumber**. With several images or a folder, the window for numbering several images opens (see [9.6](#96-numbering-several-images)). On Windows 11, **Send to** is under **Show more options**.
 
 The setting applies to the current Windows user and also works with the ZIP version. Before you delete the ZIP version, switch the entry off again. Windows shows it for all file types, but AutoNumber only opens the supported formats (see [Chapter 4](#4-opening-an-image)).
+
+![Settings – Explorer tab](Pictures/10g_einstellungen_explorer.png)
 
 ---
 
