@@ -35,7 +35,7 @@ public partial class TextFormatDialog : MetroWindow
             UseAsDefaultButton.Visibility = Visibility.Visible;
         }
 
-        if (manager is NameManager)
+        if (manager is NameManager nameManager)
         {
             NameTableOptionsPanel.Visibility = Visibility.Visible;
 
@@ -113,6 +113,20 @@ public partial class TextFormatDialog : MetroWindow
                     Mode = BindingMode.TwoWay,
                     UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
                 });
+
+            BindingOperations.SetBinding(
+                DividerNumbersTextBox,
+                TextBox.TextProperty,
+                new Binding(nameof(NameManager.DividerNumbersText))
+                {
+                    Mode = BindingMode.TwoWay,
+                    UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
+                });
+
+            // Only manual numbering divides by number, otherwise the rows decide
+            var dividerNumbersVisibility = nameManager.UsesDividerNumbers ? Visibility.Visible : Visibility.Collapsed;
+            DividerNumbersLabel.Visibility = dividerNumbersVisibility;
+            DividerNumbersPanel.Visibility = dividerNumbersVisibility;
         }
 
         if (manager is LabelManager labelManager)
@@ -132,6 +146,11 @@ public partial class TextFormatDialog : MetroWindow
                 RedetectFacesButton,
                 System.Windows.Controls.Primitives.ButtonBase.CommandProperty,
                 new Binding(nameof(LabelManager.RedetectFacesCommand)));
+
+            BindingOperations.SetBinding(
+                NumberBottomUpCheckBox,
+                IsEnabledProperty,
+                new Binding(nameof(LabelManager.IsNumberedByRow)) { Mode = BindingMode.OneWay });
 
             BindingOperations.SetBinding(
                 NumberBottomUpCheckBox,
@@ -223,6 +242,9 @@ public partial class TextFormatDialog : MetroWindow
             {
                 mainVM.SettingsManager.NamesPlacement = nameManager.Placement;
                 mainVM.SettingsManager.NamesSideWidthScale = nameManager.SideWidthScale;
+                mainVM.SettingsManager.NamesColumnCount = nameManager.NameTableColumnCount;
+                mainVM.SettingsManager.NamesRowDividersEnabled = nameManager.ShowRowDividers;
+                mainVM.SettingsManager.NamesRowDividerTemplate = nameManager.RowDividerTextTemplate;
             }
 
             // Setters no longer persist automatically — this button is one of the explicit

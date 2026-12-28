@@ -76,10 +76,12 @@ namespace AutoNumber.Views
 
         Point? oldMousePosition;
         MainVM? dragMainVM;
+        bool moved; // a plain click must not renumber
 
         private void MarkerContent_PreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
             oldMousePosition = e.GetPosition(Parent as FrameworkElement);
+            moved = false;
             dragMainVM = DataContext is MarkerLabel ? VisualTreeHelpers.FindAncestorDataContext<MainVM>(this) : null;
 
             MarkerContent.CaptureMouse();
@@ -94,6 +96,7 @@ namespace AutoNumber.Views
 
                 var deltaMousePosition = newMousePosition - oldMousePosition.Value;
                 oldMousePosition = newMousePosition;
+                moved |= deltaMousePosition.Length > 0;
 
                 double curX = Canvas.GetLeft(this);
                 double curY = Canvas.GetTop(this);
@@ -136,16 +139,12 @@ namespace AutoNumber.Views
             dragMainVM = null;
             MarkerContent.ReleaseMouseCapture();
 
-            if (DataContext is MarkerLabel markerLabel)
+            if (moved && DataContext is MarkerLabel)
             {
-                var mainVM = VisualTreeHelpers.FindAncestorDataContext<MainVM>(this);
-                if (mainVM?.PictureVM.RowDefinitionSession is not null)
-                {
-                    markerLabel.Person.Row = mainVM.PictureVM.RowDefinitionSession.ResolveRow(markerLabel.Person);
-                    mainVM.LabelManager.Numerate();
-                }
+                VisualTreeHelpers.FindAncestorDataContext<MainVM>(this)?.LabelManager.FinishMove();
             }
 
+            moved = false;
             e.Handled = true;
         }
 

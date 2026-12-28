@@ -37,7 +37,8 @@ namespace AutoNumber.Model
         /// Lays the names table out and writes each person's row bounds (photo coordinates) into
         /// its <c>Name</c> label. <paramref name="startX"/>/<paramref name="startY"/> are the
         /// table's top-left corner: (0, photo height + ID line) below the photo, or (photo width, 0)
-        /// beside it.
+        /// beside it. <paramref name="groupOf"/> assigns each person to a group (row); those with
+        /// group 0 follow at the end, ordered by number and without a divider.
         /// </summary>
         public static NamePlacementResult PlacePersonNames(
             ICollectionView persons,
@@ -45,6 +46,7 @@ namespace AutoNumber.Model
             double width,
             double startY,
             int columnCount,
+            Func<Person, int> groupOf,
             bool includeRowDividers,
             Func<int, string> rowDividerTextFactory)
         {
@@ -55,7 +57,7 @@ namespace AutoNumber.Model
             }
 
             var orderedItems = items
-                .OrderBy(person => person.Row <= 0 ? int.MaxValue : person.Row)
+                .OrderBy(person => groupOf(person) <= 0 ? int.MaxValue : groupOf(person))
                 .ThenBy(person => person.Label.Number)
                 .ToList();
 
@@ -78,8 +80,8 @@ namespace AutoNumber.Model
             // always reads 1..n. Identical to ordering by row index for top-down numbering, and
             // correct for bottom-up numbering without the renderer having to know the direction.
             var assignedRowGroups = orderedItems
-                .Where(person => person.Row > 0)
-                .GroupBy(person => person.Row)
+                .Where(person => groupOf(person) > 0)
+                .GroupBy(groupOf)
                 .OrderBy(group => group.Min(person => person.Label.Number))
                 .ToList();
 
@@ -123,7 +125,7 @@ namespace AutoNumber.Model
                 }
             }
 
-            foreach (var person in orderedItems.Where(person => person.Row <= 0))
+            foreach (var person in orderedItems.Where(person => groupOf(person) <= 0))
             {
                 var nameText = person.Name.Text ?? string.Empty;
                 var nameHeight = MeasureWrappedTextHeight(nameText, font, (float)contentWidth);

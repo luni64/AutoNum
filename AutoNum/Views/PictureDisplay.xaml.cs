@@ -535,7 +535,7 @@ namespace AutoNumber.Views
             }
 
             _rowDefinitionSession.ApplyToPersons(Picture.Persons);
-            mainVM.LabelManager.Numerate();
+            mainVM.LabelManager.UpdateNumbering();
         }
 
         private void ApplyPreviewFromVisuals()

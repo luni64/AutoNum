@@ -39,7 +39,7 @@ namespace AutoNumber.ViewModels
                         _imageVM.BeginRowDefinition(RowCount);
                         ApplyRowPreviewColoring();
                         _imageVM.ApplyRowDefinition();
-                        _labelManager.Numerate();
+                        _labelManager.UpdateNumbering();
                     }
                 }
             }
@@ -299,7 +299,7 @@ namespace AutoNumber.ViewModels
             _imageVM.SyncRowDefinitionToMetadata();
             _imageVM.ApplyRowDefinition();
             ApplyRowPreviewColoring();
-            _labelManager.Numerate();
+            _labelManager.UpdateNumbering();
         }
 
         private void SyncModeStateFromSession()

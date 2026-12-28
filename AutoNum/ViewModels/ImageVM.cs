@@ -168,6 +168,8 @@ namespace AutoNumber.ViewModels
                     NamesRowDividersEnabled = md.NamesRowDividersEnabled,
                     NamesRowDividerTemplate = md.NamesRowDividerTemplate,
                     NumberBottomUp = md.NumberBottomUp,
+                    NumberingMode = md.NumberingMode,
+                    NamesDividerNumbers = md.NamesDividerNumbers,
                     ImageId = md.ImageId,
                     ImageIdFont = md.ImageIdFont,
                     ImageIdEnabled = md.ImageIdEnabled,
@@ -333,6 +335,8 @@ namespace AutoNumber.ViewModels
             CurrentMetadata.NamesPlacement = nm.Placement;
             CurrentMetadata.NamesSideWidthScale = nm.SideWidthScale;
             CurrentMetadata.NumberBottomUp = lm.NumberBottomUp;
+            CurrentMetadata.NumberingMode = lm.NumberingMode;
+            CurrentMetadata.NamesDividerNumbers = string.Join(", ", nm.DividerNumbers);
             CurrentMetadata.ImageId = idm.ImageId;
             CurrentMetadata.ImageIdFont = new AutoNumFont(idm.FontColor, idm.BackgroundColor, idm.FontFamily.Name, idm.FontSize);
             CurrentMetadata.ImageIdEnabled = idm.IsEnabled;

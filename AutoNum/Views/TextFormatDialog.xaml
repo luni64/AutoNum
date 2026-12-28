@@ -60,6 +60,7 @@
 					<RowDefinition Height="Auto"/>
 					<RowDefinition Height="Auto"/>
 					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
 				</Grid.RowDefinitions>
 
 				<TextBlock Grid.Row="0" Grid.Column="0" Text="Spalten" Style="{StaticResource FormLabel}"/>
@@ -82,7 +83,7 @@
 						  Content="Anzeigen"
 						  VerticalAlignment="Center"
 						  Margin="0,0,0,10"
-						  ToolTip="Trennzeile mit Reihentext vor jeder erkannten Reihe"/>
+						  ToolTip="Trennzeile mit Reihentext vor jeder Reihe"/>
 
 				<TextBlock Grid.Row="2" Grid.Column="0" Text="Reihentext" Style="{StaticResource FormLabel}"/>
 				<StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,10">
@@ -90,6 +91,15 @@
 							 Width="200"
 							 VerticalContentAlignment="Center"/>
 					<TextBlock Text="n = Nummer der Reihe" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+				</StackPanel>
+
+				<TextBlock x:Name="DividerNumbersLabel" Grid.Row="3" Grid.Column="0" Text="Trennen nach Nr." Visibility="Collapsed" Style="{StaticResource FormLabel}"/>
+				<StackPanel x:Name="DividerNumbersPanel" Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,10">
+					<TextBox x:Name="DividerNumbersTextBox"
+							 Width="200"
+							 VerticalContentAlignment="Center"
+							 ToolTip="Letzte Nummer jeder Gruppe, z. B. 7, 16 für die Gruppen 1–7, 8–16 und ab 17. Leer = keine Trennung."/>
+					<TextBlock Text="z. B. 7, 16" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"/>
 				</StackPanel>
 			</Grid>
 
@@ -148,7 +158,7 @@
 
 			<TextBlock Text="Nummerierung" Style="{StaticResource SectionHeader}"/>
 			<TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10">
-				Reihenfolge der Nummerierung für dieses Bild. Innerhalb einer Reihe wird immer von links nach rechts gezählt.
+				Reihenfolge der Reihen in diesem Bild. Nur bei reihenweiser Nummerierung (Auswahl im Hauptfenster).
 			</TextBlock>
 			<CheckBox x:Name="NumberBottomUpCheckBox"
 					  Content="Mit der untersten Reihe beginnen"

@@ -55,7 +55,7 @@ public class SettingsManager : BaseViewModel
         Names.Enabled = _settings.DefaultNamesEnabled;
 
         _faceDetectionEnabled = _settings.FaceDetectionEnabled;
-        _rowDetectionEnabled = _settings.RowDetectionEnabled;
+        _numberingMode = _settings.DefaultNumberingMode;
         _faceLabelAnchor = _settings.DefaultFaceLabelAnchor;
         _numberBottomUp = _settings.DefaultNumberBottomUp;
         _saveFileSuffix = _settings.SaveFileSuffix ?? "_num";
@@ -68,6 +68,9 @@ public class SettingsManager : BaseViewModel
         _logFilePath = _settings.LogFilePath ?? string.Empty;
         _namesPlacement = _settings.DefaultNamesPlacement;
         _namesSideWidthScale = NamesSideWidth.Clamp(_settings.DefaultNamesSideWidthScale);
+        _namesColumnCount = Math.Clamp(_settings.DefaultNamesColumnCount, 1, 4);
+        _namesRowDividersEnabled = _settings.DefaultNamesRowDividersEnabled;
+        _namesRowDividerTemplate = _settings.DefaultNamesRowDividerTemplate ?? string.Empty;
         _maxImageMegapixels = AppSettings.ClampMaxImageMegapixels(_settings.MaxImageMegapixels);
 
         // The log file can only be opened once the settings are known — this is that moment.
@@ -76,43 +79,22 @@ public class SettingsManager : BaseViewModel
 
     #region Scalar settings ------------------------------------------------
 
+    /// <summary>Whether faces are detected automatically when a photo is opened or rotated.</summary>
     public bool FaceDetectionEnabled
     {
         get => _faceDetectionEnabled;
-        set
-        {
-            if (_faceDetectionEnabled == value)
-            {
-                return;
-            }
-
-            _faceDetectionEnabled = value;
-            OnPropertyChanged(nameof(FaceDetectionEnabled));
-            OnPropertyChanged(nameof(CanEnableRowDetection));
-
-            // Row detection builds on face detection.
-            if (!_faceDetectionEnabled)
-            {
-                RowDetectionEnabled = false;
-            }
-        }
+        set => SetProperty(ref _faceDetectionEnabled, value);
     }
 
-    public bool RowDetectionEnabled
+    /// <summary>
+    /// Default numbering mode for newly opened images. Seeds <see cref="LabelManager.NumberingMode"/>;
+    /// per-image values restored from metadata are never overridden by it.
+    /// </summary>
+    public NumberingMode NumberingMode
     {
-        get => _rowDetectionEnabled;
-        set
-        {
-            var clamped = FaceDetectionEnabled && value;
-            if (_rowDetectionEnabled != clamped)
-            {
-                _rowDetectionEnabled = clamped;
-                OnPropertyChanged(nameof(RowDetectionEnabled));
-            }
-        }
+        get => _numberingMode;
+        set => SetProperty(ref _numberingMode, value);
     }
-
-    public bool CanEnableRowDetection => FaceDetectionEnabled;
 
     /// <summary>
     /// Where a freshly detected face's label is centered, relative to the detected
@@ -192,6 +174,27 @@ public class SettingsManager : BaseViewModel
         set => SetProperty(ref _namesSideWidthScale, NamesSideWidth.Clamp(value));
     }
 
+    /// <summary>Default number of names-table columns (1-4) for newly opened images.</summary>
+    public int NamesColumnCount
+    {
+        get => _namesColumnCount;
+        set => SetProperty(ref _namesColumnCount, Math.Clamp(value, 1, 4));
+    }
+
+    /// <summary>Whether newly opened images show a divider line before each row of the names table.</summary>
+    public bool NamesRowDividersEnabled
+    {
+        get => _namesRowDividersEnabled;
+        set => SetProperty(ref _namesRowDividersEnabled, value);
+    }
+
+    /// <summary>Default divider text; see <see cref="NameManager.RowDividerTextTemplate"/>.</summary>
+    public string NamesRowDividerTemplate
+    {
+        get => _namesRowDividerTemplate;
+        set => SetProperty(ref _namesRowDividerTemplate, value ?? string.Empty);
+    }
+
     /// <summary>
     /// Size limit for freshly opened photos in megapixels; larger ones are reduced to it on
     /// open (see <see cref="AppSettings.MaxImageMegapixels"/>).
@@ -258,7 +261,7 @@ public class SettingsManager : BaseViewModel
         ImageId.Restore(snapshot.ImageId);
         Names.Restore(snapshot.Names);
         FaceDetectionEnabled = snapshot.FaceDetectionEnabled;
-        RowDetectionEnabled = snapshot.RowDetectionEnabled;
+        NumberingMode = snapshot.NumberingMode;
         FaceLabelAnchor = snapshot.FaceLabelAnchor;
         NumberBottomUp = snapshot.NumberBottomUp;
         SaveFileSuffix = snapshot.SaveFileSuffix;
@@ -271,16 +274,20 @@ public class SettingsManager : BaseViewModel
         LogFilePath = snapshot.LogFilePath;
         NamesPlacement = snapshot.NamesPlacement;
         NamesSideWidthScale = snapshot.NamesSideWidthScale;
+        NamesColumnCount = snapshot.NamesColumnCount;
+        NamesRowDividersEnabled = snapshot.NamesRowDividersEnabled;
+        NamesRowDividerTemplate = snapshot.NamesRowDividerTemplate;
         MaxImageMegapixels = snapshot.MaxImageMegapixels;
     }
 
     private SettingsSnapshot CaptureSnapshot() => new(
         Labels.Capture(), Title.Capture(), ImageInfo.Capture(), ImageId.Capture(), Names.Capture(),
-        FaceDetectionEnabled, RowDetectionEnabled, FaceLabelAnchor, NumberBottomUp,
+        FaceDetectionEnabled, NumberingMode, FaceLabelAnchor, NumberBottomUp,
         SaveFileSuffix, UseCustomOutputFolder, OutputFolder,
         ExportCsvMetadata, ExportJsonMetadata, DefaultSaveFormat,
         LoggingEnabled, LogFilePath,
-        NamesPlacement, NamesSideWidthScale, MaxImageMegapixels);
+        NamesPlacement, NamesSideWidthScale,
+        NamesColumnCount, NamesRowDividersEnabled, NamesRowDividerTemplate, MaxImageMegapixels);
 
     private sealed record SettingsSnapshot(
         ElementDefaults.Snapshot Labels,
@@ -289,7 +296,7 @@ public class SettingsManager : BaseViewModel
         ElementDefaults.Snapshot ImageId,
         ElementDefaults.Snapshot Names,
         bool FaceDetectionEnabled,
-        bool RowDetectionEnabled,
+        NumberingMode NumberingMode,
         FaceLabelAnchor FaceLabelAnchor,
         bool NumberBottomUp,
         string SaveFileSuffix,
@@ -302,6 +309,9 @@ public class SettingsManager : BaseViewModel
         string LogFilePath,
         NamesPlacement NamesPlacement,
         double NamesSideWidthScale,
+        int NamesColumnCount,
+        bool NamesRowDividersEnabled,
+        string NamesRowDividerTemplate,
         int MaxImageMegapixels);
 
     #endregion
@@ -338,7 +348,7 @@ public class SettingsManager : BaseViewModel
         _settings.DefaultNamesEnabled = Names.Enabled;
 
         _settings.FaceDetectionEnabled = FaceDetectionEnabled;
-        _settings.RowDetectionEnabled = RowDetectionEnabled;
+        _settings.DefaultNumberingMode = NumberingMode;
         _settings.DefaultFaceLabelAnchor = FaceLabelAnchor;
         _settings.DefaultNumberBottomUp = NumberBottomUp;
         _settings.SaveFileSuffix = SaveFileSuffix;
@@ -351,6 +361,9 @@ public class SettingsManager : BaseViewModel
         _settings.LogFilePath = LogFilePath;
         _settings.DefaultNamesPlacement = NamesPlacement;
         _settings.DefaultNamesSideWidthScale = NamesSideWidthScale;
+        _settings.DefaultNamesColumnCount = NamesColumnCount;
+        _settings.DefaultNamesRowDividersEnabled = NamesRowDividersEnabled;
+        _settings.DefaultNamesRowDividerTemplate = NamesRowDividerTemplate;
         _settings.MaxImageMegapixels = MaxImageMegapixels;
 
         AppSettingsStore.Save(_settings);
@@ -409,6 +422,9 @@ public class SettingsManager : BaseViewModel
         nameManager.BackgroundColor = Names.BackgroundColor;
         nameManager.Placement = NamesPlacement;
         nameManager.SideWidthScale = NamesSideWidthScale;
+        nameManager.NameTableColumnCount = NamesColumnCount;
+        nameManager.ShowRowDividers = NamesRowDividersEnabled;
+        nameManager.RowDividerTextTemplate = NamesRowDividerTemplate;
 
         titleManager.FontScale = Title.Scale;
         titleManager.FontColor = Title.FontColor;
@@ -433,7 +449,7 @@ public class SettingsManager : BaseViewModel
 
     private SettingsSnapshot? _editSnapshot;
     private bool _faceDetectionEnabled = true;
-    private bool _rowDetectionEnabled = true;
+    private NumberingMode _numberingMode = NumberingMode.ByRow;
     private FaceLabelAnchor _faceLabelAnchor;
     private bool _numberBottomUp;
     private string _saveFileSuffix = "_num";
@@ -446,5 +462,8 @@ public class SettingsManager : BaseViewModel
     private string _logFilePath = string.Empty;
     private NamesPlacement _namesPlacement = NamesPlacement.Below;
     private double _namesSideWidthScale = NamesSideWidth.Default;
+    private int _namesColumnCount = 1;
+    private bool _namesRowDividersEnabled = true;
+    private string _namesRowDividerTemplate = AppSettings.StandardRowDividerTemplate;
     private int _maxImageMegapixels = AppSettings.DefaultMaxImageMegapixels;
 }

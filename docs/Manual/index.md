@@ -91,11 +91,11 @@ Wichtig:
 
 ## 6. Gesichter & Nummerierung
 
-Die Werkzeuggruppe **Nummerierung** bietet vier Werkzeuge: Reihenmodus, Alle löschen, Gesichter neu erkennen und Formatieren. Sie werden im Folgenden im Detail erklärt.
+Die Werkzeuggruppe **Nummerierung** enthält die Auswahl der Nummerierungsart (siehe [6.2](#62-nummern-setzen-verschieben-und-löschen)) und vier Werkzeuge: Reihenmodus, Alle löschen, Gesichter neu erkennen und Formatieren. Sie werden im Folgenden im Detail erklärt.
 
 ### 6.1 Automatische Erkennung
 
-Wenn die automatische Gesichtserkennung aktiviert ist (siehe [Kapitel 10](#10-einstellungen)), erkennt AutoNumber beim Öffnen eines neuen Bildes Gesichter automatisch und setzt Nummern-Label. Ist zusätzlich die Reihenerkennung aktiv, versucht AutoNumber, die Personen reihenweise zu nummerieren.
+Wenn die automatische Gesichtserkennung aktiviert ist (siehe [Kapitel 10](#10-einstellungen)), erkennt AutoNumber beim Öffnen eines neuen Bildes Gesichter automatisch und setzt Nummern-Label. Dabei erkennt es auch die Reihen und nummeriert die Personen standardmäßig reihenweise.
 
 - **Gesichter neu erkennen:** Startet die automatische Erkennung erneut auf dem aktuellen Bild. Bitte beachten Sie, dass eine erneute Erkennung alle bestehenden Nummern-Labels und Namen entfernt – die Namen müssen anschließend erneut zugeordnet werden.
 - **Alle löschen:** Entfernt alle aktuell gesetzten Nummern-Label und die zugehörigen Namen. Sinnvoll, wenn die automatische Erkennung ein unpassendes Ergebnis geliefert hat und Sie lieber sauber manuell starten möchten.
@@ -107,7 +107,13 @@ Wenn die automatische Gesichtserkennung aktiviert ist (siehe [Kapitel 10](#10-ei
 Direkt in der Bildvorschau können Sie die Nummern-Label mit der Maus bearbeiten:
 
 - **Rechte Maustaste auf freie Stelle:** erzeugt eine neue Nummer.
-- **Rechte Maustaste auf bestehende Nummer:** löscht diese Nummer; die übrigen Nummern werden automatisch neu durchgezählt.
+- **Rechte Maustaste auf bestehende Nummer:** löscht diese Nummer. Was mit den übrigen Nummern passiert, hängt von der Nummerierungsart ab.
+- **Nummerierungsart wählen:** In der Auswahlliste **Nummerierung** unter dem Bild legen Sie fest, was beim Hinzufügen, Löschen und Verschieben mit den Nummern passiert:
+    - **Reihenweise:** Reihe für Reihe, jeweils von links nach rechts. AutoNumber sortiert beim Hinzufügen, Löschen und Verschieben neu. Ziehen Sie ein Label über eine Reihengrenze, gehört es zur neuen Reihe – auch wenn der Reihenmodus ausgeschaltet ist und die Grenzen nicht zu sehen sind. Gut geeignet, solange Sie das Bild einrichten.
+    - **Von links nach rechts:** über das ganze Bild, ohne Reihen. Auch hier wird beim Hinzufügen, Löschen und Verschieben neu sortiert. Der Reihenmodus ist nicht verfügbar, und die Namensliste enthält keine Reihentrenner.
+    - **Manuelle Nummerierung:** Vorhandene Nummern ändern sich nicht. Eine neue Person erhält die nächste freie Nummer; wird eine Person gelöscht, bleibt ihre Nummer frei, bis Sie die nächste hinzufügen. Wählen Sie diese Art, wenn Sie das nummerierte Bild schon weitergegeben haben. Der Reihenmodus ist nicht verfügbar, „Gesichter neu erkennen" nur, solange das Bild noch keine Nummern hat. Die Namensliste wird nach Nummern statt nach Reihen unterteilt (siehe [Kapitel 7](#7-namensliste)).
+
+    Die Auswahl gilt für das aktuelle Bild und wird mit ihm gespeichert. Wenn Sie die manuelle Nummerierung verlassen, werden die Nummern neu vergeben; würden dabei von Hand festgelegte Nummern oder Trennungen verloren gehen, fragt AutoNumber vorher nach. Die Namen bleiben den Personen zugeordnet. Den Standard für neue Bilder legen Sie in den Einstellungen fest (siehe [10.3](#103-erkennung)).
 - **Linke Maustaste auf einem Label ziehen:** verschiebt nur dieses eine Label.
 - **Strg gedrückt halten und ein Label ziehen:** verschiebt alle anderen Label um denselben Versatz mit. Das ist praktisch, um die gesamte Nummerierung nach einem Zoom oder einer Drehung schnell neu auszurichten, ohne jedes Label einzeln zu verschieben.
 - **Mauszeiger über einer Nummer halten:** zeigt den zugeordneten Namen als Tooltip an – praktisch, um die Namenszuordnung schnell zu prüfen, ohne in der Namensliste nachzusehen.
@@ -137,7 +143,7 @@ So funktioniert es:
 
 Der Reihenmodus erhält die Zuordnung der Namens-Label zu den Personen. Sie müssen die Namen also nicht erneut eintragen.
 
-Wenn Sie das Bild gar nicht in Reihen aufteilen möchten, löschen Sie im Reihenmodus einfach alle Reihen bis auf eine (eine einzelne Reihe lässt sich nicht mehr entfernen). Die Nummern werden dann schlicht von links nach rechts durchgezählt.
+Wenn Sie das Bild gar nicht in Reihen aufteilen möchten, wählen Sie die Nummerierungsart **Von links nach rechts** (siehe [6.2](#62-nummern-setzen-verschieben-und-löschen)). Der Reihenmodus ist nur bei der Nummerierungsart **Reihenweise** verfügbar.
 
 ![Reihenmodus mit Reihengrenzen](Pictures/06c_reihenmodus.png)
 <!-- Zeigt: Reihenmodus aktiv, farbiger Streifen am rechten Bildrand, 2-3 farbige Reihengrenzen direkt im Bild, Nummern-Label entsprechend ihrer Reihe eingefärbt -->
@@ -173,6 +179,8 @@ Rechts im Bereich **Namensliste**:
 
 ![Formatierungsdialog der Namensliste](Pictures/07c_namensliste_formatieren.png)
 <!-- Zeigt: Formatierungsdialog der Namensliste mit Schrift/Farben, Spalten, Reihentrenner, Reihentext, Position und Breite. Screenshot für V2.5 aufgenommen. -->
+
+**Reihentrenner:** Bei der Nummerierungsart *Reihenweise* steht vor jeder Reihe eine Trennzeile. Bei der *manuellen Nummerierung* wird die Liste nach Nummern unterteilt: Tragen Sie im Formatierungsdialog unter **Trennen nach Nr.** die letzte Nummer jeder Gruppe ein. „7, 16" ergibt zum Beispiel die Gruppen 1–7, 8–16 und ab 17. Ein leeres Feld bedeutet keine Unterteilung. Wechseln Sie von *Reihenweise* zur manuellen Nummerierung, ist das Feld mit den bisherigen Reihen vorbelegt. Den Text der Trennzeilen ändern Sie unter **Reihentext**, z. B. in „Gruppe n:".
 
 **Position der Namensliste:** Standardmäßig steht die Namensliste unter dem Bild. Alternativ lässt sie sich **rechts neben das Bild** setzen – praktisch bei Hochformat-Fotos oder wenn das Ergebnis eher breit als hoch werden soll. Position und Breite der seitlichen Liste (15–100 % der Bildbreite) stellen Sie im Formatierungsdialog der Namensliste für das aktuelle Bild ein; über „Als Standard übernehmen" oder im Reiter *Formatierung* der Einstellungen (siehe [10.1](#101-formatierung)) wird die Wahl zum Standard für neu geöffnete Bilder. Überschrift und Beschreibung erstrecken sich dann über Bild und Liste, die Bild-ID bleibt unter dem Bild. Ist die Liste länger als das Bild hoch ist, wird das Ergebnis entsprechend höher.
 
@@ -253,7 +261,7 @@ Für jeden der folgenden Blöcke lassen sich Schriftgröße, Schriftfarbe und Hi
 - Bild-ID
 - Namensliste
 
-Unter der Namensliste legen Sie außerdem die **Position der Namensliste** (unter dem Bild oder rechts daneben) und die Breite der seitlichen Liste als Standard für neue Bilder fest (siehe [Kapitel 7](#7-namensliste)).
+Unter der Namensliste legen Sie außerdem die **Position der Namensliste** (unter dem Bild oder rechts daneben) und die Breite der seitlichen Liste sowie **Spaltenzahl**, **Reihentrenner** und **Reihentext** als Standard für neue Bilder fest (siehe [Kapitel 7](#7-namensliste)).
 
 Der Button **„Auf das aktuelle Bild anwenden"** überträgt alle hier eingestellten Standardwerte sofort auf das gerade geöffnete Bild.
 
@@ -278,8 +286,8 @@ Diese Einstellungen wirken sich nur auf neue Bilder aus; die Sichtbarkeit lässt
 
 Dieser Tab steuert die automatische Gesichtserkennung für neu geöffnete Bilder:
 
-- **Gesichtserkennung verwenden:** schaltet die automatische Erkennung beim Öffnen ein/aus. Ist sie deaktiviert, lässt sich auch die Reihenerkennung nicht aktivieren.
-- **Reihenerkennung verwenden:** versucht zusätzlich, Reihen automatisch aus den erkannten Gesichtern abzuleiten.
+- **Gesichter beim Öffnen automatisch erkennen:** schaltet die automatische Erkennung beim Öffnen ein/aus. „Gesichter neu erkennen" funktioniert auch bei ausgeschalteter automatischer Erkennung.
+- **Nummerierung:** legt die Nummerierungsart für neu geöffnete Bilder fest: **Reihenweise**, **Von links nach rechts** oder **Manuelle Nummerierung** (siehe [6.2](#62-nummern-setzen-verschieben-und-löschen)). Für das aktuelle Bild wählen Sie sie im Hauptfenster.
 - **Mit der untersten Reihe beginnen:** legt den **Standardwert** für die Zählrichtung neu geöffneter Bilder fest (siehe [6.3](#63-reihenmodus)). Ist der Schalter aus, beginnt die Nummerierung wie bisher bei der obersten Reihe; ist er ein, bei der untersten. Innerhalb einer Reihe wird immer von links nach rechts gezählt. Wie die Label-Position wirkt sich auch diese Änderung nicht auf ein bereits geöffnetes Bild aus – dafür nutzen Sie den Formatierungsdialog der Nummern (siehe [6.4](#64-formatieren)).
 
 **Position des Labels im Gesicht:** Ein 3x3-Raster legt den **Standardwert** fest, an welcher Stelle des erkannten Gesichts das Nummern-Label bei neu geöffneten Bildern zentriert wird (z. B. oben links, Mitte, unten rechts) – der Standard ist „Unten Mitte" (leicht unterhalb des Kinns). Wie bei allen anderen Werten auf dieser Seite wird die Auswahl sofort als Standardwert gespeichert; es gibt hier keinen „Neu Erkennen"-Button, da sich die Änderung nicht auf ein bereits geöffnetes Bild auswirkt. Um die Position für das **aktuell geöffnete Bild** anzupassen und die Gesichter damit neu zu erkennen, nutzen Sie stattdessen den Formatierungsdialog der Nummern-Label (siehe [Kapitel 6.4](#64-formatieren)).

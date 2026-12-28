@@ -43,6 +43,13 @@ internal static class SizingModel
     public const double LabelDiameterImageCapFactor = 0.045;
 
     /// <summary>
+    /// Label diameter as a fraction of the image's diagonal when there are no faces to go by.
+    /// Chosen to land in the range the face-based formula gives for typical group photos
+    /// (about 0.012-0.028), so hand-placed labels look the same with and without detection.
+    /// </summary>
+    public const double LabelDiameterNoFacesFactor = 0.025;
+
+    /// <summary>
     /// The label number's font size is fit so its rendered bounding-box diagonal comes out
     /// to this many times the label diameter. See ComputeFittedLabelFontSize.
     /// </summary>
@@ -68,14 +75,11 @@ internal static class SizingModel
 
     public static double ComputeBaseLabelDiameter(IEnumerable<Rectangle> faces, int imageWidth, int imageHeight)
     {
-        // Tends to run large, but is the only option when there's no face data at all
-        // (detection disabled, or none found) — kept as-is for now.
-        var fallbackDiameter = Math.Max(1, imageWidth / 20.0);
-
         var faceList = faces?.ToList() ?? [];
         if (faceList.Count == 0)
         {
-            return fallbackDiameter;
+            // Detection disabled or nothing found
+            return Math.Max(1, Diagonal(imageWidth, imageHeight) * LabelDiameterNoFacesFactor);
         }
 
         // Diagonal is a single cheap-to-compute size measure per face (list is at most a

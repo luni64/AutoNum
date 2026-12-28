@@ -99,6 +99,12 @@ namespace AutoNumber.Model
         /// read back as top-down, which is how they were numbered.
         /// </summary>
         public bool? NumberBottomUp { get; set; }
+
+        /// <summary>How the image is numbered; null in files written before this field existed (by row).</summary>
+        public NumberingMode? NumberingMode { get; set; }
+
+        /// <summary>Manual numbering: the names list is divided after these numbers ("7, 16").</summary>
+        public string? NamesDividerNumbers { get; set; }
         public string ImageId { get; set; } = string.Empty;
         public AutoNumFont ImageIdFont { get; set; } = new AutoNumFont();
         public bool? ImageIdEnabled { get; set; }
@@ -128,6 +134,8 @@ namespace AutoNumber.Model
             NamesPlacement = nm.Placement;
             NamesSideWidthScale = nm.SideWidthScale;
             NumberBottomUp = lm.NumberBottomUp;
+            NumberingMode = lm.NumberingMode;
+            NamesDividerNumbers = string.Join(", ", nm.DividerNumbers);
             ImageId = idm.ImageId;
             ImageIdFont = new AutoNumFont(idm.FontColor, idm.BackgroundColor, idm.FontFamily.Name, idm.FontSize);
             ImageIdEnabled = idm.IsEnabled;

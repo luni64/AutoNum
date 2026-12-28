@@ -92,11 +92,11 @@ Important:
 
 ## 6. Faces & Numbering
 
-The **Numbering** tool group offers four tools: row mode, delete all, redetect faces, and formatting. They are explained in detail below.
+The **Numbering** tool group contains the choice of numbering type (see [6.2](#62-adding-moving-and-deleting-numbers)) and four tools: row mode, delete all, redetect faces, and formatting. They are explained in detail below.
 
 ### 6.1 Automatic Detection
 
-If automatic face detection is enabled (see [Chapter 10](#10-settings)), AutoNumber detects faces automatically and places number labels when you open a new image. If row detection is also enabled, AutoNumber tries to number the people row by row.
+If automatic face detection is enabled (see [Chapter 10](#10-settings)), AutoNumber detects faces automatically and places number labels when you open a new image. It also detects the rows and by default numbers the people row by row.
 
 - **Redetect faces:** Runs automatic detection again on the current image. Note that redetecting removes all existing number labels and names – names must be reassigned afterward.
 - **Delete all:** Removes all currently placed number labels and their associated names. Useful if automatic detection produced an unsuitable result and you'd rather start over manually.
@@ -108,7 +108,13 @@ If automatic face detection is enabled (see [Chapter 10](#10-settings)), AutoNum
 You can edit number labels directly in the image preview with the mouse:
 
 - **Right-click on an empty spot:** creates a new number.
-- **Right-click on an existing number:** deletes that number; the remaining numbers are automatically renumbered.
+- **Right-click on an existing number:** deletes that number. What happens to the remaining numbers depends on the numbering type.
+- **Choose the numbering type:** The **Nummerierung** dropdown below the image sets what happens to the numbers when you add, delete or move labels:
+    - **By row ("Reihenweise"):** row by row, each from left to right. AutoNumber re-sorts when you add, delete or move a label. If you drag a label across a row boundary, it belongs to the new row – even if row mode is off and the boundaries are not visible. Best while you are setting up the image.
+    - **Left to right ("Von links nach rechts"):** across the whole image, without rows. This also re-sorts when you add, delete or move a label. Row mode is not available, and the name list has no row dividers.
+    - **Manual numbering ("Manuelle Nummerierung"):** existing numbers don't change. A new person gets the next free number; if you delete a person, their number stays free until you add the next one. Choose this once you have passed on the numbered image. Row mode is not available, and "Redetect faces" only while the image has no numbers yet. The name list is divided by number instead of by row (see [Chapter 7](#7-name-list)).
+
+    The choice applies to the current image and is saved with it. Leaving manual numbering reassigns the numbers; if numbers or dividers you set by hand would be lost, AutoNumber asks first. Names stay with their people. The default for new images is in Settings (see [10.3](#103-detection)).
 - **Left-click and drag a label:** moves only that one label.
 - **Hold Ctrl and drag a label:** moves all other labels by the same offset. This is handy for quickly realigning the whole numbering after a zoom or rotation, without moving each label individually.
 - **Hover over a number:** shows the assigned name as a tooltip – a quick way to check the assignment without looking at the name list.
@@ -137,7 +143,7 @@ Here's how it works:
 
 Row mode preserves the assignment of name labels to people. You don't need to re-enter the names.
 
-If you don't want to split the image into rows at all, simply delete all rows in row mode down to one (a single row can't be removed further). Numbers are then simply counted left to right.
+If you don't want to split the image into rows at all, choose the numbering type **left to right** (see [6.2](#62-adding-moving-and-deleting-numbers)). Row mode is only available with the numbering type **by row**.
 
 ![Row mode with row boundaries](Pictures/06c_reihenmodus.png)
 
@@ -170,6 +176,8 @@ In the **Name list** area on the right:
 Use the eye icon to show/hide the name list, and the gear icon to open formatting (font/colors/size). There you also set the **number of columns** (1–4) that the name list is split into in the image preview and export (JPG/PDF). The input table in the text/list area itself is unaffected and still shows only the two columns *No.* and *Name*.
 
 ![Name list formatting dialog](Pictures/07c_namensliste_formatieren.png)
+
+**Row dividers:** With the numbering type *by row*, a divider line precedes each row. With *manual numbering*, the list is divided by number: in the formatting dialog, enter the last number of each group under **Trennen nach Nr.** ("divide after no."). For example, "7, 16" gives the groups 1–7, 8–16 and 17 onwards. An empty field means no division. When you switch from *by row* to manual numbering, the field starts with the existing rows. Change the divider text under **Reihentext** ("row text"), e.g. to "Gruppe n:".
 
 **Name list position:** By default the name list sits below the image. Alternatively it can go **to the right of the image** — handy for portrait photos or when the result should be wide rather than tall. Set the position and the width of the side list (15–100 % of the image width) for the current image in the name list's formatting dialog; "Use as default" or the *Formatting* tab in Settings (see [10.1](#101-formatting)) makes the choice the default for newly opened images. The title and description then span image and list, the image ID stays below the image. If the list is taller than the image, the result grows accordingly.
 
@@ -247,7 +255,7 @@ For each of the following blocks you can set font size, font color, and backgrou
 - Image ID
 - Name list
 
-Below the name list you also set the **name list position** (below the image or to its right) and the width of the side list as the default for new images (see [Chapter 7](#7-name-list)).
+Below the name list you also set the **name list position** (below the image or to its right) and the width of the side list, as well as the **number of columns**, the **row dividers** and the **row text**, as the default for new images (see [Chapter 7](#7-name-list)).
 
 The **"Apply to current image"** button immediately applies all default values set here to the currently open image.
 
@@ -270,8 +278,8 @@ These settings only affect new images; visibility can be adjusted per image at a
 
 This tab controls automatic face detection for newly opened images:
 
-- **Use face detection:** turns automatic detection on opening on/off. If disabled, row detection can't be enabled either.
-- **Use row detection:** additionally tries to derive rows automatically from the detected faces.
+- **Detect faces automatically on opening:** turns automatic detection on opening on/off. "Redetect faces" still works when automatic detection is off.
+- **Numbering ("Nummerierung"):** sets the numbering type for newly opened images: **by row**, **left to right** or **manual numbering** (see [6.2](#62-adding-moving-and-deleting-numbers)). For the current image, choose it in the main window.
 - **Start with the bottom row:** sets the **default** counting direction for newly opened images (see [6.3](#63-row-mode)). When off, numbering starts at the top row as before; when on, at the bottom row. Within a row, counting always runs left to right. Like the label position, this change doesn't affect an image that's already open – use the number formatting dialog for that (see [6.4](#64-formatting)).
 
 **Label position on the face:** A 3×3 grid sets the **default** for where the number label is centered within the detected face on freshly opened images (e.g., top-left, center, bottom-right) – the default is "bottom center" (slightly below the chin). As with every other value on this page, your selection is saved as the default immediately; there's no "Redetect" button here, since the change doesn't affect an image that's already open. To adjust the position for the **currently open image** and redetect faces with it, use the number labels' formatting dialog instead (see [Chapter 6.4](#64-formatting)).

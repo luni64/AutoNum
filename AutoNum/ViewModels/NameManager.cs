@@ -1,4 +1,5 @@
-﻿using AutoNumber.Infrastructure;
+﻿using System.Text.RegularExpressions;
+using AutoNumber.Infrastructure;
 using AutoNumber.Model;
 using CommunityToolkit.Mvvm.Messaging;
 using System.Collections.Specialized;
@@ -93,6 +94,7 @@ namespace AutoNumber.ViewModels
                     width,
                     startY,
                     NameTableColumnCount,
+                    GroupOf,
                     ShowRowDividers,
                     FormatRowDividerText);
 
@@ -241,6 +243,43 @@ namespace AutoNumber.ViewModels
             }
         }
 
+        /// <summary>
+        /// Manual numbering divides the list after these numbers instead of by row, as entered by
+        /// the user ("7, 16"). Per image; anything between the numbers counts as a separator.
+        /// </summary>
+        public string DividerNumbersText
+        {
+            get => _dividerNumbersText;
+            set
+            {
+                if (_dividerNumbersText == value) return;
+
+                _dividerNumbersText = value ?? string.Empty;
+                DividerNumbers = Regex.Matches(_dividerNumbersText, "[0-9]+")
+                    .Select(match => int.TryParse(match.Value, out var number) ? number : 0)
+                    .Where(number => number > 0)
+                    .Distinct()
+                    .Order()
+                    .ToList();
+                OnPropertyChanged();
+                ShowNames();
+            }
+        }
+
+        public IReadOnlyList<int> DividerNumbers { get; private set; } = [];
+
+        /// <summary>Whether the list is divided into groups at all; without, it is a single list.</summary>
+        public bool HasGroups => _labelManager.IsNumberedByRow
+            || (UsesDividerNumbers && DividerNumbers.Count > 0);
+
+        public bool UsesDividerNumbers => _labelManager.NumberingMode == NumberingMode.Manual;
+
+        /// <summary>The person's group in the names list and the exports, 0 for none.</summary>
+        public int GroupOf(Person person) =>
+            !HasGroups ? 0
+            : _labelManager.IsNumberedByRow ? person.Row
+            : 1 + DividerNumbers.Count(number => number < person.Label.Number);
+
         public IReadOnlyList<NameListDividerRenderItem> RowDividers
         {
             get => _rowDividers;
@@ -312,6 +351,7 @@ namespace AutoNumber.ViewModels
                     RowDividerTextTemplate = string.IsNullOrWhiteSpace(md.NamesRowDividerTemplate)
                         ? DefaultRowDividerTextTemplate
                         : md.NamesRowDividerTemplate;
+                    DividerNumbersText = md.NamesDividerNumbers ?? string.Empty;
                     IsEnabled = _imageVM.Persons.Count > 0 && (md.NamesEnabled ?? true);
                     ShowNames();
                 }
@@ -431,7 +471,7 @@ namespace AutoNumber.ViewModels
         /// </summary>
         private int ResolveDisplayRowNumber(int row)
         {
-            if (!_labelManager.NumberBottomUp || row <= 0)
+            if (!_labelManager.IsNumberedByRow || !_labelManager.NumberBottomUp || row <= 0)
             {
                 return row;
             }
@@ -445,7 +485,7 @@ namespace AutoNumber.ViewModels
             return maxRow > 0 ? maxRow - row + 1 : row;
         }
 
-        private const string DefaultRowDividerTextTemplate = "Reihe n:";
+        private const string DefaultRowDividerTextTemplate = AppSettings.StandardRowDividerTemplate;
 
         private readonly ImageVM _imageVM;
         private readonly LabelManager _labelManager;
@@ -455,6 +495,7 @@ namespace AutoNumber.ViewModels
         private NamesPlacement _placement = NamesPlacement.Below;
         private double _sideWidthScale = NamesSideWidth.Default;
         private bool _showRowDividers = true;
+        private string _dividerNumbersText = string.Empty;
         private string _rowDividerTextTemplate = DefaultRowDividerTextTemplate;
         private IReadOnlyList<NameListDividerRenderItem> _rowDividers = [];
     }

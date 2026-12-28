@@ -7,6 +7,7 @@
                  xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                  xmlns:Infrastructure="clr-namespace:AutoNumber.Infrastructure"
                  xmlns:view="clr-namespace:AutoNumber.Views"
+                 xmlns:sys="clr-namespace:System;assembly=System.Runtime"
                  mc:Ignorable="d"
                  Title="Einstellungen"
                  Width="760"
@@ -104,6 +105,22 @@
                             <TextBlock Grid.Column="2" Text="{Binding NamesSideWidthScale, StringFormat={}{0:P0}, Mode=OneWay}" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="40" TextAlignment="Right"/>
                         </Grid>
 
+                        <TextBlock Text="Aufbau der Namensliste" Margin="0,0,0,4" FontWeight="SemiBold"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Spalten:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="80" SelectedItem="{Binding NamesColumnCount, Mode=TwoWay}">
+                                <sys:Int32>1</sys:Int32>
+                                <sys:Int32>2</sys:Int32>
+                                <sys:Int32>3</sys:Int32>
+                                <sys:Int32>4</sys:Int32>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <CheckBox Content="Reihentrenner anzeigen" IsChecked="{Binding NamesRowDividersEnabled, Mode=TwoWay}" Margin="0,0,20,0"/>
+                            <TextBlock Text="Reihentext:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBox Width="160" Text="{Binding NamesRowDividerTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="n = Nummer der Reihe"/>
+                        </StackPanel>
+
                         <Button
 							Content="Auf das aktuelle Bild Anwenden"
 							ToolTip="Übernimmt die Standardwerte für das aktuelle Bild"
@@ -146,12 +163,11 @@
 							</Run>
 							<LineBreak/>
 							<Run>
-								Hier steuern Sie, ob AutoNumber beim Laden neuer Bilder automatisch Gesichter erkennt und daraus Reihen ableitet. Wenn die Gesichtserkennung deaktiviert ist, kann die Reihen-Erkennung nicht aktiviert werden.
+								Hier steuern Sie, ob AutoNumber beim Laden neuer Bilder automatisch Gesichter erkennt. „Gesichter neu erkennen“ im Hauptfenster funktioniert auch, wenn die automatische Erkennung ausgeschaltet ist.
 							</Run>
                         </TextBlock>
 
-                        <mah:ToggleSwitch IsOn="{Binding FaceDetectionEnabled, Mode=TwoWay}" Content="Gesichtserkennung verwenden" Margin="0,0,0,8"/>
-                        <mah:ToggleSwitch IsOn="{Binding RowDetectionEnabled, Mode=TwoWay}" IsEnabled="{Binding CanEnableRowDetection}" Content="Reihenerkennung verwenden" Margin="0,0,0,14"/>
+                        <mah:ToggleSwitch IsOn="{Binding FaceDetectionEnabled, Mode=TwoWay}" Content="Gesichter beim Öffnen automatisch erkennen" Margin="0,0,0,8"/>
 
 						<TextBlock Text="Position des Labels im Gesicht" Margin="0,25,0,4" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource MahApps.Brushes.Accent}"/>
 						<TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
@@ -161,11 +177,21 @@
 							<view:FaceAnchorPicker SelectedAnchor="{Binding FaceLabelAnchor, Mode=TwoWay}"/>
 						</StackPanel>
 
-						<TextBlock Text="Reihenfolge der Nummerierung" Margin="0,25,0,4" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource MahApps.Brushes.Accent}"/>
+						<TextBlock Text="Nummerierung" Margin="0,25,0,4" FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource MahApps.Brushes.Accent}"/>
 						<TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
-							Legt fest, in welcher Reihenfolge die erkannten Personen durchnummeriert werden (Standardwert für neu geladene Bilder). Innerhalb einer Reihe wird immer von links nach rechts gezählt. Diese Einstellung kann auch pro Bild im Formatierungsdialog der Nummern-Labels angepasst werden.
+							Standardwert für neu geladene Bilder. Für das aktuelle Bild wählen Sie die Nummerierung im Hauptfenster.
 						</TextBlock>
-						<mah:ToggleSwitch IsOn="{Binding NumberBottomUp, Mode=TwoWay}" Content="Mit der untersten Reihe beginnen" Margin="0,0,0,14"/>
+						<RadioButton GroupName="NumberingMode" Content="Reihenweise" Margin="0,0,0,2"
+									 IsChecked="{Binding NumberingMode, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=ByRow}"/>
+						<TextBlock TextWrapping="Wrap" Margin="26,0,0,8" Opacity="0.7" Text="Reihe für Reihe, jeweils von links nach rechts. Beim Hinzufügen, Löschen und Verschieben wird neu sortiert."/>
+						<CheckBox IsChecked="{Binding NumberBottomUp, Mode=TwoWay}" Content="Mit der untersten Reihe beginnen" Margin="26,0,0,10"
+								  IsEnabled="{Binding NumberingMode, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=ByRow, Mode=OneWay}"/>
+						<RadioButton GroupName="NumberingMode" Content="Von links nach rechts" Margin="0,0,0,2"
+									 IsChecked="{Binding NumberingMode, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=LeftToRight}"/>
+						<TextBlock TextWrapping="Wrap" Margin="26,0,0,8" Opacity="0.7" Text="Über das ganze Bild, ohne Reihen. Beim Hinzufügen, Löschen und Verschieben wird neu sortiert."/>
+						<RadioButton GroupName="NumberingMode" Content="Manuelle Nummerierung" Margin="0,0,0,2"
+									 IsChecked="{Binding NumberingMode, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Manual}"/>
+						<TextBlock TextWrapping="Wrap" Margin="26,0,0,8" Opacity="0.7" Text="Vorhandene Nummern ändern sich nicht. Neue Personen erhalten die nächste freie Nummer."/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

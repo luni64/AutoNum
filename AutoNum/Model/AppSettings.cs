@@ -13,6 +13,8 @@ public class AppSettings
     public bool DefaultImageInfoEnabled { get; set; } = true;
     public bool DefaultImageIdEnabled { get; set; } = true;
     public bool FaceDetectionEnabled { get; set; } = true;
+
+    /// <summary>Only read by the migration to schema 13, replaced by <see cref="DefaultNumberingMode"/>.</summary>
     public bool RowDetectionEnabled { get; set; } = true;
 
     public double DefaultLabelDiameterScale { get; set; } = 0.75;
@@ -34,6 +36,7 @@ public class AppSettings
     public int DefaultImageIdFontBackground { get; set; } = Color.White.ToArgb();
 
     public FaceLabelAnchor DefaultFaceLabelAnchor { get; set; } = FaceLabelAnchor.BottomCenter;
+    public NumberingMode DefaultNumberingMode { get; set; } = NumberingMode.ByRow;
     public bool DefaultNumberBottomUp { get; set; } = false;
 
     public bool ExportCsvMetadata { get; set; } = true;
@@ -56,6 +59,17 @@ public class AppSettings
 
     /// <summary>Default width of a names table beside the photo, as a fraction of the photo width.</summary>
     public double DefaultNamesSideWidthScale { get; set; } = NamesSideWidth.Default;
+
+    /// <summary>Default number of names-table columns (1-4).</summary>
+    public int DefaultNamesColumnCount { get; set; } = 1;
+
+    /// <summary>Whether the names table shows a divider line before each row by default.</summary>
+    public bool DefaultNamesRowDividersEnabled { get; set; } = true;
+
+    /// <summary>Default text of the divider lines; the last "n" stands for the row number.</summary>
+    public string DefaultNamesRowDividerTemplate { get; set; } = StandardRowDividerTemplate;
+
+    public const string StandardRowDividerTemplate = "Reihe n:";
 
     /// <summary>
     /// Largest photo the app works with, in megapixels. A bigger one is reduced to this size
@@ -120,7 +134,7 @@ public static class AppSettingsStore
     {
         try
         {
-            settings.SchemaVersion = 12;
+            settings.SchemaVersion = 13;
             Directory.CreateDirectory(SettingsDirectory);
             var json = JsonSerializer.Serialize(settings, _jsonOptions);
             File.WriteAllText(SettingsPath, json);
@@ -134,7 +148,7 @@ public static class AppSettingsStore
 
     private static AppSettings CreateDefault() => new()
     {
-        SchemaVersion = 12,
+        SchemaVersion = 13,
         FaceDetectionEnabled = true,
         RowDetectionEnabled = true,
         DefaultFaceLabelAnchor = FaceLabelAnchor.BottomCenter,
@@ -188,6 +202,18 @@ public static class AppSettingsStore
         {
             settings.MaxImageMegapixels = AppSettings.DefaultMaxImageMegapixels;
             settings.SchemaVersion = 12;
+        }
+
+        if (settings.SchemaVersion < 13)
+        {
+            // Who had switched face detection off places the numbers by hand
+            settings.DefaultNumberingMode = settings switch
+            {
+                { FaceDetectionEnabled: false } => NumberingMode.Manual,
+                { RowDetectionEnabled: false } => NumberingMode.LeftToRight,
+                _ => NumberingMode.ByRow
+            };
+            settings.SchemaVersion = 13;
         }
     }
 }

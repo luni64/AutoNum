@@ -294,7 +294,7 @@ namespace AutoNumber.ViewModels
                 .OrderBy(p => p.Label.Number)
                 .Select(p => new SidecarPerson
                 {
-                    Row = p.Row,
+                    Row = _mainVM.NameManager.HasGroups ? _mainVM.NameManager.GroupOf(p) : 1,
                     Number = p.Label.Number,
                     Name = string.IsNullOrWhiteSpace(p.Name.Text) ? string.Empty : p.Name.Text
                 })
@@ -410,7 +410,7 @@ namespace AutoNumber.ViewModels
                 exportData,
                 photoBytes,
                 _mainVM.NameManager.NameTableColumnCount,
-                _mainVM.NameManager.ShowRowDividers,
+                _mainVM.NameManager.ShowRowDividers && _mainVM.NameManager.HasGroups,
                 _mainVM.NameManager.FormatRowDividerText);
 
             // Update existing metadata with latest runtime values, then use it

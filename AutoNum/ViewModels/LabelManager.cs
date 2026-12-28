@@ -1,4 +1,5 @@
-﻿using AutoNumber.Infrastructure;
+﻿using System.Windows.Input;
+using AutoNumber.Infrastructure;
 using AutoNumber.Model;
 using CommunityToolkit.Mvvm.Messaging;
 using MahApps.Metro.Controls.Dialogs;
@@ -11,30 +12,91 @@ namespace AutoNumber.ViewModels
     {
         #region Commands ---------------------------------------------------------
 
-        RelayCommand? _numerateCommand;
-        public RelayCommand NumerateCommand => _numerateCommand ??= new RelayCommand(Numerate);
-        public void Numerate(object? _ = null)
+        public void Numerate()
         {
             if (_imageVM.Persons.Count == 0) return;
 
-            // Rows are walked top-down or bottom-up depending on NumberBottomUp; within a row
-            // numbering always runs left to right. The sentinel flips with the direction so
-            // labels without a row (Row <= 0) stay last in both cases.
-            var orderedByRow = NumberBottomUp
-                ? _imageVM.Persons.OrderByDescending(person => person.Row <= 0 ? int.MinValue : person.Row)
-                : _imageVM.Persons.OrderBy(person => person.Row <= 0 ? int.MaxValue : person.Row);
-
-            var orderedPersons = orderedByRow
-                .ThenBy(person => person.Label.X)
-                .ToList();
-
             var nr = 1;
-            foreach (var person in orderedPersons)
+            foreach (var person in SortPersons(NumberingMode))
             {
                 person.Label.Number = nr;
                 nr++;
             }
 
+            RefreshAfterNumberChange();
+        }
+
+        /// <summary>
+        /// The persons in the order <paramref name="mode"/> numbers them. Manual numbering has no
+        /// order of its own: freshly detected faces start out by row.
+        /// </summary>
+        private List<Person> SortPersons(NumberingMode mode)
+        {
+            // Rows are walked top-down or bottom-up depending on NumberBottomUp; within a row
+            // numbering always runs left to right. The sentinel flips with the direction so
+            // labels without a row (Row <= 0) stay last in both cases.
+            var orderedByRow = mode == NumberingMode.LeftToRight
+                ? _imageVM.Persons.OrderBy(_ => 0)
+                : NumberBottomUp
+                ? _imageVM.Persons.OrderByDescending(person => person.Row <= 0 ? int.MinValue : person.Row)
+                : _imageVM.Persons.OrderBy(person => person.Row <= 0 ? int.MaxValue : person.Row);
+
+            return orderedByRow
+                .ThenBy(person => person.Label.X)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Whether switching to another mode would lose something that can't be recreated by
+        /// switching back: numbers matching neither automatic order, or dividers set by hand.
+        /// </summary>
+        private bool HasManualChanges()
+        {
+            if (NumberingMode != NumberingMode.Manual || _imageVM.Persons.Count == 0) return false;
+
+            bool Matches(NumberingMode mode) => SortPersons(mode).Select((person, i) => person.Label.Number == i + 1).All(same => same);
+            if (!Matches(NumberingMode.ByRow) && !Matches(NumberingMode.LeftToRight)) return true;
+
+            var dividers = _mainVM?.NameManager.DividerNumbers ?? [];
+            return dividers.Count > 0 && !dividers.SequenceEqual(GetRowEnds());
+        }
+
+        /// <summary>The last number of each row except the final one, when numbered by row.</summary>
+        private List<int> GetRowEnds()
+        {
+            var persons = SortPersons(NumberingMode.ByRow);
+            return Enumerable.Range(1, Math.Max(0, persons.Count - 1))
+                .Where(i => persons[i - 1].Row != persons[i].Row)
+                .ToList();
+        }
+
+        /// <summary>Manual numbering divides the names list by number: start with the rows as they are.</summary>
+        private void SetDividerNumbers(IEnumerable<int> numbers)
+        {
+            if (_mainVM is not null)
+            {
+                _mainVM.NameManager.DividerNumbersText = string.Join(", ", numbers);
+            }
+        }
+
+        /// <summary>
+        /// Call after labels or rows changed: re-sorts the numbers, except with manual numbering,
+        /// where the existing ones stay as they are.
+        /// </summary>
+        public void UpdateNumbering()
+        {
+            if (NumberingMode == NumberingMode.Manual)
+            {
+                RefreshAfterNumberChange();
+            }
+            else
+            {
+                Numerate();
+            }
+        }
+
+        private void RefreshAfterNumberChange()
+        {
             RecalculateBaseLabelFontSize();
             ApplyScale();
 
@@ -59,6 +121,7 @@ namespace AutoNumber.ViewModels
             // Clear all persons (labels and names) and reset row state to one row
             _imageVM.Persons.Clear();
             _imageVM.ResetRowState();
+            SetDividerNumbers([]);
 
             try
             {
@@ -68,7 +131,14 @@ namespace AutoNumber.ViewModels
         }
 
         RelayCommand? _redetectFacesCommand;
-        public RelayCommand RedetectFacesCommand => _redetectFacesCommand ??= new RelayCommand(RedetectFacesAsync);
+        public RelayCommand RedetectFacesCommand => _redetectFacesCommand ??= new RelayCommand(RedetectFacesAsync, _ => CanRedetectFaces);
+
+        /// <summary>
+        /// With manual numbering, redetecting would replace the numbers it is meant to protect. It
+        /// stays available while there are none, e.g. if the photo was opened without face detection.
+        /// </summary>
+        private bool CanRedetectFaces => NumberingMode != NumberingMode.Manual || _imageVM.Persons.Count == 0;
+
         public async void RedetectFacesAsync(object? _ = null)
         {
             if (_imageVM.Bitmap is null) return;
@@ -104,7 +174,7 @@ namespace AutoNumber.ViewModels
             AppLog.Info($"Redetect: {faces.Count} face(s) detected");
 
             // Set labels with newly detected faces (scale is preserved as it's not modified by SetLabels)
-            SetLabels(faces, _mainVM?.SettingsManager.RowDetectionEnabled ?? true);
+            SetLabels(faces);
 
             try
             {
@@ -134,9 +204,11 @@ namespace AutoNumber.ViewModels
             _imageVM.Bitmap = rotatedBitmap;
             _imageVM.Init();
 
-            var faces = FaceDetector.Detect(_imageVM.Bitmap);
-            AppLog.Info($"Rotate: image rotated 90°, {faces.Count} face(s) detected");
-            SetLabels(faces, _mainVM?.SettingsManager.RowDetectionEnabled ?? true);
+            // Like opening a photo, rotating only detects faces if the automatic detection is on
+            var detectFaces = _mainVM?.SettingsManager.FaceDetectionEnabled ?? true;
+            var faces = detectFaces ? FaceDetector.Detect(_imageVM.Bitmap) : [];
+            AppLog.Info($"Rotate: image rotated 90°, {(detectFaces ? $"{faces.Count} face(s) detected" : "face detection disabled")}");
+            SetLabels(faces);
 
             try
             {
@@ -151,13 +223,17 @@ namespace AutoNumber.ViewModels
         /// <summary>
         /// Adds a manually placed person with its label centered at the given image position
         /// (right-click on an empty spot). The row is resolved from the active row session or
-        /// the stored boundaries, and numbering is refreshed.
+        /// the stored boundaries. The label gets the lowest free number, which only lasts with
+        /// manual numbering (see <see cref="UpdateNumbering"/>).
         /// </summary>
         public void AddPersonAt(PointF center)
         {
-            var nextNumber = _imageVM.Persons.Count > 0
-                ? _imageVM.Persons.Max(p => p.Label.Number) + 1
-                : 1;
+            var usedNumbers = _imageVM.Persons.Select(p => p.Label.Number).ToHashSet();
+            var nextNumber = 1;
+            while (usedNumbers.Contains(nextNumber))
+            {
+                nextNumber++;
+            }
 
             var person = new Person(nextNumber, "", center);
             person.Row = _mainVM?.RowDefinitionManager.ResolveRow(person) ?? 1;
@@ -169,14 +245,34 @@ namespace AutoNumber.ViewModels
             }
 
             _imageVM.Persons.Add(person);
-            Numerate();
+            UpdateNumbering();
         }
 
-        /// <summary>Removes a single person (right-click on its label) and renumbers.</summary>
+        /// <summary>
+        /// Removes a single person (right-click on its label). With manual numbering its number
+        /// stays free, otherwise the remaining labels are renumbered.
+        /// </summary>
         public void RemovePerson(Person person)
         {
             _imageVM.Persons.Remove(person);
-            Numerate();
+            UpdateNumbering();
+        }
+
+        /// <summary>
+        /// Call when labels have been dragged. A label always belongs to the row it sits in, whether
+        /// or not row mode shows the boundaries. Checks all labels, since Ctrl+drag moves them all.
+        /// </summary>
+        public void FinishMove()
+        {
+            if (_mainVM is not null)
+            {
+                foreach (var person in _imageVM.Persons)
+                {
+                    person.Row = _mainVM.RowDefinitionManager.ResolveRow(person);
+                }
+            }
+
+            UpdateNumbering();
         }
 
         private async Task<bool> ConfirmDeleteNamesIfNeededAsync()
@@ -280,8 +376,89 @@ namespace AutoNumber.ViewModels
 
                 _numberBottomUp = value;
                 OnPropertyChanged();
-                Numerate();
+                UpdateNumbering();
             }
+        }
+
+        /// <summary>
+        /// How this image is numbered. Same scope as <see cref="NumberBottomUp"/>: persisted per
+        /// image, seeded from <see cref="SettingsManager.NumberingMode"/>. Changing it renumbers
+        /// immediately; leaving manual numbering asks first if manual changes would be lost
+        /// (<see cref="HasManualChanges"/>).
+        /// </summary>
+        public NumberingMode NumberingMode
+        {
+            get => _numberingMode;
+            set
+            {
+                if (_numberingMode == value) return;
+
+                if (HasManualChanges())
+                {
+                    ConfirmLeavingManualNumbering(value);
+                    return;
+                }
+
+                ChangeNumberingMode(value);
+            }
+        }
+
+        /// <summary>Whether the rows determine the order of the numbers. Row mode is only available then.</summary>
+        public bool IsNumberedByRow => NumberingMode == NumberingMode.ByRow;
+
+        private async void ConfirmLeavingManualNumbering(NumberingMode mode)
+        {
+            if (_dialogCoordinator is not null && _mainVM is not null)
+            {
+                var settings = new MetroDialogSettings
+                {
+                    AffirmativeButtonText = "Neu nummerieren",
+                    NegativeButtonText = "Abbrechen",
+                    DefaultButtonFocus = MessageDialogResult.Negative
+                };
+
+                var result = await _dialogCoordinator.ShowMessageAsync(
+                    _mainVM,
+                    "Manuelle Nummerierung verwerfen?",
+                    "Sie haben Nummern oder Trennungen von Hand festgelegt. Beim Wechsel werden alle Nummern neu sortiert, das lässt sich nicht rückgängig machen. Die Namen bleiben den Personen zugeordnet.",
+                    MessageDialogStyle.AffirmativeAndNegative,
+                    settings);
+
+                if (result != MessageDialogResult.Affirmative)
+                {
+                    OnPropertyChanged(nameof(NumberingMode)); // puts the selection back
+                    return;
+                }
+            }
+
+            ChangeNumberingMode(mode);
+        }
+
+        private void ChangeNumberingMode(NumberingMode mode)
+        {
+            if (mode != NumberingMode.ByRow && _mainVM is not null)
+            {
+                _mainVM.RowDefinitionManager.IsRowDefinitionMode = false;
+            }
+
+            if (mode == NumberingMode.Manual)
+            {
+                SetDividerNumbers(IsNumberedByRow ? GetRowEnds() : []);
+            }
+
+            SeedNumberingMode(mode);
+            UpdateNumbering();
+        }
+
+        /// <summary>Sets <see cref="NumberingMode"/> without renumbering, see <see cref="SeedNumberBottomUp"/>.</summary>
+        public void SeedNumberingMode(NumberingMode mode)
+        {
+            if (_numberingMode == mode) return;
+
+            _numberingMode = mode;
+            OnPropertyChanged(nameof(NumberingMode));
+            OnPropertyChanged(nameof(IsNumberedByRow));
+            CommandManager.InvalidateRequerySuggested(); // RedetectFacesCommand
         }
 
         /// <summary>
@@ -297,27 +474,20 @@ namespace AutoNumber.ViewModels
         }
 
         #endregion
-        public void SetLabels(List<Rectangle> faces, bool assignRows = true)
+        public void SetLabels(List<Rectangle> faces)
         {
             BaseLabelDiameter = SizingModel.ComputeBaseLabelDiameter(faces, _imageVM.Bitmap?.Width ?? 0, _imageVM.Bitmap?.Height ?? 0);
 
             var newPersons = faces.Select(face => new Person(0, "", ResolveAnchorPosition(face, FaceLabelAnchor))).ToList();
             _imageVM.Persons.AddRange(newPersons);
 
-            if (assignRows)
-            {
-                AssignDetectedRows(faces, newPersons);
-            }
+            // Always, even if the numbering ignores them: the mode can be changed later
+            AssignDetectedRows(faces, newPersons);
+            SetDividerNumbers(NumberingMode == NumberingMode.Manual ? GetRowEnds() : []);
 
             RecalculateBaseLabelFontSize();
             RecalculateBaseTextFontSize();
             Numerate();
-
-            if (!assignRows)
-            {
-                // Row detection disabled: reset to the single-row state (no boundaries).
-                CalculateAndStoreRowBoundaries();
-            }
         }
 
         /// <summary>
@@ -381,25 +551,6 @@ namespace AutoNumber.ViewModels
             }
         }
 
-        /// <summary>
-        /// Calculate row boundaries from the currently assigned row numbers and store them in metadata.
-        /// Only creates boundaries for multi-row images (single-row images get empty boundaries).
-        /// </summary>
-        public void CalculateAndStoreRowBoundaries()
-        {
-            if (_imageVM.Persons.Count == 0 || _imageVM.CurrentMetadata is null)
-            {
-                return;
-            }
-
-            var boundaries = RowBoundaryMath.MidlineBoundaries(
-                _imageVM.Persons.Select(person => (person.Row, (double)person.GetRowAnchorPoint().Y)),
-                _imageVM.ImageHeight);
-
-            _imageVM.CurrentMetadata.RowBoundaries = boundaries;
-            _imageVM.CurrentMetadata.RowCount = boundaries.Count + 1;
-        }
-
         public LabelManager(ImageVM imageVM)
         {
             _imageVM = imageVM;
@@ -417,9 +568,10 @@ namespace AutoNumber.ViewModels
                 // never from whatever anchor was left over from editing a previous image.
                 FaceLabelAnchor = _mainVM?.SettingsManager.FaceLabelAnchor ?? FaceLabelAnchor.BottomCenter;
 
-                // Seeded before SetLabels, whose Numerate() call must already see the direction.
+                // Seeded before SetLabels, whose Numerate() call must already see them.
+                SeedNumberingMode(_mainVM?.SettingsManager.NumberingMode ?? NumberingMode.ByRow);
                 SeedNumberBottomUp(_mainVM?.SettingsManager.NumberBottomUp ?? false);
-                SetLabels(msg.Faces, _mainVM?.SettingsManager.RowDetectionEnabled ?? true);
+                SetLabels(msg.Faces);
             });
 
             WeakReferenceMessenger.Default.Register<LabelsChangedMessage>(this, (r, msg) =>
@@ -441,6 +593,7 @@ namespace AutoNumber.ViewModels
                     // numbers were produced with it, so restore it (legacy files without the field
                     // fall back to the top-down behaviour they were saved with).
                     SeedNumberBottomUp(md.NumberBottomUp ?? false);
+                    SeedNumberingMode(md.NumberingMode ?? NumberingMode.ByRow);
 
                     BackgroundColor = Color.FromArgb(md.LabelsFont.Background);
                     FontColor = Color.FromArgb(md.LabelsFont.Foreground);
@@ -527,6 +680,7 @@ namespace AutoNumber.ViewModels
         private double _labelScale = 1.0; // Default scale
         private FaceLabelAnchor _faceLabelAnchor = FaceLabelAnchor.BottomCenter;
         private bool _numberBottomUp;
+        private NumberingMode _numberingMode = NumberingMode.ByRow;
 
         // Set by MainVM after creation
         internal IDialogCoordinator? _dialogCoordinator { get; set; }

@@ -2,18 +2,20 @@
 
 ## Features
 
+- #25 — New choice "Nummerierung" next to the row mode button, saved with the image; the default for new photos is in the settings (Erkennung):
+  - **Reihenweise**: as before, row by row, re-sorted after every change
+  - **Von links nach rechts**: across the whole picture, no rows and no row dividers
+  - **Manuelle Nummerierung**: existing numbers never change, a new person gets the lowest free number. For photos whose numbers have already been passed on. Row mode is not available, "Gesichter neu erkennen" only while there are no numbers. The names list is divided by number instead of by row ("Trennen nach Nr." in its format dialog, prefilled from the rows). Leaving this mode asks first if manual changes would be lost
+  - Replaces the setting "Reihenerkennung verwenden". Existing settings are carried over: row detection off → Von links nach rechts, face detection off → Manuelle Nummerierung
 - Face detection library changed from Emgu.CV (GPLv3) to OpenCvSharp4 (Apache-2.0); detection results are unchanged. Installer and ZIP get smaller and now contain all third-party licence texts.
 
 ## Bug Fixes
 
+- Dragging a label past its neighbour or into another row now renumbers right away even if row mode is off (except with Manuelle Nummerierung). Until now the row was only corrected when the file was reopened, which could mix up the names list
 - Face detection failed on 32-bit RGB images and found no faces in 16-bit and 48-bit colour images
+- #22 — "Gesichter neu erkennen" finds rows even if the automatic face detection is off
+- Rotating an image no longer runs face detection if it is switched off in the settings
+- #23 — Reihentrenner, Reihentext and number of columns of the names list are saved by "Als Standard übernehmen" and can be set in the settings dialog (Formatierung). They now start from the default for every new photo instead of carrying over from the previous one
+- #24 — Labels placed without face detection are smaller, about the size they get with detection
 
 ## TODO
-
-Open items from forum feedback (2026-12-23, AutoNumber 2.5.1). Details are in the GitHub
-issues — move each entry to Features / Bug Fixes once it is done.
-
-- [ ] #22 — No row detection on manual "Gesichter neu erkennen" when face detection is disabled in the settings
-- [ ] #23 — "Reihentrenner" of the names list is not saved as a default
-- [ ] #24 — Labels too large when no face detection has run
-- [ ] #25 — Manual numbering is re-sorted after every click (decision pending on the use case)
