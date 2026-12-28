@@ -170,13 +170,20 @@ public static class AppLog
         var file = new FileInfo(path);
         if (file.Exists && file.Length > MaxLogBytes)
         {
-            File.Move(path, path + ".1", overwrite: true);
+            try
+            {
+                File.Move(path, path + ".1", overwrite: true);
+            }
+            catch (IOException)
+            {
+                // A second AutoNumber window is writing to it; the next start rotates it
+            }
         }
     }
 
     /// <summary>
     /// Writes one time-stamped line per message: <c>2026-10-15 09:12:33.123 [INFO ] message</c>.
-    /// Opened with shared read access so the user can look at the file while the app runs.
+    /// Shared, so that the user can look at the file and a second AutoNumber window can write to it.
     /// </summary>
     private sealed class FileTraceListener : TraceListener
     {
@@ -189,14 +196,19 @@ public static class AppLog
         }
 
         /// <summary>Writes an already formatted line (used to flush the start-up buffer).</summary>
-        public void WriteRaw(string line) => _writer.WriteLine(line);
+        public void WriteRaw(string line)
+        {
+            // Another window may have appended in the meantime, don't overwrite its lines
+            _writer.BaseStream.Seek(0, SeekOrigin.End);
+            _writer.WriteLine(line);
+        }
 
         public override void Write(string? message) => _writer.Write(message);
 
-        public override void WriteLine(string? message) => _writer.WriteLine(formatLine("TRACE", message));
+        public override void WriteLine(string? message) => WriteRaw(formatLine("TRACE", message));
 
         public override void TraceEvent(TraceEventCache? eventCache, string source, TraceEventType eventType, int id, string? message)
-            => _writer.WriteLine(formatLine(levelOf(eventType), message));
+            => WriteRaw(formatLine(levelOf(eventType), message));
 
         public override void TraceEvent(TraceEventCache? eventCache, string source, TraceEventType eventType, int id, string? format, params object?[]? args)
             => TraceEvent(eventCache, source, eventType, id, format is null ? null : args is { Length: > 0 } ? string.Format(CultureInfo.InvariantCulture, format, args) : format);

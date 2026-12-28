@@ -54,7 +54,10 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 
 ## 4. Opening an Image
 
-- Choose **File → Open...**.
+- Choose **File → Open...** or drag the image from Windows Explorer **into the program window**.
+- You can also drag an image **onto the program icon** on the desktop. AutoNumber then starts with that image. If the program is already running, a second window opens.
+- Only one image can be opened at a time. For several files, folders or unsupported formats, the mouse pointer shows "not allowed" while dragging.
+- If names have already been entered in the current image, AutoNumber asks before replacing it with another one.
 - Supported formats: JPG, PDF, PNG, TIFF, BMP, GIF.
 - Face detection starts automatically after opening (if enabled in Settings).
 - Very large photos and scans are brought down to the size set in Settings when they are opened (default: 24 megapixels, see [10.4](#104-image-size)). Your original file is never changed.
@@ -387,7 +390,7 @@ Note:
 **The name list looks too small/large?**
 - Open the name list's formatting dialog (gear icon) and adjust the size.
 
-**Why does a warning appear before rotating/deleting/redetecting?**
+**Why does a warning appear before opening/rotating/deleting/redetecting?**
 - To prevent already-entered names from being lost accidentally.
 
 ---

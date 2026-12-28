@@ -78,6 +78,9 @@ namespace AutoNumber.ViewModels
         {
             // The network is built for a fixed input size, so each level gets its own instance
             // (the model is tiny; creating it is negligible next to the detection itself).
+            // Started from Explorer, the current directory can be any folder. An absolute model path
+            // is no way out: OpenCV fails on characters outside the system's code page.
+            Environment.CurrentDirectory = AppContext.BaseDirectory;
             using var detector = Cv.FaceDetectorYN.Create(ModelPath, string.Empty, mat.Size(), ScoreThreshold, NmsThreshold, TopK);
             using var faces = new Cv.Mat();
             detector.Detect(mat, faces);

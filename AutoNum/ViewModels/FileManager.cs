@@ -24,9 +24,51 @@ namespace AutoNumber.ViewModels
         public RelayCommand OpenImageCommand => _openImageCommand ??= new(ExecuteOpenImage);
         async void ExecuteOpenImage(object? o)
         {
+            if (GetFilename(out string filename))
+            {
+                await OpenFileAsync(filename);
+            }
+        }
+
+        private static readonly string[] SupportedExtensions = [".bmp", ".png", ".tif", ".tiff", ".jpg", ".jpeg", ".gif", ".pdf"];
+
+        /// <summary>Whether <see cref="OpenPathsAsync"/> accepts these files, e.g. while they are dragged over the window.</summary>
+        public static bool CanOpen(IReadOnlyList<string> paths) => paths.Count == 1 && IsSupportedFile(paths[0]);
+
+        private static bool IsSupportedFile(string path) =>
+            SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase) && File.Exists(path);
+
+        /// <summary>
+        /// Opens what was dropped on the window or passed on the command line (dropped on the
+        /// program icon). So far a single file only; several files are reserved for batch processing.
+        /// </summary>
+        public async Task OpenPathsAsync(IReadOnlyList<string> paths)
+        {
+            if (CanOpen(paths))
+            {
+                await OpenFileAsync(paths[0]);
+                return;
+            }
+
+            AppLog.Warn($"Open: not accepted: {string.Join(", ", paths.Select(path => $"'{path}'"))}");
+            var message = paths.Count != 1
+                ? "AutoNumber kann nur ein einzelnes Bild auf einmal öffnen."
+                : Directory.Exists(paths[0]) ? "AutoNumber kann keine Ordner öffnen. Bitte wählen Sie ein einzelnes Bild."
+                : !File.Exists(paths[0]) ? $"Die Datei wurde nicht gefunden:\n{paths[0]}"
+                : $"Das Dateiformat wird nicht unterstützt:\n{Path.GetFileName(paths[0])}";
+            await _mainVM.DialogCoordinator.ShowMessageAsync(_mainVM, "Öffnen nicht möglich", message);
+        }
+
+        /// <summary>The one way to open a file, whether chosen in the dialog, dropped or passed at startup.</summary>
+        private async Task OpenFileAsync(string filename)
+        {
+            // The confirmation and the search for a missing original are asynchronous
+            if (_isOpening) return;
+            _isOpening = true;
+
             try
             {
-                if (!GetFilename(out string filename))
+                if (!await ConfirmReplaceImageAsync())
                 {
                     return;
                 }
@@ -115,6 +157,32 @@ namespace AutoNumber.ViewModels
                     AppLog.Error("Open: could not show the error dialog", dlgEx);
                 }
             }
+            finally
+            {
+                _isOpening = false;
+            }
+        }
+
+        private async Task<bool> ConfirmReplaceImageAsync()
+        {
+            if (!_mainVM.PictureVM.Persons.Any(p => !string.IsNullOrEmpty(p.Name.Text)))
+            {
+                return true;
+            }
+
+            var settings = new MetroDialogSettings
+            {
+                AffirmativeButtonText = "Öffnen",
+                NegativeButtonText = "Abbrechen",
+                DefaultButtonFocus = MessageDialogResult.Negative
+            };
+
+            var result = await _mainVM.DialogCoordinator.ShowMessageAsync(_mainVM,
+                "Anderes Bild öffnen?",
+                "Im aktuellen Bild sind Namen eingetragen. Änderungen, die Sie noch nicht gespeichert haben, gehen beim Öffnen verloren. Fortfahren?",
+                MessageDialogStyle.AffirmativeAndNegative, settings);
+
+            return result == MessageDialogResult.Affirmative;
         }
 
         /// <summary>
@@ -538,9 +606,10 @@ namespace AutoNumber.ViewModels
         }
         private bool GetFilename(out string filename)
         {
+            var supported = string.Join(";", SupportedExtensions.Select(extension => $"*{extension}"));
             var info = new FileDialogInfo
             {
-                Filter = "AutoNum Dateien (*.bmp;*.png;*.tif;*.tiff;*.jpg;*.jpeg;*.gif;*.pdf)|*.bmp;*.png;*.tif;*.tiff;*.jpg;*.jpeg;*.gif;*.pdf|JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG Files (*.png)|*.png|TIFF Files (*.tif;*.tiff)|*.tif;*.tiff|GIF Files (*.gif)|*.gif|PDF Files (*.pdf)|*.pdf|All Files (*.*)|*.*",
+                Filter = $"AutoNum Dateien ({supported})|{supported}|JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG Files (*.png)|*.png|TIFF Files (*.tif;*.tiff)|*.tif;*.tiff|GIF Files (*.gif)|*.gif|PDF Files (*.pdf)|*.pdf|All Files (*.*)|*.*",
                 FilterIndex = 1, // Sets AutoNum-compatible files as the default filter
                 InitialDirectory = GetLastOpenFolder(),
             };
@@ -668,6 +737,7 @@ namespace AutoNumber.ViewModels
         }
 
         private readonly MainVM _mainVM = mainVM;
+        private bool _isOpening;
         private RelayCommand? _openImageCommand;
         private RelayCommand? _saveCommand;
         private RelayCommand? _saveAsCommand;

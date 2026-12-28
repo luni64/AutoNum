@@ -19,7 +19,7 @@ dotnet publish AutoNum\AutoNumber.csproj -c Release   # produces build for the i
 
 There is no automated test project — verification is manual (run the app and exercise the UI flow).
 
-In VS Code, **F5** runs the "AutoNumber (Debug)" configuration in `.vscode/launch.json` (builds first, then launches with breakpoints). Its `cwd` is the build output folder on purpose — `FaceDetector` resolves the YuNet model through the relative path `Classifiers/face_detection_yunet_2023mar.onnx`, so launching from anywhere else breaks face detection. Requires the `ms-dotnettools.csharp` extension.
+In VS Code, **F5** runs the "AutoNumber (Debug)" configuration in `.vscode/launch.json` (builds first, then launches with breakpoints). Requires the `ms-dotnettools.csharp` extension.
 
 Building the installer (after a Release publish): open `installer\setup.iss` in Inno Setup (signs via the IDE's `certum` sign-tool profile), or via command-line `ISCC.exe` — which needs the sign command passed with `/S`; see `docs/release/RELEASE_PROCESS.md` for the exact invocation. Requires Inno Setup 6 plus `installer\CodeDependencies.iss` (from InnoDependencyInstaller, checked in). See `installer/README.md`. Before building, bump the version in `installer\setup.iss` **and** the `<Version>` property in `AutoNum\AutoNumber.csproj` (the window title reads it from the assembly).
 

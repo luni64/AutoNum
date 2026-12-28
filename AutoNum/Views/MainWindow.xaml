@@ -14,7 +14,10 @@
         Title="{Binding Title}"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainVM}"
-        Height="850" Width="1400">
+        Height="850" Width="1400"
+        AllowDrop="True"
+        PreviewDragEnter="Window_PreviewDragOver" PreviewDragOver="Window_PreviewDragOver" PreviewDrop="Window_PreviewDrop"
+        DragEnter="Window_DragOver" DragOver="Window_DragOver">
 
     <Window.CommandBindings>
         <CommandBinding Command="{x:Static local:MainWindow.OpenFormatDialogCommand}"

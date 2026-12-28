@@ -1,5 +1,6 @@
 ﻿using AutoNumber.Infrastructure;
 using AutoNumber.ViewModels;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -29,6 +30,14 @@ namespace AutoNumber
                 var mainVM = new MainVM(dialogService);
                 var mainWin = new MainWindow(mainVM);
                 mainWin.Show();
+
+                if (e.Args.Length > 0)
+                {
+                    // Dropped on the program icon. Resolved now, as the current directory may change;
+                    // opened once the window is visible and can show dialogs.
+                    string[] paths = [.. e.Args.Select(Path.GetFullPath)];
+                    mainWin.ContentRendered += async (_, _) => await mainVM.FileManager.OpenPathsAsync(paths);
+                }
             }
             catch (Exception ex)
             {

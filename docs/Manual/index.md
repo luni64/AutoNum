@@ -52,7 +52,10 @@ Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportiere
 
 ## 4. Bild öffnen
 
-- Wählen Sie **Datei → Öffnen...**.
+- Wählen Sie **Datei → Öffnen...** oder ziehen Sie das Bild aus dem Windows-Explorer **in das Programmfenster**.
+- Sie können ein Bild auch **auf das Programmsymbol** auf dem Desktop ziehen. AutoNumber startet dann mit diesem Bild. Läuft das Programm bereits, öffnet sich ein zweites Fenster.
+- Es lässt sich immer nur ein einzelnes Bild öffnen. Bei mehreren Dateien, Ordnern oder nicht unterstützten Formaten zeigt der Mauszeiger beim Ziehen „nicht erlaubt" an.
+- Sind im aktuellen Bild schon Namen eingetragen, fragt AutoNumber nach, bevor es durch ein anderes ersetzt wird.
 - Unterstützte Formate: JPG, PDF, PNG, TIFF, BMP, GIF.
 - Nach dem Öffnen startet die Gesichtserkennung automatisch (sofern in den Einstellungen aktiviert).
 - Sehr große Fotos und Scans werden beim Öffnen auf die in den Einstellungen festgelegte Größe gebracht (Standard: 24 Megapixel, siehe [10.4](#104-bildgröße)). Ihre Originaldatei bleibt dabei unverändert.
@@ -401,7 +404,7 @@ Hinweis:
 **Namensliste wirkt zu klein/groß?**
 - Öffnen Sie den Formatierungsdialog der Namensliste (Zahnrad-Symbol) und passen Sie die Größe an.
 
-**Warum kommt eine Warnung vor dem Drehen/Löschen/Neu erkennen?**
+**Warum kommt eine Warnung vor dem Öffnen/Drehen/Löschen/Neu erkennen?**
 - Damit bereits eingetragene Namen nicht versehentlich verloren gehen.
 
 ---

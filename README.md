@@ -33,7 +33,7 @@ Benötigt wird das **.NET 8.0**-Runtime; falls die automatische Installation feh
 ## Abhängigkeiten
 
 | Bibliothek | Zweck | Lizenz |
-|------------|-------|--------|
+|------------|-------|--------| 
 | **CommunityToolkit.Mvvm** | MVVM-Utilities und Messenger | [MIT](https://licenses.nuget.org/MIT) |
 | **MahApps.Metro (+ IconPacks)** | WPF-UI-Styling und Icons | [MIT](https://licenses.nuget.org/MIT) |
 | **OpenCvSharp4** | Gesichtserkennung (OpenCV für .NET) | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) |

@@ -9,6 +9,8 @@
   - Replaces the setting "Reihenerkennung verwenden". Existing settings are carried over: row detection off → Von links nach rechts, face detection off → Manuelle Nummerierung
 - Face detection library changed from Emgu.CV (GPLv3) to OpenCvSharp4 (Apache-2.0); detection results are unchanged. Installer and ZIP get smaller and now contain all third-party licence texts.
 
+- #27 (first part) — Pictures, saved AutoNumber files and PDFs can be dragged onto the window or onto the program icon. If names have been entered, AutoNumber asks before replacing the picture, now also with Datei → Öffnen
+
 ## Bug Fixes
 
 - Dragging a label past its neighbour or into another row now renumbers right away even if row mode is off (except with Manuelle Nummerierung). Until now the row was only corrected when the file was reopened, which could mix up the names list

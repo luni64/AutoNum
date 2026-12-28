@@ -30,6 +30,39 @@ namespace AutoNumber
             }
         }
 
+        // Preview events, because text boxes would otherwise reject files dragged over them
+        private void Window_PreviewDragOver(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] paths)
+            {
+                e.Effects = FileManager.CanOpen(paths) && !IsAnyDialogOpen ? DragDropEffects.Copy : DragDropEffects.None;
+                e.Handled = true;
+            }
+        }
+
+        // Only reached by what neither is a file nor accepted by a text box
+        private void Window_DragOver(object sender, DragEventArgs e)
+        {
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+        }
+
+        private void Window_PreviewDrop(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths)
+            {
+                return;
+            }
+
+            e.Handled = true;
+            if (DataContext is MainVM mainVM && FileManager.CanOpen(paths) && !IsAnyDialogOpen)
+            {
+                Activate();
+                // Explorer is blocked until this handler returns, so open afterwards
+                Dispatcher.BeginInvoke(() => mainVM.FileManager.OpenPathsAsync(paths));
+            }
+        }
+
         private void OpenSettings_Click(object sender, RoutedEventArgs e)
         {
             if (DataContext is not MainVM mainVM)
