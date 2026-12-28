@@ -1,0 +1,4 @@
+# Recordings and clips stay out of the repository
+out/
+*.mp4
+*.mkv
