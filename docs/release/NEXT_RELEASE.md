@@ -15,6 +15,8 @@
 
 ## Bug Fixes
 
+- JPG files with a title or description could not be opened again ("Out of memory" in the log) if nothing was printed below the photo (names list beside the photo or hidden, no image ID). Affected files saved with 2.2 to 2.5.1 can be opened now. With other layouts the restored photo could be shifted by one pixel; newly saved files are exact
+- Reihentext of the names list: a space typed at the end was removed immediately, and an emptied box jumped back to "Reihe n:"
 - Dragging a label past its neighbour or into another row now renumbers right away even if row mode is off (except with Manuelle Nummerierung). Until now the row was only corrected when the file was reopened, which could mix up the names list
 - Face detection failed on 32-bit RGB images and found no faces in 16-bit and 48-bit colour images
 - #22 — "Gesichter neu erkennen" finds rows even if the automatic face detection is off

@@ -234,10 +234,11 @@ namespace AutoNumber.ViewModels
             get => _rowDividerTextTemplate;
             set
             {
-                var normalized = string.IsNullOrWhiteSpace(value) ? DefaultRowDividerTextTemplate : value.Trim();
-                if (!string.Equals(_rowDividerTextTemplate, normalized, StringComparison.Ordinal))
+                // Kept as typed: the text box writes every keystroke here and shows what it reads back
+                var text = value ?? string.Empty;
+                if (!string.Equals(_rowDividerTextTemplate, text, StringComparison.Ordinal))
                 {
-                    SetProperty(ref _rowDividerTextTemplate, normalized);
+                    SetProperty(ref _rowDividerTextTemplate, text);
                     ShowNames();
                 }
             }
@@ -445,7 +446,7 @@ namespace AutoNumber.ViewModels
         {
             var template = string.IsNullOrWhiteSpace(RowDividerTextTemplate)
                 ? DefaultRowDividerTextTemplate
-                : RowDividerTextTemplate;
+                : RowDividerTextTemplate.Trim();
 
             var displayRow = ResolveDisplayRowNumber(row);
 

@@ -176,7 +176,10 @@ namespace AutoNumber.Model
             }
 
             // Step 2: Crop to original image region (skip title at top, footer at bottom)
-            var cropRect = new Rectangle(0, md.TitleHeight, md.OriginalImageWidth, md.OriginalImageHeight);
+            // Files from 2.2 to 2.5.1 can store a title height that is one pixel too large, so that the
+            // crop would end below the composite if nothing follows the photo.
+            int photoTop = Math.Min(md.TitleHeight, composite.Height - md.OriginalImageHeight);
+            var cropRect = new Rectangle(0, photoTop, md.OriginalImageWidth, md.OriginalImageHeight);
             return composite.Clone(cropRect, composite.PixelFormat);
         }
         /// <summary>

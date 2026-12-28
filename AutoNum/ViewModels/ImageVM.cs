@@ -79,6 +79,12 @@ namespace AutoNumber.ViewModels
 
         /// <summary>Width of the composite: the photo plus a names table beside it, if any.</summary>
         public double CompositeWidth => ImageWidth + (NamesRegion.Beside ? NamesRegion.Width : 0);
+        /// <summary>
+        /// <see cref="TitleRegionHeight"/> in whole pixels. The export and the metadata must use the
+        /// same value: it tells <see cref="BitmapExtensions.RestoreFromPatches"/> where the photo starts.
+        /// </summary>
+        public int TitleRegionPixelHeight => Math.Max(0, (int)TitleRegionHeight);
+
         public double TitleRegionHeight
         {
             get => _titleRegionHeight;
@@ -375,7 +381,7 @@ namespace AutoNumber.ViewModels
 
             bool hasTopText = (tm.IsEnabled && !string.IsNullOrEmpty(tm.Title))
                 || (iim.IsEnabled && !string.IsNullOrEmpty(iim.ImageInfo));
-            v2.TitleHeight = hasTopText ? Math.Max(0, (int)Math.Round(TitleRegionHeight)) : 0;
+            v2.TitleHeight = hasTopText ? TitleRegionPixelHeight : 0;
         }
 
         private static void SyncSizingMetadata(AutoNumMetaData_V3 v3, LabelManager lm, TitleManager tm, ImageInfoManager iim, ImageIdManager idm)

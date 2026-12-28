@@ -25,6 +25,6 @@ public class AutoNumMetaData_V2 : AutoNumMetaData_V1
         OriginalImageHeight = model.Bitmap?.Height ?? 0;
 
         bool hasTopText = (tm.IsEnabled && !string.IsNullOrEmpty(tm.Title)) || (iim.IsEnabled && !string.IsNullOrEmpty(iim.ImageInfo));
-        TitleHeight = hasTopText ? (int)model.TitleRegionHeight : 0;
+        TitleHeight = hasTopText ? model.TitleRegionPixelHeight : 0;
     }
 }
