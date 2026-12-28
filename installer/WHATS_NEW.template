@@ -15,13 +15,14 @@ Verbesserungen
 
 Fehlerbehebungen
 ----------------
+- Gespeicherte JPG-Dateien mit Überschrift oder Beschreibung ließen sich in manchen Fällen nicht wieder öffnen, wenn die Namensliste neben dem Bild stand oder ausgeblendet war. Auch bereits betroffene Dateien lassen sich jetzt wieder öffnen.
+- Im Feld "Reihentext" der Namensliste verschwanden eingegebene Leerzeichen am Ende sofort wieder.
 - "Gesichter neu erkennen" erkennt die Reihen jetzt auch, wenn die automatische Gesichtserkennung ausgeschaltet ist.
 - Reihentrenner, Reihentext und Spaltenzahl der Namensliste werden mit "Als Standard übernehmen" gespeichert.
 - Ohne Gesichtserkennung gesetzte Nummern waren zu groß.
 - Wird eine Nummer an ihrer Nachbarin vorbei oder in eine andere Reihe gezogen, wird sofort neu nummeriert. Bisher konnte die Namensliste nach dem erneuten Öffnen durcheinandergeraten.
 - Bei Bildern mit 16, 32 oder 48 Bit Farbtiefe schlug die Gesichtserkennung fehl oder fand nichts.
 
-Hinweise
---------
-- Dies ist eine Testversion. Bitte melden Sie Fehler im Forum oder auf GitHub und fügen Sie möglichst die Protokolldatei bei (Hilfe -> Protokolldatei öffnen).
+Hinweise für bestehende Dateien
+-------------------------------
 - Bereits mit AutoNumber gespeicherte Bilder und PDFs lassen sich wie gewohnt öffnen.

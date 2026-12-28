@@ -2,6 +2,31 @@
 
 Alle wesentlichen Änderungen an AutoNumber werden in dieser Datei dokumentiert. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); die Versionen entsprechen den getaggten [GitHub-Releases](https://github.com/luni64/AutoNum/releases).
 
+## V2.6.0 - 2026-12-28
+
+**Neu**
+
+- Mehrere Bilder auf einmal nummerieren: Unter „Datei → Mehrere Bilder nummerieren...“ nummerieren Sie einen ganzen Ordner oder ausgewählte Bilder in einem Durchgang, auf Wunsch mit Unterordnern. Alle erzeugten Bilder lassen sich in einer ZIP-Datei zusammenfassen. Vorhandene Dateien werden nie überschrieben.
+- Namensvorlage für andere: Unter „Datei → Namensvorlage exportieren...“ erstellen Sie ein Word-Dokument mit dem nummerierten Foto und einer Tabelle oder eine Textdatei, in die Verwandte und Bekannte die Namen eintragen können. AutoNumber brauchen sie dafür nicht. Bereits bekannte Namen stehen schon darin.
+- Drei Arten der Nummerierung, wählbar neben dem Reihenmodus: „Reihenweise“ wie bisher, „Von links nach rechts“ über das ganze Bild und „Manuelle Nummerierung“, bei der sich vorhandene Nummern nicht mehr ändern. Den Standard für neue Bilder legen Sie in den Einstellungen unter „Erkennung“ fest.
+- Bilder und Ordner lassen sich in das Programmfenster oder auf das Programmsymbol ziehen. Im Windows-Explorer steht AutoNumber unter „Öffnen mit“ zur Verfügung, einen Eintrag unter „Senden an“ können Sie in den Einstellungen (neuer Reiter „Explorer“) einschalten.
+
+**Geändert**
+
+- Bevor ein Bild mit eingetragenen Namen durch ein anderes ersetzt wird, fragt AutoNumber nach. Bei der manuellen Nummerierung gibt es auch vor „Alle löschen“ und „Bild drehen“ eine Rückfrage, wenn von Hand gesetzte Nummern verloren gingen.
+- Für die Gesichtserkennung wird eine andere Programmbibliothek verwendet. Die Ergebnisse sind gleich geblieben.
+- Installer und ZIP-Datei sind kleiner geworden und enthalten jetzt alle Lizenztexte der verwendeten Bibliotheken.
+
+**Behoben**
+
+- Gespeicherte JPG-Dateien mit Überschrift oder Beschreibung ließen sich in manchen Fällen nicht wieder öffnen, wenn die Namensliste neben dem Bild stand oder ausgeblendet war. Auch bereits betroffene Dateien lassen sich jetzt wieder öffnen.
+- Im Feld „Reihentext“ der Namensliste verschwanden eingegebene Leerzeichen am Ende sofort wieder.
+- „Gesichter neu erkennen“ erkennt die Reihen jetzt auch, wenn die automatische Gesichtserkennung ausgeschaltet ist.
+- Reihentrenner, Reihentext und Spaltenzahl der Namensliste werden mit „Als Standard übernehmen“ gespeichert.
+- Ohne Gesichtserkennung gesetzte Nummern waren zu groß.
+- Wird eine Nummer an ihrer Nachbarin vorbei oder in eine andere Reihe gezogen, wird sofort neu nummeriert. Bisher konnte die Namensliste nach dem erneuten Öffnen durcheinandergeraten.
+- Bei Bildern mit 16, 32 oder 48 Bit Farbtiefe schlug die Gesichtserkennung fehl oder fand nichts.
+
 ## V2.5.1 - 2026-12-04
 
 **Neu**

@@ -1,25 +1,33 @@
-# Release Notes V2.5.1 (für Ahnenforschung)
+# Release Notes V2.6.0 (für Ahnenforschung)
 
-Diese Version geht auf Meldungen aus dem Forum zurück: Sehr große Scans – etwa TIFF-Dateien mit mehreren hundert Megabyte – ließen das Programm ohne jede Meldung abstürzen. AutoNumber kommt damit jetzt zurecht, und Sie können selbst festlegen, wie groß das nummerierte Bild höchstens werden soll. Außerdem werden Gesichter in Nahaufnahmen und Porträts jetzt gefunden.
+Mit dieser Version nummerieren Sie ganze Ordner in einem Durchgang und geben Verwandten eine fertige Namensvorlage zum Ausfüllen. Außerdem bestimmen Sie jetzt selbst, wie nummeriert wird. Viele der Änderungen gehen auf Wünsche und Meldungen aus dem Forum zurück.
 
 ## Neue Funktionen
 
-- **Größe des nummerierten Bildes einstellbar**
-  - Im neuen Reiter **Bildgröße** der Einstellungen (Datei → Einstellungen) legen Sie fest, wie groß das Foto im nummerierten Bild (JPG oder PDF) höchstens wird. Voreingestellt sind **24 Megapixel** – das entspricht etwa einem A3-Blatt mit 300 dpi.
-  - Größere Fotos und Scans werden beim Öffnen auf diese Größe gebracht. So bleiben die erzeugten Dateien auch bei hochauflösenden Archivscans handlich, etwa für E-Mail oder Forum, und das Programm arbeitet flüssig. Zum Erkennen der Personen ist eine sehr hohe Auflösung nicht nötig.
-  - **Ihre Originaldatei bleibt immer unverändert.**
-  - Wer Fotos einer hochauflösenden Kamera in voller Größe behalten möchte, stellt einfach einen höheren Wert ein. Sehr hohe Werte können das Programm allerdings verlangsamen oder – je nach Arbeitsspeicher – zum Absturz bringen; ab etwa 200 Megapixeln ist damit zu rechnen.
+- Mehrere Bilder auf einmal nummerieren: Unter „Datei → Mehrere Bilder nummerieren...“ nummerieren Sie einen ganzen Ordner oder ausgewählte Bilder in einem Durchgang, auf Wunsch mit Unterordnern. Alle erzeugten Bilder lassen sich in einer ZIP-Datei zusammenfassen. Vorhandene Dateien werden nie überschrieben.
+- Namensvorlage für andere: Unter „Datei → Namensvorlage exportieren...“ erstellen Sie ein Word-Dokument mit dem nummerierten Foto und einer Tabelle oder eine Textdatei, in die Verwandte und Bekannte die Namen eintragen können. AutoNumber brauchen sie dafür nicht. Bereits bekannte Namen stehen schon darin.
+- Drei Arten der Nummerierung, wählbar neben dem Reihenmodus: „Reihenweise“ wie bisher, „Von links nach rechts“ über das ganze Bild und „Manuelle Nummerierung“, bei der sich vorhandene Nummern nicht mehr ändern. Den Standard für neue Bilder legen Sie in den Einstellungen unter „Erkennung“ fest.
+- Bilder und Ordner lassen sich in das Programmfenster oder auf das Programmsymbol ziehen. Im Windows-Explorer steht AutoNumber unter „Öffnen mit“ zur Verfügung, einen Eintrag unter „Senden an“ können Sie in den Einstellungen (neuer Reiter „Explorer“) einschalten.
+
+## Verbesserungen
+
+- Bevor ein Bild mit eingetragenen Namen durch ein anderes ersetzt wird, fragt AutoNumber nach. Bei der manuellen Nummerierung gibt es auch vor „Alle löschen“ und „Bild drehen“ eine Rückfrage, wenn von Hand gesetzte Nummern verloren gingen.
+- Für die Gesichtserkennung wird eine andere Programmbibliothek verwendet. Die Ergebnisse sind gleich geblieben.
 
 ## Fehlerbehebungen
 
-- **Absturz bei sehr großen Scans:** Scans ab etwa 230 Megapixeln (z. B. eine TIFF-Datei mit 695 MB) beendeten das Programm beim Öffnen ohne jede Meldung. Solche Bilder lassen sich jetzt öffnen, bearbeiten und speichern.
-- **Fehlermeldung „UCEERR_RENDERTHREADFAILURE"** bei sehr großen Scans, z. B. nach „Gesichter neu erkennen", tritt nicht mehr auf.
-- **Gesichter in Nahaufnahmen wurden nicht erkannt:** Füllte ein Gesicht einen großen Teil eines hochauflösenden Bildes (z. B. ein gescanntes Porträt), fand die Erkennung „0 Gesichter". Große Gesichter werden jetzt ebenfalls gefunden; bei normalen Gruppenfotos ändert sich nichts.
+- Gespeicherte JPG-Dateien mit Überschrift oder Beschreibung ließen sich in manchen Fällen nicht wieder öffnen, wenn die Namensliste neben dem Bild stand oder ausgeblendet war. Auch bereits betroffene Dateien lassen sich jetzt wieder öffnen.
+- Im Feld „Reihentext“ der Namensliste verschwanden eingegebene Leerzeichen am Ende sofort wieder.
+- „Gesichter neu erkennen“ erkennt die Reihen jetzt auch, wenn die automatische Gesichtserkennung ausgeschaltet ist.
+- Reihentrenner, Reihentext und Spaltenzahl der Namensliste werden mit „Als Standard übernehmen“ gespeichert.
+- Ohne Gesichtserkennung gesetzte Nummern waren zu groß.
+- Wird eine Nummer an ihrer Nachbarin vorbei oder in eine andere Reihe gezogen, wird sofort neu nummeriert. Bisher konnte die Namensliste nach dem erneuten Öffnen durcheinandergeraten.
+- Bei Bildern mit 16, 32 oder 48 Bit Farbtiefe schlug die Gesichtserkennung fehl oder fand nichts.
 
 ## Hinweise für bestehende Dateien
 
-- Bereits mit AutoNumber gespeicherte Bilder und PDFs werden unverändert in ihrer gespeicherten Größe geöffnet – die neue Einstellung wirkt nur auf neu geöffnete Fotos.
+- Bereits mit AutoNumber gespeicherte Bilder und PDFs lassen sich wie gewohnt öffnen.
 
 ---
 
-Vielen Dank fürs Nutzen von AutoNum bei Ihrer Ahnenforschung – und herzlichen Dank an alle, die Fehler im Forum melden und Vorabversionen testen.
+Vielen Dank fürs Nutzen von AutoNum bei Ihrer Ahnenforschung – und herzlichen Dank an alle, die Fehler melden und Verbesserungen vorschlagen.
