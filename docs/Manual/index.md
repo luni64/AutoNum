@@ -457,7 +457,7 @@ Hinweis:
 - Öffnen Sie den Formatierungsdialog der Namensliste (Zahnrad-Symbol) und passen Sie die Größe an.
 
 **Warum kommt eine Warnung vor dem Öffnen/Drehen/Löschen/Neu erkennen?**
-- Damit bereits eingetragene Namen nicht versehentlich verloren gehen.
+- Damit bereits eingetragene Namen und von Hand gesetzte Nummern (bei **Manueller Nummerierung**) nicht versehentlich verloren gehen.
 
 ---
 

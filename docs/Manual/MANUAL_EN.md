@@ -442,7 +442,7 @@ Note:
 - Open the name list's formatting dialog (gear icon) and adjust the size.
 
 **Why does a warning appear before opening/rotating/deleting/redetecting?**
-- To prevent already-entered names from being lost accidentally.
+- To prevent names already entered and numbers set by hand (with **manual numbering**) from being lost accidentally.
 
 ---
 

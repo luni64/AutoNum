@@ -223,7 +223,7 @@ AutoNum/
 
 ### Rotate image (90° clockwise)
 1. User triggers rotate from the left **Bild** action group in `MainWindow`.
-2. `LabelManager.RotateImageCommand` checks whether names are present and, if needed, shows the same delete-names warning used by the delete-label flow.
+2. `LabelManager.RotateImageCommand` asks first if names or numbers set by hand would be lost (`ConfirmDeleteAllAsync`, shared with "Alle löschen").
 3. On confirmation, existing persons (labels/names) are cleared, bitmap pixels are rotated (`RotateFlipType.Rotate90FlipNone`), and `ImageVM.Init()` refreshes image dimensions/fit state.
 4. Face detection is re-run on the rotated bitmap if `SettingsManager.FaceDetectionEnabled` is true, then `SetLabels(...)` recreates labels in the rotated coordinate space.
 5. `LabelsChangedMessage` refreshes dependent layout/scale consumers so preview and export stay consistent.

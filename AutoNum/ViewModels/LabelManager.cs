@@ -1,4 +1,4 @@
-﻿using System.Windows.Input;
+using System.Windows.Input;
 using AutoNumber.Infrastructure;
 using AutoNumber.Model;
 using CommunityToolkit.Mvvm.Messaging;
@@ -61,6 +61,14 @@ namespace AutoNumber.ViewModels
             return dividers.Count > 0 && !dividers.SequenceEqual(GetRowEnds());
         }
 
+        /// <summary>
+        /// Whether deleting all labels would lose manual work: changed numbers, or labels that were
+        /// all set by hand because the automatic face detection is off.
+        /// </summary>
+        private bool HasManualLabels() =>
+            HasManualChanges()
+            || (NumberingMode == NumberingMode.Manual && _imageVM.Persons.Count > 0 && _mainVM?.SettingsManager.FaceDetectionEnabled == false);
+
         /// <summary>The last number of each row except the final one, when numbered by row.</summary>
         private List<int> GetRowEnds()
         {
@@ -113,7 +121,7 @@ namespace AutoNumber.ViewModels
         {
             if (_imageVM.Persons.Count == 0) return;
 
-            if (!await ConfirmDeleteNamesIfNeededAsync())
+            if (!await ConfirmDeleteAllAsync())
             {
                 return;
             }
@@ -192,7 +200,7 @@ namespace AutoNumber.ViewModels
                 return;
             }
 
-            if (!await ConfirmDeleteNamesIfNeededAsync())
+            if (!await ConfirmDeleteAllAsync())
             {
                 return;
             }
@@ -275,10 +283,11 @@ namespace AutoNumber.ViewModels
             UpdateNumbering();
         }
 
-        private async Task<bool> ConfirmDeleteNamesIfNeededAsync()
+        /// <summary>Asks before all labels are deleted, if names or numbers set by hand would be lost.</summary>
+        private async Task<bool> ConfirmDeleteAllAsync()
         {
             var hasNames = _imageVM.Persons.Any(p => !string.IsNullOrEmpty(p.Name.Text));
-            if (!hasNames || _dialogCoordinator is null || _mainVM is null)
+            if ((!hasNames && !HasManualLabels()) || _dialogCoordinator is null || _mainVM is null)
             {
                 return true;
             }
@@ -293,7 +302,9 @@ namespace AutoNumber.ViewModels
             var result = await _dialogCoordinator.ShowMessageAsync(
                 _mainVM,
                 "Labels löschen?",
-                "Es wurden Namen eingetragen. Wenn Sie alle Labels löschen, werden auch die zugehörigen Namen gelöscht. Fortfahren?",
+                hasNames
+                    ? "Es wurden Namen eingetragen. Wenn Sie alle Labels löschen, werden auch die zugehörigen Namen gelöscht. Fortfahren?"
+                    : "Sie haben Nummern von Hand gesetzt. Dabei werden alle Nummern gelöscht, das lässt sich nicht rückgängig machen. Fortfahren?",
                 MessageDialogStyle.AffirmativeAndNegative,
                 settings);
 

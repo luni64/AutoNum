@@ -5,7 +5,7 @@
 - #25 — New choice "Nummerierung" next to the row mode button, saved with the image; the default for new photos is in the settings (Erkennung):
   - **Reihenweise**: as before, row by row, re-sorted after every change
   - **Von links nach rechts**: across the whole picture, no rows and no row dividers
-  - **Manuelle Nummerierung**: existing numbers never change, a new person gets the lowest free number. For photos whose numbers have already been passed on. Row mode is not available, "Gesichter neu erkennen" only while there are no numbers. The names list is divided by number instead of by row ("Trennen nach Nr." in its format dialog, prefilled from the rows). Leaving this mode asks first if manual changes would be lost
+  - **Manuelle Nummerierung**: existing numbers never change, a new person gets the lowest free number. For photos whose numbers have already been passed on. Row mode is not available, "Gesichter neu erkennen" only while there are no numbers. The names list is divided by number instead of by row ("Trennen nach Nr." in its format dialog, prefilled from the rows). Leaving this mode, "Alle löschen" and "Bild drehen" ask first if manual changes would be lost
   - Replaces the setting "Reihenerkennung verwenden". Existing settings are carried over: row detection off → Von links nach rechts, face detection off → Manuelle Nummerierung
 - Face detection library changed from Emgu.CV (GPLv3) to OpenCvSharp4 (Apache-2.0); detection results are unchanged. Installer and ZIP get smaller and now contain all third-party licence texts.
 
