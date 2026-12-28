@@ -21,7 +21,7 @@ namespace AutoNumber.ViewModels
 
         /// <summary>App name + version from the csproj's Version property — the single source.</summary>
         public static string AppTitle { get; } =
-            $"AutoNumber V{System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?"}";
+            $"AutoNumber V{AppLog.AppVersion}";
 
         public string Title => string.IsNullOrEmpty(PictureVM.CurrentImageFilename)
             ? AppTitle

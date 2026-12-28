@@ -46,14 +46,17 @@ public static class AppLog
     public static string ResolvePath(string? configuredPath) =>
         string.IsNullOrWhiteSpace(configuredPath) ? DefaultLogPath : configuredPath.Trim();
 
+    /// <summary>The csproj's Version property, including a suffix such as "-beta1".</summary>
+    public static string AppVersion { get; } =
+        Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?";
+
     /// <summary>
     /// Writes the session header. Call once, first thing at startup; nothing is written to disk
     /// until <see cref="Configure"/> has been called with the settings.
     /// </summary>
     public static void Initialize()
     {
-        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?";
-        Info($"==== AutoNumber {version} started | {RuntimeInformation.OSDescription} | {RuntimeInformation.FrameworkDescription} | culture {CultureInfo.CurrentCulture.Name}");
+        Info($"==== AutoNumber {AppVersion} started | {RuntimeInformation.OSDescription} | {RuntimeInformation.FrameworkDescription} | culture {CultureInfo.CurrentCulture.Name}");
     }
 
     /// <summary>

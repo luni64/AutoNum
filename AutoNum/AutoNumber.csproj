@@ -9,7 +9,9 @@
     <ApplicationIcon>autonumber_taskbar.ico</ApplicationIcon>
     <!-- Single source for the app version shown in the window title (MainVM.Title).
          The installer version in installer\setup.iss is still bumped separately at release time. -->
-    <Version>2.5.1</Version>
+    <Version>2.6.0-beta1</Version>
+    <!-- The title shows the version including "-beta1", but not the commit hash -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- Pin the runtime so builds only contain win-x64 native libraries.
          Without this, QuestPDF also copies natives for win-x86/arm64,
          linux and osx into the output (dead weight in installer/ZIP). -->
