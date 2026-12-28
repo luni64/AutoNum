@@ -11,8 +11,8 @@
          The installer version in installer\setup.iss is still bumped separately at release time. -->
     <Version>2.5.1</Version>
     <!-- Pin the runtime so builds only contain win-x64 native libraries.
-         Without this, Emgu.CV and QuestPDF also copy natives for win-x86/arm64,
-         linux and osx into the output (~113 MB dead weight in installer/ZIP). -->
+         Without this, QuestPDF also copies natives for win-x86/arm64,
+         linux and osx into the output (dead weight in installer/ZIP). -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
   </PropertyGroup>
@@ -23,22 +23,31 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-    <PackageReference Include="Emgu.CV.runtime.windows" Version="4.10.0.5680" />
-    <PackageReference Include="Emgu.CV.Wpf" Version="4.10.0.5680" />
     <PackageReference Include="MahApps.Metro" Version="3.0.0-alpha0513" />
     <PackageReference Include="MahApps.Metro.IconPacks.Material" Version="5.1.0" />
+    <!-- The slim runtime has everything the face detection needs and, unlike the full one,
+         comes without the FFmpeg DLL. Keep both versions in step. -->
+    <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.runtime.win.slim" Version="4.14.0.20261127" />
     <PackageReference Include="PdfPig" Version="0.1.15" />
     <!-- ExcludeAssets skips the package's targets file, whose only effect is
          copying QuestPDF's bundled 11 MB LatoFont folder into the output.
          AutoNum never uses Lato (the PDF report sets Helvetica as page default,
          all other text uses user-chosen system fonts). -->
     <PackageReference Include="QuestPDF" Version="2026.6.1" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="Classifiers\face_detection_yunet_2023mar.onnx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <!-- License texts travel with the build output, so ZIP and installer both contain them -->
+  <ItemGroup>
+    <None Include="..\LICENSE.txt;..\THIRD_PARTY_LICENCES.md" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\licenses\**" Link="licenses\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

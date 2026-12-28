@@ -2,7 +2,11 @@
 
 ## Features
 
+- Face detection library changed from Emgu.CV (GPLv3) to OpenCvSharp4 (Apache-2.0); detection results are unchanged. Installer and ZIP get smaller and now contain all third-party licence texts.
+
 ## Bug Fixes
+
+- Face detection failed on 32-bit RGB images and found no faces in 16-bit and 48-bit colour images
 
 ## TODO
 

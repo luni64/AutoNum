@@ -165,7 +165,7 @@ both downloads (see the v2.3.0 release for the template) and the manual link
 
 The user tests both binaries from the draft page (installer **and** portable
 ZIP; always exercise face detection and PDF export — they cover the native
-Emgu/QuestPDF dependencies). Fixes go to `main`; rebuild and replace assets
+OpenCV/QuestPDF dependencies). Fixes go to `main`; rebuild and replace assets
 with `gh release upload vX.Y.Z --clobber <files>`.
 
 On the user's go:

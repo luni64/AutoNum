@@ -2,52 +2,18 @@
 
 Working notes from 2026-12-23. Not part of the published manual. Bugs and features from the
 forum feedback are tracked as GitHub issues (#22–#26) and in `docs/release/NEXT_RELEASE.md`;
-this file holds the two topics that have no issue yet.
+this file holds the topics that have no issue yet.
 
 ## 1. Licensing
 
-Status: analysed, nothing changed yet. Based on the licence texts shipped inside the NuGet
-packages (`emgu.cv` 4.10.0.5680, `questpdf` 2026.6.1). Not legal advice.
+Status: solved with the next release (option 1 of the original analysis, see the git history of
+this file). Emgu.CV (GPLv3) could not be combined with QuestPDF's licence, so it was replaced by
+OpenCvSharp4 (Apache-2.0). All licence texts are in `licenses/` and ship with installer and ZIP.
+Not legal advice.
 
-### Findings
-
-- **Emgu.CV** is GPLv3 or a paid commercial licence. Used under GPLv3, the shipped binary as
-  a whole falls under GPLv3. The source can stay MIT (MIT is GPL-compatible), but the README
-  statement "this project is MIT" is misleading for the downloads.
-- **QuestPDF** Community License describes itself as "a source-available commercial license",
-  not OSI-approved, with eligibility rules and a reverse-engineering ban. On its own it is
-  fine for AutoNumber (individual use, and open-source project under an OSI licence).
-- **Conflict:** GPLv3 requires the whole program to be distributable under GPLv3. QuestPDF's
-  licence does not permit that, so Emgu.CV (GPLv3) and QuestPDF cannot be shipped together
-  cleanly. This is the one point paperwork cannot fix.
-- **GPL text is not shipped.** The installer includes only `LICENSE.txt` (MIT) and
-  `THIRD_PARTY_LICENCES.md`, which points to a NuGet cache path end users do not have.
-- **`THIRD_PARTY_LICENCES.md` is out of date:** PdfPig and the YuNet model file are missing;
-  MahApps IconPacks BoxIcons and JamIcons are listed but no longer referenced.
-- Source availability is satisfied (public repo, every release tagged).
-- All other dependencies are MIT or Apache-2.0 (CommunityToolkit.Mvvm, MahApps, PdfPig,
-  OpenCV itself) and compatible either way.
-
-### Options
-
-1. **Replace Emgu.CV with a permissive OpenCV wrapper (recommended).** Emgu is used in two
-   files only: `AutoNum/ViewModels/FaceDetector.cs` (YuNet `FaceDetectorYN`, resize, colour
-   conversion, `Bitmap.ToMat()`) and `AutoNum/Model/BitmapExtensions.cs` (area resize).
-   Candidate: OpenCvSharp4 (Apache-2.0). No GPL component remains, the project stays MIT.
-   Also helps the Linux port (#26), which needs Linux OpenCV runtimes anyway.
-2. Buy Emgu's commercial licence — no code change, but costs money for a free tool.
-3. Stay GPL and replace QuestPDF with a GPL-compatible PDF library — means rewriting the PDF
-   renderer; far more work than option 1.
-
-### Next steps
-
-- [ ] Confirm that a current OpenCvSharp4 release exposes the YuNet detector
-      (`FaceDetectorYN`) and has a `win-x64` runtime package of acceptable size.
-- [ ] Check the licence of `Classifiers/face_detection_yunet_2023mar.onnx` and list it.
-- [ ] Decide on the option; open a GitHub issue for the swap if option 1.
-- [ ] Bring `THIRD_PARTY_LICENCES.md` up to date and ship the full third-party licence texts
-      with installer and ZIP.
-- [ ] Do this before promoting AutoNumber more widely (see section 2).
+- [ ] Promote AutoNumber more widely (section 2) only once this release is out.
+- OpenCvSharp4 is in maintenance mode. Its successor OpenCvSharp5 leaves the `dnn` module, which
+  YuNet needs, out of the slim runtime, so a later move would need the full one.
 
 ## 2. Visibility
 

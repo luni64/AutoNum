@@ -1,7 +1,7 @@
 # AutoNum — Architecture Overview
 
 ## Purpose
-AutoNum is a WPF desktop application (.NET 8, C# 12) that opens photos, detects faces via OpenCV (Emgu.CV), places numbered labels, and exports a numbered image with optional stacked text blocks (title, image information, image ID) and name list. It uses MahApps.Metro for the shell and dialogs.
+AutoNum is a WPF desktop application (.NET 8, C# 12) that opens photos, detects faces via OpenCV (OpenCvSharp4), places numbered labels, and exports a numbered image with optional stacked text blocks (title, image information, image ID) and name list. It uses MahApps.Metro for the shell and dialogs.
 
 ## Project Structure
 
@@ -271,11 +271,13 @@ Reviewed and deliberately kept (see `docs/CODE_REVIEW_2026-07-11.md`):
 - **`ZoomBorder`** keeps the generic naming of the well-known pan/zoom snippet it is based on ("child" etc.); it is self-contained view plumbing.
 
 ## External Dependencies
-- **Emgu.CV** — face detection via `FaceDetectorYN` (YuNet ONNX model, `Classifiers/face_detection_yunet_2023mar.onnx`); fixed score/NMS thresholds, not user-configurable. Because YuNet only finds faces up to a few hundred pixels wide, `FaceDetector.Detect` adds passes on copies shrunk by 3 each time; a coarse pass only contributes faces that are large at its own scale and not already found, so close-up portraits work while ordinary group photos keep the result of the first pass. Also used for the area-averaging resize in `BitmapExtensions.ReduceIfOversized`
+- **OpenCvSharp4** (Apache-2.0, with the `runtime.win.slim` native package) — replaced Emgu.CV after 2.5.1, whose GPLv3 licence cannot be combined with QuestPDF's; face detection via `FaceDetectorYN` (YuNet ONNX model, `Classifiers/face_detection_yunet_2023mar.onnx`); fixed score/NMS thresholds, not user-configurable. Because YuNet only finds faces up to a few hundred pixels wide, `FaceDetector.Detect` adds passes on copies shrunk by 3 each time; a coarse pass only contributes faces that are large at its own scale and not already found, so close-up portraits work while ordinary group photos keep the result of the first pass. Also used for the area-averaging resize in `BitmapExtensions.ReduceIfOversized`
 - **MahApps.Metro** — WPF shell + dialogs
 - **CommunityToolkit.Mvvm** — messenger only
 - **QuestPDF** — PDF rendering and standards-compliant PDF attachment embedding
 - **PdfPig** — extraction of embedded PDF payload attachments on import
+- **System.Drawing.Common** — referenced explicitly to pin the GDI+ wrapper version the app was tested with
+- License texts live in `licenses/` (overview: `THIRD_PARTY_LICENCES.md`) and are copied to the build output, so ZIP and installer both ship them. Update them together with the packages.
 
 ## Conventions
 - C# 12 / .NET 8

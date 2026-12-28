@@ -69,6 +69,19 @@ Name: "german";  MessagesFile: "compiler:Languages\German.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+[InstallDelete]
+; Files of versions up to 2.5.1 (Emgu.CV and what it brought along) that an update would leave behind
+Type: files; Name: "{app}\Emgu.CV*.dll"
+Type: files; Name: "{app}\cvextern.dll"
+Type: files; Name: "{app}\opencv_videoio_ffmpeg4100_64.dll"
+Type: files; Name: "{app}\libusb-1.0.dll"
+Type: files; Name: "{app}\concrt140.dll"
+Type: files; Name: "{app}\msvcp140*.dll"
+Type: files; Name: "{app}\vcruntime140*.dll"
+Type: files; Name: "{app}\System.IO.Pipelines.dll"
+Type: files; Name: "{app}\System.Text.Encodings.Web.dll"
+Type: files; Name: "{app}\System.Text.Json.dll"
+
 [Files]
 ; Main executable
 Source: "{#SourceDir}\{#MyAppExeName}";  DestDir: "{app}"; Flags: ignoreversion
@@ -83,8 +96,7 @@ Source: "{#SourceDir}\*.json";           DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\Classifiers\*";   DestDir: "{app}\Classifiers"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; License documentation
-Source: "..\THIRD_PARTY_LICENCES.md";      DestDir: "{app}\licenses"; Flags: ignoreversion
-Source: "..\LICENSE.txt";                  DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "{#SourceDir}\licenses\*";      DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}";                            Filename: "{app}\{#MyAppExeName}"

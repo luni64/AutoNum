@@ -1,31 +1,28 @@
 # Third-Party Licenses
 
-This project uses the following third-party dependencies (direct NuGet references from `AutoNum/AutoNumber.csproj`).
+AutoNumber itself is released under the MIT License (`LICENSE.txt`). It is distributed together with
+the third-party components below. Their full license texts are in the `licenses` folder, both in the
+source repository and next to the installed program.
 
-| Package | Version | License | Project |
-|---|---:|---|---|
-| CommunityToolkit.Mvvm | 8.4.0 | MIT | https://github.com/CommunityToolkit/dotnet |
-| Emgu.CV.runtime.windows | 4.10.0.5680 | Dual license: GPLv3 (open-source use) or commercial license | https://www.emgu.com/ |
-| Emgu.CV.Wpf | 4.10.0.5680 | Dual license: GPLv3 (open-source use) or commercial license | https://www.emgu.com/ |
-| MahApps.Metro | 3.0.0-alpha0513 | MIT | https://github.com/MahApps/MahApps.Metro |
-| MahApps.Metro.IconPacks.BoxIcons | 5.1.0 | MIT | https://github.com/MahApps/MahApps.Metro.IconPacks |
-| MahApps.Metro.IconPacks.JamIcons | 5.1.0 | MIT | https://github.com/MahApps/MahApps.Metro.IconPacks |
-| MahApps.Metro.IconPacks.Material | 5.1.0 | MIT | https://github.com/MahApps/MahApps.Metro.IconPacks |
-| QuestPDF | 2026.6.1 | Dual license: Community / Professional / Enterprise (see vendor terms) | https://www.questpdf.com/license |
+| Component | Version | License | Text in `licenses` | Project |
+|---|---:|---|---|---|
+| CommunityToolkit.Mvvm | 8.4.0 | MIT | `CommunityToolkit.Mvvm-LICENSE.txt` | https://github.com/CommunityToolkit/dotnet |
+| MahApps.Metro | 3.0.0-alpha0513 | MIT | `MahApps.Metro-LICENSE.txt` | https://github.com/MahApps/MahApps.Metro |
+| ControlzEx (used by MahApps.Metro) | 7.0.0-rc0118 | MIT | `ControlzEx-LICENSE.txt` | https://github.com/ControlzEx/ControlzEx |
+| Microsoft.Xaml.Behaviors.Wpf (used by MahApps.Metro) | 1.1.77 | MIT | `Microsoft.Xaml.Behaviors.Wpf-LICENSE.txt` | https://github.com/microsoft/XamlBehaviorsWpf |
+| MahApps.Metro.IconPacks.Material | 5.1.0 | MIT; the icons are Apache-2.0 | `MahApps.Metro.IconPacks-LICENSE.txt` | https://github.com/MahApps/MahApps.Metro.IconPacks |
+| OpenCvSharp4 and OpenCvSharp4.runtime.win.slim | 4.14.0.20261127 | Apache-2.0 | `OpenCvSharp-LICENSE.txt` | https://github.com/shimat/opencvsharp |
+| OpenCV (inside OpenCvSharpExtern.dll) | 4.14.0 | Apache-2.0 | `OpenCV-LICENSE.txt` | https://opencv.org |
+| Libraries built into OpenCV | | Permissive licenses | `OpenCV-bundled-libraries.txt` | https://github.com/opencv/opencv/tree/4.x/3rdparty |
+| Intel IPP (built into OpenCV) | 2026.0.0 | Intel Simplified Software License | `Intel-IPP-EULA.rtf` | https://www.intel.com |
+| YuNet face detection model | 2023mar | MIT | `YuNet-LICENSE.txt` | https://github.com/opencv/opencv_zoo |
+| PdfPig | 0.1.15 | Apache-2.0 | `PdfPig-LICENSE.txt` | https://github.com/UglyToad/PdfPig |
+| QuestPDF | 2026.6.1 | QuestPDF Community License | `QuestPDF-LICENSE.md`, `QuestPDF-dependencies` | https://www.questpdf.com/license |
+| System.Drawing.Common | 9.0.0 | MIT | `System.Drawing.Common-LICENSE.txt` | https://github.com/dotnet/winforms |
 
-## Important Notes
+## Note on QuestPDF
 
-- **Emgu.CV** is not BSD-only in the NuGet package used here; it is distributed under Emgu's dual-license model. If your usage does not meet GPL obligations, a commercial license may be required.
-- **QuestPDF** is dual-licensed with eligibility criteria for the free Community license. Verify your use case against the official license terms.
-
-## Full License Texts
-
-The authoritative license texts are included in each NuGet package under your local NuGet cache, for example:
-
-- `%USERPROFILE%\.nuget\packages\emgu.cv.runtime.windows\4.10.0.5680\LICENSE.txt`
-- `%USERPROFILE%\.nuget\packages\emgu.cv.wpf\4.10.0.5680\LICENSE.txt`
-- `%USERPROFILE%\.nuget\packages\questpdf\2026.6.1\LICENSE.md`
-
-For MIT-licensed packages, see the SPDX MIT text: https://licenses.nuget.org/MIT
+QuestPDF is source-available, not open source, and has eligibility criteria for the free Community
+License. If you reuse this project's code in your own product, check the terms for your case.
 
 > This file is informational and not legal advice.

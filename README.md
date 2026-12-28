@@ -35,8 +35,9 @@ Benötigt wird das **.NET 8.0**-Runtime; falls die automatische Installation feh
 | Bibliothek | Zweck | Lizenz |
 |------------|-------|--------|
 | **CommunityToolkit.Mvvm** | MVVM-Utilities und Messenger | [MIT](https://licenses.nuget.org/MIT) |
-| **Emgu.CV.runtime.windows / Emgu.CV.Wpf** | Gesichtserkennung (OpenCV für .NET/WPF) | Dual-Lizenz (GPLv3 oder kommerziell) |
 | **MahApps.Metro (+ IconPacks)** | WPF-UI-Styling und Icons | [MIT](https://licenses.nuget.org/MIT) |
+| **OpenCvSharp4** | Gesichtserkennung (OpenCV für .NET) | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) |
+| **PdfPig** | Einlesen gespeicherter PDFs | [Apache-2.0](https://licenses.nuget.org/Apache-2.0) |
 | **QuestPDF** | PDF-Erzeugung | Dual-Lizenz (Community / Professional / Enterprise) |
 
 Siehe [THIRD_PARTY_LICENCES.md](THIRD_PARTY_LICENCES.md) für vollständige Details und Lizenzhinweise.

@@ -1,6 +1,6 @@
-using Emgu.CV;
-using Emgu.CV.CvEnum;
 using System.Drawing;
+using System.Drawing.Imaging;
+using Cv = OpenCvSharp;
 
 namespace AutoNumber.ViewModels
 {
@@ -31,8 +31,8 @@ namespace AutoNumber.ViewModels
             int longSide = Math.Max(full.Width, full.Height);
             for (int divisor = PyramidStep; longSide / divisor >= MinPyramidLongSide; divisor *= PyramidStep)
             {
-                using var coarse = new Mat();
-                CvInvoke.Resize(full, coarse, new Size(Math.Max(1, full.Width / divisor), Math.Max(1, full.Height / divisor)), 0, 0, Inter.Area);
+                using var coarse = new Cv.Mat();
+                Cv.Cv2.Resize(full, coarse, new Cv.Size(Math.Max(1, full.Width / divisor), Math.Max(1, full.Height / divisor)), 0, 0, Cv.InterpolationFlags.Area);
                 float scaleX = (float)full.Width / coarse.Width;
                 float scaleY = (float)full.Height / coarse.Height;
 
@@ -55,50 +55,39 @@ namespace AutoNumber.ViewModels
         }
 
         /// <summary>
-        /// FaceDetectorYN.Detect requires a 3-channel BGR Mat. Bitmap.ToMat() mirrors the
-        /// source pixel format instead of normalizing it, so e.g. an 8bpp-indexed grayscale
-        /// JPEG comes through as a 4-channel (BGRA) Mat and throws "Number of input channels
-        /// should be multiple of 3" — convert whatever channel count shows up to BGR first.
+        /// Copies the bitmap into the 3-channel BGR Mat that FaceDetectorYN.Detect requires.
+        /// Asking LockBits for 24bpp makes GDI+ normalize every source format (indexed, gray,
+        /// 32bpp, ...), and GDI+'s 24bpp layout is BGR already.
         /// </summary>
-        private static Mat ToBgrMat(Bitmap bitmap)
+        private static Cv.Mat ToBgrMat(Bitmap bitmap)
         {
-            using var rawMat = bitmap.ToMat();
-            if (rawMat.NumberOfChannels == 3)
+            var data = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+            try
             {
-                return rawMat.Clone();
+                using var view = Cv.Mat.FromPixelData(data.Height, data.Width, Cv.MatType.CV_8UC3, data.Scan0, data.Stride);
+                return view.Clone();
             }
-
-            var conversion = rawMat.NumberOfChannels switch
+            finally
             {
-                1 => ColorConversion.Gray2Bgr,
-                4 => ColorConversion.Bgra2Bgr,
-                _ => ColorConversion.Bgra2Bgr,
-            };
-
-            var bgrMat = new Mat();
-            CvInvoke.CvtColor(rawMat, bgrMat, conversion);
-            return bgrMat;
+                bitmap.UnlockBits(data);
+            }
         }
 
         /// <summary>Runs YuNet on one image (3-channel BGR) and returns the face rectangles in its pixels.</summary>
-        private static List<RectangleF> DetectLevel(Mat mat)
+        private static List<RectangleF> DetectLevel(Cv.Mat mat)
         {
             // The network is built for a fixed input size, so each level gets its own instance
             // (the model is tiny; creating it is negligible next to the detection itself).
-            using var detector = new FaceDetectorYN(ModelPath, string.Empty, mat.Size, ScoreThreshold, NmsThreshold, TopK);
-            using var faces = new Mat();
+            using var detector = Cv.FaceDetectorYN.Create(ModelPath, string.Empty, mat.Size(), ScoreThreshold, NmsThreshold, TopK);
+            using var faces = new Cv.Mat();
             detector.Detect(mat, faces);
 
+            // One row per face; the first four columns are x, y, width, height
             var result = new List<RectangleF>();
-            if (faces.Rows == 0)
+            int rows = faces.Rows;
+            for (int i = 0; i < rows; i++)
             {
-                return result;
-            }
-
-            var data = (float[,])faces.GetData();
-            for (int i = 0; i < faces.Rows; i++)
-            {
-                result.Add(new RectangleF(data[i, 0], data[i, 1], data[i, 2], data[i, 3]));
+                result.Add(new RectangleF(faces.At<float>(i, 0), faces.At<float>(i, 1), faces.At<float>(i, 2), faces.At<float>(i, 3)));
             }
 
             return result;

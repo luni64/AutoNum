@@ -1,11 +1,10 @@
 ﻿using AutoNumber.Infrastructure;
-using Emgu.CV;
-using Emgu.CV.CvEnum;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using Cv = OpenCvSharp;
 
 namespace AutoNumber.Model
 {
@@ -57,9 +56,9 @@ namespace AutoNumber.Model
                     var targetData = reduced.LockBits(new Rectangle(0, 0, reduced.Width, reduced.Height), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
                     try
                     {
-                        using var source = new Mat(bitmap.Height, bitmap.Width, DepthType.Cv8U, 3, sourceData.Scan0, sourceData.Stride);
-                        using var target = new Mat(reduced.Height, reduced.Width, DepthType.Cv8U, 3, targetData.Scan0, targetData.Stride);
-                        CvInvoke.Resize(source, target, target.Size, 0, 0, Inter.Area);
+                        using var source = Cv.Mat.FromPixelData(bitmap.Height, bitmap.Width, Cv.MatType.CV_8UC3, sourceData.Scan0, sourceData.Stride);
+                        using var target = Cv.Mat.FromPixelData(reduced.Height, reduced.Width, Cv.MatType.CV_8UC3, targetData.Scan0, targetData.Stride);
+                        Cv.Cv2.Resize(source, target, target.Size(), 0, 0, Cv.InterpolationFlags.Area);
                     }
                     finally
                     {
