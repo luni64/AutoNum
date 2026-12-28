@@ -49,6 +49,12 @@ Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportiere
 5. Optional Überschrift, Beschreibung und Bild-ID ergänzen.
 6. Das Ergebnis über **Datei → Speichern unter...** als **JPG** oder **PDF** speichern.
 
+Die wichtigsten Schritte zeigen auch die [Kurzvideos auf YouTube](https://www.youtube.com/playlist?list=PLUnAHePqKPKk).
+
+[![Video: Vom Foto zur fertigen Namensliste](Pictures/video_schnellstart.png)](https://www.youtube.com/watch?v=fcaSpdGS7Xc)
+
+*Vom Foto zur fertigen Namensliste – Video auf YouTube, 37 Sekunden, ohne Ton.*
+
 ---
 
 ## 4. Bild öffnen
@@ -66,6 +72,10 @@ Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportiere
 - Bereits mit AutoNumber bearbeitete JPG- oder PDF-Dateien können ebenfalls hier geöffnet werden – Layout, Sichtbarkeit und Schriftgrößen werden dabei wiederhergestellt (siehe [Kapitel 9](#9-speichern--export)).
 
 ![Datei-Menü mit Öffnen](Pictures/04_bild_oeffnen.png)
+
+[![Video: Bilder schneller öffnen](Pictures/video_bilder_oeffnen.png)](https://www.youtube.com/watch?v=OuN6Br5BskE)
+
+*Bilder schneller öffnen – Video auf YouTube, 35 Sekunden, ohne Ton.*
 
 ---
 
@@ -131,6 +141,13 @@ Direkt in der Bildvorschau können Sie die Nummern-Label mit der Maus bearbeiten
 
 So können Sie auch bei schwierigen Fotos (unscharf, seitlich, teilweise verdeckt) schnell eine saubere Nummerierung aufbauen.
 
+[![Video: Nummern setzen, verschieben, gestalten](Pictures/video_nummern_bearbeiten.png)](https://www.youtube.com/watch?v=Op_MwiMH_OE)
+
+*Nummern setzen, verschieben, gestalten – Video auf YouTube, 47 Sekunden, ohne Ton.*
+
+[![Video: Drei Arten zu nummerieren](Pictures/video_nummerierungsarten.png)](https://www.youtube.com/watch?v=64ivAXk8Yzs)
+
+*Drei Arten zu nummerieren – Video auf YouTube, 42 Sekunden, ohne Ton.*
 
 ### 6.3 Reihenmodus
 
@@ -164,6 +181,10 @@ Wenn Sie das Bild gar nicht in Reihen aufteilen möchten, wählen Sie die Nummer
 2. Nummern manuell setzen/verschieben (rechte Maustaste)
 3. Bei Bedarf Reihenmodus nutzen, um die Zählreihenfolge reihenweise zu korrigieren
 4. Namen in der Liste eintragen
+
+[![Video: Reihen erkennen und anpassen](Pictures/video_reihen.png)](https://www.youtube.com/watch?v=iWV1IP_z9Tg)
+
+*Reihen erkennen und anpassen – Video auf YouTube, 38 Sekunden, ohne Ton.*
 
 ### 6.4 Formatieren
 
@@ -200,6 +221,10 @@ Rechts im Bereich **Namensliste**:
 
 ![Namensliste rechts neben dem Bild](Pictures/07b_namensliste_seitlich.png)
 <!-- Zeigt: Bildvorschau mit nummeriertem Gruppenfoto und der Namensliste (mit Reihentrennern) rechts daneben. Screenshot für V2.5 aufgenommen. -->
+
+[![Video: Die Namensliste gestalten](Pictures/video_namensliste.png)](https://www.youtube.com/watch?v=JWMS7Up6q1w)
+
+*Die Namensliste gestalten – Video auf YouTube, 45 Sekunden, ohne Ton.*
 
 ---
 
@@ -255,6 +280,10 @@ In den Einstellungen (Tab **Export**) können Sie zusätzlich ein Suffix festleg
 - Layout, Sichtbarkeit der Elemente, Schriftgrößen und Namenszuordnung werden dabei wiederhergestellt.
 - Da es sich nicht mehr um das Originalfoto handelt, ist **Speichern** danach sofort verfügbar.
 
+[![Video: Speichern und später weiterbearbeiten](Pictures/video_weiterbearbeiten.png)](https://www.youtube.com/watch?v=sYOpCIm5LBI)
+
+*Speichern und später weiterbearbeiten – Video auf YouTube, 33 Sekunden, ohne Ton.*
+
 ### 9.6 Mehrere Bilder nummerieren
 
 Viele Fotos, zum Beispiel ein ganzes digitalisiertes Album, können Sie in einem Durchgang nummerieren. Die Namen tragen Sie später ein, indem Sie die Ergebnisse einzeln öffnen.
@@ -286,6 +315,10 @@ Die Liste zeigt zu jedem Bild das Ergebnis. Ein Doppelklick öffnet das Bild in 
 - CSV- und JSON-Dateien werden hier nicht erstellt. Sie entstehen wie gewohnt, wenn Sie ein Bild mit seinen Namen speichern (siehe [Kapitel 11](#11-csvjson-metadaten-export)).
 - Mit **Abbrechen** wird nur das laufende Bild noch fertiggestellt. Bis dahin einzeln gespeicherte Bilder bleiben erhalten, eine ZIP-Datei wird nicht erstellt.
 
+[![Video: Viele Bilder auf einmal nummerieren](Pictures/video_mehrere_bilder.png)](https://www.youtube.com/watch?v=FFLpG0M2FVI)
+
+*Viele Bilder auf einmal nummerieren – Video auf YouTube, 51 Sekunden, ohne Ton.*
+
 ### 9.7 Namensvorlage für andere
 
 Oft wissen Verwandte oder Bekannte, wer auf einem Foto zu sehen ist. Mit einer Namensvorlage können sie die Namen eintragen, ohne AutoNumber zu haben. Bereits bekannte Namen stehen schon darin.
@@ -304,6 +337,10 @@ Titel, Beschreibung, Bild-ID und Reihentrenner werden übernommen, sofern vorhan
 
 *Die Namensvorlage als Word-Dokument.*
 <!-- Zeigt: erste Seite einer leeren Word-Namensvorlage. Screenshot für V2.6 aufgenommen. -->
+
+[![Video: Namensvorlage: andere tragen die Namen ein](Pictures/video_namensvorlage.png)](https://www.youtube.com/watch?v=tyo82w1ym4A)
+
+*Namensvorlage: andere tragen die Namen ein – Video auf YouTube, 31 Sekunden, ohne Ton.*
 
 ---
 

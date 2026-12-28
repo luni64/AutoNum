@@ -50,6 +50,12 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 5. Optionally add a title, description, and image ID.
 6. Save the result via **File → Save As...** as **JPG** or **PDF**.
 
+The most important steps are also shown in [short videos on YouTube](https://www.youtube.com/playlist?list=PLUnAHePqKPKk).
+
+[![Video: From the photo to the finished name list](Pictures/video_schnellstart.png)](https://www.youtube.com/watch?v=fcaSpdGS7Xc)
+
+*From the photo to the finished name list – video on YouTube, 37 seconds, German captions, no sound.*
+
 ---
 
 ## 4. Opening an Image
@@ -67,6 +73,10 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 - JPG or PDF files previously saved with AutoNumber can also be opened here – layout, visibility, and font sizes are restored (see [Chapter 9](#9-saving--export)).
 
 ![File menu with Open](Pictures/04_bild_oeffnen.png)
+
+[![Video: Opening images faster](Pictures/video_bilder_oeffnen.png)](https://www.youtube.com/watch?v=OuN6Br5BskE)
+
+*Opening images faster – video on YouTube, 35 seconds, German captions, no sound.*
 
 ---
 
@@ -130,6 +140,14 @@ You can edit number labels directly in the image preview with the mouse:
 
 This lets you build a clean numbering even on difficult photos (blurry, angled, partially obscured) quickly.
 
+[![Video: Adding, moving, and formatting numbers](Pictures/video_nummern_bearbeiten.png)](https://www.youtube.com/watch?v=Op_MwiMH_OE)
+
+*Adding, moving, and formatting numbers – video on YouTube, 47 seconds, German captions, no sound.*
+
+[![Video: Three ways of numbering](Pictures/video_nummerierungsarten.png)](https://www.youtube.com/watch?v=64ivAXk8Yzs)
+
+*Three ways of numbering – video on YouTube, 42 seconds, German captions, no sound.*
+
 ### 6.3 Row Mode
 
 **Row mode** (icon with row lines) replaces manually sorting numbers by row: you add or remove row boundaries, and AutoNumber numbers people automatically row by row (first row left to right, then the next, and so on).
@@ -162,6 +180,10 @@ If you don't want to split the image into rows at all, choose the numbering type
 3. Use row mode if needed to correct the counting order by row
 4. Enter names in the list
 
+[![Video: Detecting and adjusting rows](Pictures/video_reihen.png)](https://www.youtube.com/watch?v=iWV1IP_z9Tg)
+
+*Detecting and adjusting rows – video on YouTube, 38 seconds, German captions, no sound.*
+
 ### 6.4 Formatting
 
 Opens the display settings for the numbers (size, font, border and background color) – analogous to the formatting dialogs for title, description, image ID, and name list (see [Chapter 8](#8-title-description-image-id)).
@@ -193,6 +215,10 @@ Use the eye icon to show/hide the name list, and the gear icon to open formattin
 **Name list position:** By default the name list sits below the image. Alternatively it can go **to the right of the image** — handy for portrait photos or when the result should be wide rather than tall. Set the position and the width of the side list (15–100 % of the image width) for the current image in the name list's formatting dialog; "Use as default" or the *Formatting* tab in Settings (see [10.1](#101-formatting)) makes the choice the default for newly opened images. The title and description then span image and list, the image ID stays below the image. If the list is taller than the image, the result grows accordingly.
 
 ![Name list to the right of the image](Pictures/07b_namensliste_seitlich.png)
+
+[![Video: Formatting the name list](Pictures/video_namensliste.png)](https://www.youtube.com/watch?v=JWMS7Up6q1w)
+
+*Formatting the name list – video on YouTube, 45 seconds, German captions, no sound.*
 
 ---
 
@@ -246,6 +272,10 @@ In Settings (tab **Export**) you can additionally set a suffix that AutoNumber a
 - Layout, element visibility, font sizes, and name assignments are restored.
 - Since it's no longer the original photo, **Save** is available immediately afterward.
 
+[![Video: Saving and editing again later](Pictures/video_weiterbearbeiten.png)](https://www.youtube.com/watch?v=sYOpCIm5LBI)
+
+*Saving and editing again later – video on YouTube, 33 seconds, German captions, no sound.*
+
 ### 9.6 Numbering Several Images
 
 You can number many photos in one go, for example a whole digitized album. The names are added later by opening the results one by one.
@@ -276,6 +306,10 @@ The list shows the result for each image. Double-click a line to open the image 
 - No CSV or JSON files are created here. They are created as usual when you save an image with its names (see [Chapter 11](#11-csvjson-metadata-export)).
 - **Cancel** ("Abbrechen") only finishes the current image. Images saved individually up to then are kept, no ZIP file is created.
 
+[![Video: Numbering many images at once](Pictures/video_mehrere_bilder.png)](https://www.youtube.com/watch?v=FFLpG0M2FVI)
+
+*Numbering many images at once – video on YouTube, 51 seconds, German captions, no sound.*
+
 ### 9.7 Name Template for Others
 
 Relatives or friends often know who is in a photo. With a name template they can fill in the names without having AutoNumber. Names you already know are filled in.
@@ -290,9 +324,13 @@ There are two formats:
 
 Title, description, image ID and row dividers are included if present. You enter the returned names in AutoNumber yourself.
 
-<img src="Pictures/09d_namensvorlage_word.png" alt="Name template as a Word document" width="480">
+![Name template as a Word document](Pictures/09d_namensvorlage_word.png)
 
 *The name template as a Word document.*
+
+[![Video: Name template: others enter the names](Pictures/video_namensvorlage.png)](https://www.youtube.com/watch?v=tyo82w1ym4A)
+
+*Name template: others enter the names – video on YouTube, 31 seconds, German captions, no sound.*
 
 ---
 
@@ -416,11 +454,11 @@ Example:
 - The result gives you the **image ID** of the photo that person appears in.
 - Using the associated **number** in the image, you can uniquely identify the person in the photo.
 
-<img src="Pictures/11a_csv_export.png" alt="CSV metadata in Excel" width="480">
+![CSV metadata in Excel](Pictures/11a_csv_export.png)
 
 *The exported CSV file, opened in Excel.*
 
-<img src="Pictures/11b_json_export.png" alt="JSON metadata" width="480">
+![JSON metadata](Pictures/11b_json_export.png)
 
 *The exported JSON file, opened in a text/code editor.*
 
