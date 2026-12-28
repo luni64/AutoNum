@@ -192,7 +192,7 @@ AutoNum/
 - **ZIP only**: the images are written to a temporary folder first. After cancelling, no ZIP file is created.
 
 ### Name Templates
-- A form for people without AutoNumber: `FileManager.BuildNameTemplate` collects the current image as a `NameTemplateImage` (photo with labels from `ToPhotoWithLabelsBitmap`, reduced to 1400 px; groups as in the names list), `NameTemplate.Write` writes one or more of them as `.txt` or, through `WordNameTemplate` (Open XML SDK, Word not needed), as `.docx`.
+- A form for people without AutoNumber: `FileManager.BuildNameTemplate` collects the current image as a `NameTemplateImage` (photo with labels from `ToPhotoWithLabelsBitmap`, reduced to 1400 px; groups as in the names list), `NameTemplate.Write` writes one or more of them as `.txt` or, through `WordNameTemplate` (Open XML SDK, Word not needed), as `.docx`. In the Word file the photo is made up to 30 % smaller if the names then fit on the same page (heights are estimated, since only Word knows the real layout); the last three rows of a table always stay together.
 - For reading names back in later (#32), the Word file contains a custom XML part (`urn:autonumber:name-template`, with a `version`): per image the file name, image ID, size and the position of each number. The caption of each table (`AutoNumber <index>`) links it to its image. Templates already sent out must stay readable, so raise the version when changing this.
 
 ## Data Flow

@@ -33,6 +33,13 @@ internal static class WordNameTemplate
     private const long EmuPerTwip = 635;
     private const long MaxPhotoWidth = ContentWidth * EmuPerTwip, MaxPhotoHeight = 7000 * EmuPerTwip;
 
+    // Estimated heights in twips, to see whether the names fit below the photo
+    private const int LineHeight = 270, RowHeight = 375, PersonRowHeight = 445, FitReserve = 250;
+    private const double MinPhotoShrink = 0.7;
+
+    private const string Instruction = "Bitte tragen Sie die Namen zu den Nummern im Bild ein. Unbekannte Personen lassen Sie einfach frei. "
+        + "Unter „Bemerkung“ ist Platz für alles Weitere, zum Beispiel Verwandtschaft oder Geburtsname.";
+
     public static byte[] Create(IReadOnlyList<NameTemplateImage> images)
     {
         using var stream = new MemoryStream();
@@ -56,6 +63,12 @@ internal static class WordNameTemplate
             {
                 AddImage(main, body, images[i], i + 1);
             }
+
+            // Word requires a paragraph after a table at the end. It is tiny and hidden, because after a
+            // table that just fills the page it would otherwise add an empty one.
+            body.Append(new Paragraph(new ParagraphProperties(
+                new SpacingBetweenLines { After = "0", Line = "20", LineRule = LineSpacingRuleValues.Exact },
+                new ParagraphMarkRunProperties(new Vanish()))));
 
             body.Append(new SectionProperties(
                 new FooterReference { Type = HeaderFooterValues.Default, Id = main.GetIdOfPart(AddFooter(main)) },
@@ -83,10 +96,45 @@ internal static class WordNameTemplate
         if (!string.IsNullOrWhiteSpace(image.ImageId)) body.Append(Text($"Bild-ID: {image.ImageId}", FileStyle));
         if (!string.IsNullOrWhiteSpace(image.Description)) body.Append(Text(image.Description));
         body.Append(CreatePhoto(main, image, index));
-        body.Append(Text("Bitte tragen Sie die Namen zu den Nummern im Bild ein. Unbekannte Personen lassen Sie einfach frei. "
-            + "Unter „Bemerkung“ ist Platz für alles Weitere, zum Beispiel Verwandtschaft oder Geburtsname."));
+        body.Append(Text(Instruction));
         body.Append(CreateTable(image, index));
-        body.Append(new Paragraph()); // Word requires one after a table at the end
+    }
+
+    /// <summary>
+    /// Photo size in EMU. If only the last few names would end up on a second page, the photo is made
+    /// a little smaller so that everything fits on one. With many names it keeps its full size.
+    /// </summary>
+    private static (long Width, long Height) GetPhotoSize(NameTemplateImage image)
+    {
+        double scale = Math.Min((double)MaxPhotoWidth / image.PhotoWidth, (double)MaxPhotoHeight / image.PhotoHeight);
+        double available = (PageHeight - 2 * Margin - FitReserve - EstimateHeightWithoutPhoto(image)) * EmuPerTwip;
+        double shrink = available / (image.PhotoHeight * scale);
+        if (shrink is >= MinPhotoShrink and < 1) scale *= shrink;
+        return ((long)(image.PhotoWidth * scale), (long)(image.PhotoHeight * scale));
+    }
+
+    private static int EstimateHeightWithoutPhoto(NameTemplateImage image)
+    {
+        const int charsPerLine = 80, charsPerTitleLine = 50, charsPerName = 36;
+        bool hasTitle = !string.IsNullOrWhiteSpace(image.Title);
+
+        int height = Lines(hasTitle ? image.Title : image.FileName, charsPerTitleLine) * 390 + 60;
+        if (hasTitle) height += Lines(image.FileName, charsPerLine) * 220 + 60;
+        if (!string.IsNullOrWhiteSpace(image.ImageId)) height += Lines(image.ImageId, charsPerLine) * 220 + 60;
+        if (!string.IsNullOrWhiteSpace(image.Description)) height += Lines(image.Description, charsPerLine) * LineHeight + 120;
+        height += 120; // below the photo
+        height += Lines(Instruction, charsPerLine) * LineHeight + 120;
+
+        height += RowHeight; // table header
+        foreach (var group in image.Groups)
+        {
+            if (group.Heading is not null) height += RowHeight + (Lines(group.Heading, charsPerLine) - 1) * LineHeight;
+            height += group.Persons.Sum(person => PersonRowHeight + (Lines(person.Name, charsPerName) - 1) * LineHeight);
+        }
+        return height;
+
+        static int Lines(string text, int charsPerLine) =>
+            text.Trim().ReplaceLineEndings("\n").Split('\n').Sum(line => Math.Max(1, (line.Length + charsPerLine - 1) / charsPerLine));
     }
 
     private static Paragraph Text(string text, string? style = null)
@@ -116,8 +164,7 @@ internal static class WordNameTemplate
             part.FeedData(photo);
         }
 
-        double scale = Math.Min((double)MaxPhotoWidth / image.PhotoWidth, (double)MaxPhotoHeight / image.PhotoHeight);
-        long width = (long)(image.PhotoWidth * scale), height = (long)(image.PhotoHeight * scale);
+        var (width, height) = GetPhotoSize(image);
         uint id = (uint)index;
         var name = Clean(image.FileName);
 
@@ -174,7 +221,7 @@ internal static class WordNameTemplate
             if (group.Heading is not null)
             {
                 var divider = Cell(group.Heading, ContentWidth, bold: true, span: 3);
-                divider.GetFirstChild<Paragraph>()!.ParagraphProperties!.KeepNext = new KeepNext();
+                KeepWithNext(divider);
                 table.Append(new TableRow(new TableRowProperties(new CantSplit()), divider));
             }
 
@@ -188,8 +235,17 @@ internal static class WordNameTemplate
                     Cell(string.Empty, RemarkColumn)));
             }
         }
+
+        // If there is a page break after all, the last names stay together instead of one being left alone
+        foreach (var cell in table.Elements<TableRow>().Skip(1).TakeLast(3).SkipLast(1).SelectMany(row => row.Elements<TableCell>()))
+        {
+            KeepWithNext(cell);
+        }
         return table;
     }
+
+    private static void KeepWithNext(TableCell cell) =>
+        cell.GetFirstChild<Paragraph>()!.ParagraphProperties!.KeepNext = new KeepNext();
 
     private static TableBorders CreateBorders()
     {
