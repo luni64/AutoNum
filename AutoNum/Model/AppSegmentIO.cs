@@ -29,7 +29,7 @@ internal static class AppSegmentIO
 
     /// <summary>
     /// Serialises patch data into a single byte buffer using the binary format
-    /// described in PATCH_RESTORE_PLAN.md.
+    /// described in docs/ARCHITECTURE.md ("JPEG Metadata Storage").
     /// </summary>
     internal static byte[] SerialisePatches(List<PatchData> patches)
     {

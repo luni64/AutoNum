@@ -13,7 +13,9 @@ The full manual (installation, all features, tips, FAQ) is available in the **[o
 ## Features
 
 - Automatic face detection with manual fine-tuning (add, move, delete numbers)
-- Row mode for row-by-row numbering of group photos
+- Numbering row by row, from left to right, or by hand
+- Number many pictures or whole folders in one go
+- Name template (Word or text) for others to fill in the names
 - Name list, title, description, and image ID as metadata
 - Export as a flat JPG or as an editable, reopenable PDF
 - Optional CSV/JSON metadata export for Excel, databases, or archive systems
@@ -23,7 +25,7 @@ The full manual (installation, all features, tips, FAQ) is available in the **[o
 
 Ready-to-use builds are available on the [releases page](https://github.com/luni64/AutoNum/releases):
 
-- Download the **ZIP archive**, extract it, and run `AutoNum.exe` — no installation needed, or
+- Download the **ZIP archive**, extract it, and run `AutoNumber.exe` — no installation needed, or
 - Download the **setup installer** and run it.
 
 Requires the **.NET 8.0** runtime; if automatic installation fails, it can be downloaded manually from [Microsoft's website](https://dotnet.microsoft.com/download/dotnet/8.0).

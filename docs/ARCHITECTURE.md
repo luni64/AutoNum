@@ -97,6 +97,17 @@ AutoNum/
 
 ### JPEG Metadata Storage (APP4, not EXIF)
 - Since 2.5 the `AutoNumMetaData` JSON of a saved JPEG lives in its own custom **APP4** segment (magic `ANumJSON`, UTF-8), written by `AppSegmentIO.InjectSegments` next to the pixel-patch segments (magic `AutoNum\0`). Both kinds share the same header/chaining format and are told apart by the 8-byte magic, so payloads of any size are fine.
+- **Segment layout** (inserted right after SOI, metadata first, then patches; must stay readable for all existing files):
+  ```
+  FF E4                      APP4 marker
+  uint16 BE                  segment length (includes these 2 bytes, not the marker)
+  8 bytes                    magic: "ANumJSON" or "AutoNum\0"
+  uint16 LE                  segment index (0-based)
+  uint16 LE                  total number of segments
+  ...                        payload chunk; the chunks of all segments joined give the payload
+  ```
+  Payload of `ANumJSON`: the JSON as UTF-8. Payload of `AutoNum\0`: `uint16` patch count, then per patch `float32` X, Y, Width, Height, `uint32` PNG length and the PNG bytes (all little-endian).
+- **Patches** are the image regions under the labels, captured from the export canvas before the labels are drawn. Title and footer need none: the photo is cropped back using the image size stored in the metadata.
 - **Why not EXIF `UserComment` (the pre-2.5 carrier):** GDI+ writes the whole EXIF block — including the camera's embedded thumbnail (often 50+ KB) and MakerNote — into a single APP1 segment capped at 64 KB. Copying the original EXIF plus a UTF-16 JSON of a few KB overflowed that cap on such photos and the encoder threw `ExternalException` ("A generic error occurred in GDI+"). Besides, digiKam treats `UserComment` as its own caption field and overwrites it on metadata write-back; Exiv2-based tools copy unknown APPn segments unchanged, so the APP4 data survives.
 - The exported JPEG therefore keeps the **complete original EXIF** (`CopyMetadataFrom` only skips Orientation, which is already applied to the pixels, and `UserComment`, so stale pre-2.5 JSON is never propagated) plus a `Software` tag (`ApplySoftwareTag`). No `UserComment` mirror is written — AutoNum ≤ 2.4 treats a 2.5 file as a plain photo, which was an accepted trade-off for simplicity.
 - Reading (`FileManager.ReadJpegMetadata`): APP4 JSON first, then `BitmapExtensions.GetLegacyMetadata` (EXIF `UserComment`) as the fallback for files written by older versions. The file is read into memory once and the same bytes feed the bitmap decoder, the metadata reader and the patch reader.
@@ -301,10 +312,11 @@ Each manager that uses scale (LabelManager, NameManager, TitleManager, ImageInfo
 
 ## Accepted Design Quirks
 
-Reviewed and deliberately kept (see `docs/CODE_REVIEW_2026-07-11.md`):
+Reviewed and deliberately kept:
 
 - **Static shared styles** (`MarkerLabel.Style`, `TextLabel.Style`): all labels/name cells share one mutable static style object with weak-event notification. Fine for a strictly single-document app; would have to become per-document state if AutoNum ever opens multiple images at once.
 - **Hand-rolled marker management in `PictureDisplay`**: markers are created in code-behind with programmatic bindings instead of an `ItemsControl` + `DataTemplate`s. A declarative rewrite would shrink the code but is the riskiest refactor in the codebase; postponed until there's a functional reason to touch it.
+- **Model code uses ViewModel types** (`Person`, `MarkerLabel`, `TextLabel`, `RowBoundary` in `Analyzer`, `ExtensionMethods` and the metadata classes). Cheapest improvement if it ever gets in the way: move `RowBoundary` and the data parts of the label types into `Model`.
 - **`ZoomBorder`** keeps the generic naming of the well-known pan/zoom snippet it is based on ("child" etc.); it is self-contained view plumbing.
 
 ## External Dependencies

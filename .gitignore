@@ -46,5 +46,8 @@ BenchmarkDotNet.Artifacts/
 .DS_Store
 Thumbs.db
 
-# Third-party test photos (not ours to publish)
-test images/forum_*
+# Test photos stay on the local machine (private or not ours to publish)
+test images/
+
+# Generated from WHATS_NEW.template when the installer is built
+installer/WHATS_NEW.txt

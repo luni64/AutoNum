@@ -13,7 +13,9 @@ Die vollständige Anleitung (Installation, alle Funktionen, Tipps, FAQ) steht im
 ## Funktionen
 
 - Automatische Gesichtserkennung mit manueller Nachbearbeitung (Nummern setzen, verschieben, löschen)
-- Reihenmodus für zeilenweise Nummerierung von Gruppenfotos
+- Nummerierung reihenweise, von links nach rechts oder von Hand
+- Mehrere Bilder oder ganze Ordner in einem Durchgang nummerieren
+- Namensvorlage (Word oder Text), in die andere die Namen eintragen können
 - Namensliste, Titel, Beschreibung und Bild-ID als Metadaten
 - Export als flaches JPG oder als bearbeitbares, wieder öffenbares PDF
 - Optionaler CSV-/JSON-Metadaten-Export für Excel, Datenbanken oder Archivsysteme
@@ -23,7 +25,7 @@ Die vollständige Anleitung (Installation, alle Funktionen, Tipps, FAQ) steht im
 
 Fertige Builds gibt es auf der [Releases-Seite](https://github.com/luni64/AutoNum/releases):
 
-- **ZIP-Archiv** herunterladen, entpacken und `AutoNum.exe` starten — keine Installation nötig, oder
+- **ZIP-Archiv** herunterladen, entpacken und `AutoNumber.exe` starten — keine Installation nötig, oder
 - **Setup-Installer** herunterladen und ausführen.
 
 Details siehe [Kapitel 14 im Handbuch](https://autonumber.niggl-schlagbauer.de/#14-installation).

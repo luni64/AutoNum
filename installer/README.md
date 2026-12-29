@@ -4,15 +4,14 @@
 
 | Tool | Notes |
 |------|-------|
-| [Inno Setup 6](https://jrsoftware.org/isinfo.php) | Must be installed to compile `setup.iss` |
-| [InnoDependencyInstaller](https://github.com/DomGries/InnoDependencyInstaller) | Place `CodeDependencies.iss` in this folder (see below) |
+| [Inno Setup 7](https://jrsoftware.org/isinfo.php) | Must be installed to compile `setup.iss` |
+| [InnoDependencyInstaller](https://github.com/DomGries/InnoDependencyInstaller) | `CodeDependencies.iss` is checked in, nothing to do |
 
 ### CodeDependencies.iss
 
-Download the latest `CodeDependencies.iss` from the
-[InnoDependencyInstaller releases](https://github.com/DomGries/InnoDependencyInstaller/releases)
-and copy it into this `installer\` folder alongside `setup.iss`.
-It provides the `Dependency_AddDotNet80Desktop` helper used in `InitializeSetup`.
+Provides the `Dependency_AddDotNet80Desktop` helper used in `InitializeSetup`. To update it, replace
+the file with the latest one from the
+[InnoDependencyInstaller releases](https://github.com/DomGries/InnoDependencyInstaller/releases).
 
 ## Build the installer
 
@@ -28,38 +27,18 @@ It provides the `Dependency_AddDotNet80Desktop` helper used in `InitializeSetup`
    The release ZIP is created from the same folder the installer uses:
    `AutoNum\bin\Release\net8.0-windows\win-x64\publish`.
 
-2. Open `installer\setup.iss` in the Inno Setup IDE (or compile from the command line):
-
-   ```
-   ISCC.exe installer\setup.iss
-   ```
+2. Open `installer\setup.iss` in the Inno Setup IDE and compile it. The command line needs the sign
+   command as well, see [RELEASE_PROCESS.md](../docs/release/RELEASE_PROCESS.md), section 5.
 
 3. The resulting installer is written to `installer\bin\AutoNum-<version>-Setup.exe`.
 
 ## Code signing
 
-`setup.iss` is configured to sign both setup EXE and uninstaller using an Inno Setup **Sign Tool profile**:
-
-```pascal
-SignTool=signtool $f
-SignedUninstaller=yes
-```
-
-Requirements:
-
-1. In Inno Setup IDE, open **Tools -> Configure Sign Tools...**
-2. Add a sign tool named **`signtool`** (exact name) with your command, e.g.:
-
-```
-signtool.exe sign /a /fd SHA256 /td SHA256 /tr http://timestamp.digicert.com $f
-```
-
-3. Ensure your code-signing certificate is available (certificate store or `.pfx` in your command).
+`setup.iss` signs the setup EXE and the uninstaller with the Inno Setup sign tool profile **`certum`**
+(IDE: **Tools -> Configure Sign Tools...**). Certificate, command and known pitfalls are described in
+[RELEASE_PROCESS.md](../docs/release/RELEASE_PROCESS.md), section 5.
 
 ## Version
 
-Before building the installer, update the version number at the top of `setup.iss`:
-
-```pascal
-#define MyAppVersion "1.2.3"
-```
+Before building the installer, set the version in `setup.iss` (`MyAppVersion`) **and** in
+`AutoNum\AutoNumber.csproj` (`<Version>`).

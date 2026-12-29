@@ -1,7 +1,7 @@
 # Release process
 
-Step-by-step process for releasing AutoNumber version X.Y.Z, as executed for
-v2.3.0 and v2.4.0. Commands are PowerShell from the repo root; `gh` is the GitHub CLI
+Step-by-step process for releasing AutoNumber version X.Y.Z, last executed
+for v2.6.0. Commands are PowerShell from the repo root; `gh` is the GitHub CLI
 (on PATH as of v2.4.0: `C:\Program Files\GitHub CLI\gh.exe`, authenticated as `luni64`
 with `repo` scope — the older `D:\apps\githubcli\gh.exe` path is gone).
 
@@ -24,7 +24,8 @@ All user-facing texts are **German**. Sources: the entries collected in
    only versions). Skip dev-only items that never shipped in a release.
 3. **`installer\WHATS_NEW.template`** — same content, plain-text style with
    `Überschrift\n----` underlines; keep the `${VERSION}` placeholder in the
-   title line (substituted at installer compile time).
+   title line (substituted at installer compile time; the generated `WHATS_NEW.txt`
+   is not in git).
 4. **Reset `docs/release/NEXT_RELEASE.md`** to the empty skeleton
    (`# Next Release` / `## Features` / `## Bug Fixes`).
 5. **Manual version note** — chapter 15.2 ("Versionshinweis" / "Version Note")
@@ -52,8 +53,8 @@ Remove-Item AutoNum\bin\Release -Recurse -Force        # clean slate
 dotnet publish AutoNum\AutoNumber.csproj -c Release
 ```
 
-Output: `AutoNum\bin\Release\net8.0-windows\win-x64\publish` (~43 files,
-~100 MB). The csproj pins `RuntimeIdentifier=win-x64` and excludes QuestPDF's
+Output: `AutoNum\bin\Release\net8.0-windows\win-x64\publish` (61 files,
+~90 MB in v2.6.0). The csproj pins `RuntimeIdentifier=win-x64` and excludes QuestPDF's
 LatoFont assets, so the output must contain **only** win-x64 natives and **no**
 `runtimes\` or `LatoFont\` folder — if either appears, something regressed.
 
@@ -95,14 +96,14 @@ $st   = (Get-ItemProperty "HKCU:\Software\Jordan Russell\Inno Setup\SignTools").
 $args = $st.Substring($st.IndexOf('=') + 1) -replace '^"[^"]+"\s+', ''   # keep only the arguments
 $fso  = New-Object -ComObject Scripting.FileSystemObject
 $tool = $fso.GetFile("C:\Program Files (x86)\Microsoft SDKs\ClickOnce\SignTool\signtool.exe").ShortPath
-& "C:\Program Files\Inno Setup 7\ISCC.exe" /Q "/Scertum=$tool $args" installer\setup.iss
+& "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe" /Q "/Scertum=$tool $args" installer\setup.iss
 ```
 
 Two paths in the registry profile went stale and were corrected for v2.4.0 —
 verify both before blaming the script:
 
-- **Inno Setup is installed as version 7**, at `C:\Program Files\Inno Setup 7\ISCC.exe`
-  (the v2.3.0 notes said "Inno Setup 6" under `Program Files (x86)`).
+- **Inno Setup is installed as version 7**, for the current user only:
+  `%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe`.
 - The `certum` profile's `SignTool0` value still points at
   `...\Windows Kits\10\bin\10.0.26100.0\x86\signtool.exe`, **which no longer exists** —
   the Windows SDK is gone from this machine. The only `signtool.exe` left is the
