@@ -132,13 +132,13 @@
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
                                     IsEnabled="{Binding NamesLayout, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Flow, Mode=OneWay}">
                             <TextBlock Text="Ausrichtung:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox Width="130" SelectedValuePath="Tag" SelectedValue="{Binding NamesFlowAlignment, Mode=TwoWay}" Margin="0,0,20,0">
+                            <ComboBox Width="115" SelectedValuePath="Tag" SelectedValue="{Binding NamesFlowAlignment, Mode=TwoWay}" Margin="0,0,14,0">
                                 <ComboBoxItem Content="Linksbündig" Tag="{x:Static model:NamesFlowAlignment.Left}"/>
                                 <ComboBoxItem Content="Zentriert" Tag="{x:Static model:NamesFlowAlignment.Center}"/>
                                 <ComboBoxItem Content="Blocksatz" Tag="{x:Static model:NamesFlowAlignment.Justify}"/>
                             </ComboBox>
                             <TextBlock Text="Nummerntext:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <TextBox Width="80" Text="{Binding NamesNumberTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="n = Nummer der Person" Margin="0,0,20,0"/>
+                            <TextBox Width="65" Text="{Binding NamesNumberTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="n = Nummer der Person" Margin="0,0,14,0"/>
                             <CheckBox Content="Jede Reihe in neuer Zeile" IsChecked="{Binding NamesFlowRowParagraphs, Mode=TwoWay}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8"

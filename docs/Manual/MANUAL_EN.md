@@ -25,7 +25,7 @@ At the top of the window is the menu bar with the **File** and **Help** menus. B
 
 1. **Left: Image preview**
    - Shows the photo with numbers and additional text.
-   - Below it are the action groups **Image** (rotate, zoom) and **Numbering** (numbering type, row mode, delete all, redetect faces, formatting).
+   - Below it are the action groups **Image** (rotate, zoom) and **Numbering** (numbering type, row mode, lock numbers, delete all, redetect faces, formatting).
 
 2. **Right: Text and list area**
    - Title
@@ -38,6 +38,8 @@ Every block on the right has an eye icon to show/hide it and a gear icon to form
 The **File** menu holds all actions for opening, saving, and exporting (see [Chapter 4](#4-opening-an-image) and [Chapter 9](#9-saving--export)) as well as access to **Settings** (see [Chapter 10](#10-settings)). The **Help** menu links to this manual and opens the log file (see [10.6](#106-log)).
 
 ![Main window – overview](Pictures/02_oberflaeche_gesamt.png)
+
+*The example photos in this manual are historical photographs from Wikimedia Commons. The names shown in them are fictitious (see [Chapter 16](#16-image-credits)).*
 
 ---
 
@@ -82,7 +84,7 @@ The most important steps are also shown in [short videos on YouTube](https://www
 
 ## 5. Toolbar
 
-Below the image preview there are two tool groups: **Image** (zoom and rotate) and **Numbering** (numbering type, row mode, delete all, redetect faces, formatting). This chapter covers the **Image** group; the numbering tools are explained in detail in [Chapter 6](#6-faces--numbering).
+Below the image preview there are two tool groups: **Image** (zoom and rotate) and **Numbering** (numbering type, row mode, lock numbers, delete all, redetect faces, formatting). This chapter covers the **Image** group; the numbering tools are explained in detail in [Chapter 6](#6-faces--numbering).
 
 ![Tools below the image preview](Pictures/05_werkzeugleiste.png)
 
@@ -195,6 +197,28 @@ This dialog also includes a 3×3 **label position on the face** grid, letting yo
 
 Below it you'll find the **"Start with the bottom row"** checkbox (see [6.3](#63-row-mode)). It applies to the **currently open image** only and, unlike the label position, takes effect immediately: the numbers are reassigned right away and the name list follows along – no "Redetect" needed, and the names you've entered are preserved. The chosen direction is **stored in the image** when you save: reopen it later and it keeps its numbering, even if the default has changed in the meantime.
 
+### 6.5 Old and Damaged Photos
+
+Face detection also copes with photographs that are more than a hundred years old and badly worn. The two examples below are glass plate negatives from around 1910, each showing about 140 people. The numbers come from automatic detection and were not edited afterwards.
+
+**Large part of the plate destroyed:** a large part of the picture is missing. AutoNumber numbered 136 faces.
+
+![Wedding party, large part of the plate destroyed, with numbers](Pictures/06f_beschaedigt_gross.jpg)
+
+![Detail of the picture above](Pictures/06f_beschaedigt_gross_detail.jpg)
+
+*Detail of the picture above.*
+
+**Stains and holes:** the damage runs right through the group. AutoNumber numbered 141 faces.
+
+![Wedding party with stains and holes, with numbers](Pictures/06g_beschaedigt_flecken.jpg)
+
+![Detail of the picture above](Pictures/06g_beschaedigt_flecken_detail.jpg)
+
+*Detail of the picture above.*
+
+Faces that are hidden, turned away or destroyed by the damage are not found. Add these people with the right mouse button (see [6.2](#62-adding-moving-and-deleting-numbers)).
+
 ---
 
 ## 7. Name List
@@ -219,13 +243,17 @@ Use the eye icon to show/hide the name list, and the gear icon to open formattin
 
 A name only breaks between its words; the number always stays with the first word of the name. Running text appears in the image preview and in the saved JPG, also to the right of the image. The PDF still shows the names as a table.
 
+![Class photo with the name list as running text](Pictures/07e_namensliste_fliesstext.jpg)
+
+*Name list as justified running text: 41 names in six lines.*
+
 **Row dividers:** With the numbering type *by row*, a divider line precedes each row; in running text, the row text does. With *manual numbering*, the list is divided by number: in the formatting dialog, enter the last number of each group under **Trennen nach Nr.** ("divide after no."). For example, "7, 16" gives the groups 1–7, 8–16 and 17 onwards. An empty field means no division. When you switch from *by row* to manual numbering, the field starts with the existing rows. Change the divider text under **Reihentext** ("row text"), e.g. to "Gruppe n:".
 
 ![Name list formatting dialog with manual numbering](Pictures/07d_namensliste_manuell.png)
 
 **Name list position:** By default the name list sits below the image. Alternatively it can go **to the right of the image** — handy for portrait photos or when the result should be wide rather than tall. Set the position and the width of the side list (15–100 % of the image width) for the current image in the name list's formatting dialog; "Use as default" or the *Formatting* tab in Settings (see [10.1](#101-formatting)) makes the choice the default for newly opened images. The title and description then span image and list, the image ID stays below the image. If the list is taller than the image, the result grows accordingly.
 
-![Name list to the right of the image](Pictures/07b_namensliste_seitlich.png)
+![Name list to the right of the image](Pictures/07b_namensliste_seitlich.jpg)
 
 [![Video: Formatting the name list](Pictures/video_namensliste.png)](https://www.youtube.com/watch?v=JWMS7Up6q1w)
 
@@ -539,3 +567,19 @@ Both options contain the same program version – which one you choose is purely
 ### 15.2 Version Note
 
 This manual describes AutoNumber V2.6. It will be extended with more screenshots and examples as needed.
+
+---
+
+## 16. Image Credits
+
+The example photos in this manual are historical photographs from Wikimedia Commons. They are in the public domain because the photographer died more than 70 years ago, or because the photograph was taken anonymously more than 100 years ago; for the banner picture, the archive that holds it knows of no copyright restrictions. For the manual they were edited with AutoNumber: numbers, names and texts were added, and some pictures are cropped.
+
+**All names in the examples are fictitious.** They do not refer to the people shown.
+
+| Picture | Used in | Credit |
+|---|---|---|
+| School class, Hebenshausen, Germany, 1910 | [Chapter 2](#2-interface-overview), [7](#7-name-list), [9.2](#92-save-as), [9.7](#97-name-template-for-others) | Photo: unknown photographer, Hebenshausen 1910 / heimatgeschichte-hebenshausen.de, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/?curid=153733056) |
+| Family in a garden, Norway, c. 1900–1922 | [Chapter 6.3](#63-row-mode), [7](#7-name-list) | Photo: Knut A. Aaning (1880–1922) / Fylkesarkivet i Sogn og Fjordane, public domain, via Wikimedia Commons ([file](https://commons.wikimedia.org/?curid=25675203)) |
+| Student group, Wake Forest College, North Carolina, c. 1910s | Banner | Photo: J. C. Knowles Collection, PhC.182, State Archives of North Carolina, no known copyright restrictions, via [Wikimedia Commons](https://commons.wikimedia.org/?curid=54991396) |
+| Wedding party, large part of the plate destroyed, Norway, c. 1900–1922 | [Chapter 6.5](#65-old-and-damaged-photos) | Photo: Knut A. Aaning (1880–1922) / Fylkesarkivet i Sogn og Fjordane, public domain, via Wikimedia Commons ([file](https://commons.wikimedia.org/?curid=30457032)) |
+| Wedding party, plate with stains and holes, Norway, c. 1900–1922 | [Chapter 6.5](#65-old-and-damaged-photos) | Photo: Knut A. Aaning (1880–1922) / Fylkesarkivet i Sogn og Fjordane, public domain, via Wikimedia Commons ([file](https://commons.wikimedia.org/?curid=30457030)) |

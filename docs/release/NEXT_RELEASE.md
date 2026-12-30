@@ -7,7 +7,12 @@
 - #15 Lock for the number labels: new toggle (padlock) in the Nummerierung button group. The icon shows the state (open / closed padlock). While it is on, dragging on a number pans the picture instead of moving the number, and right-click neither adds nor deletes a number. Not saved.
 - Alignment for title and description: the format dialog of each (gear icon) has a new "Ausrichtung" choice (left, centred, right). Default as before: title centred, description left. Saved with the image; can be set as default ("Als Standard übernehmen", Settings → Formatierung). Preview and JPG.
 
+## Manual
+
+- The example pictures now use public-domain photos from Wikimedia Commons instead of private ones (banner, main window, row mode, list beside the photo, PDF example, Word template), with fictitious names. New last chapter "Bildnachweis" / "Image Credits" lists the sources. New section 6.5 "Alte und beschädigte Fotos" shows the detection on two badly damaged glass plates. Screenshots of the toolbar, the names-list dialog and Settings → Formatierung retaken for 2.7.
+
 ## Bug Fixes
 
 - The description was left-aligned in the preview but centred in the saved JPG. The JPG now shows it left-aligned as well.
 - Ctrl+drag (move all numbers together) could push numbers across a row boundary, which renumbered them. The row boundaries now move along with the numbers.
+- Settings → Formatierung: the label of "Jede Reihe in neuer Zeile" was cut off at the default window width.

@@ -24,7 +24,7 @@ Oben im Fenster befindet sich die Menüleiste mit den Menüs **Datei** und **Hil
 
 1. **Links: Bildvorschau**
    - Hier sehen Sie das Foto mit Nummern und Zusatztexten.
-   - Unten befinden sich Aktionsgruppen **Bild** (Drehen, Zoom) und **Nummerierung** (Nummerierungsart, Reihenmodus, Alle löschen, Gesichter neu erkennen, Formatieren).
+   - Unten befinden sich Aktionsgruppen **Bild** (Drehen, Zoom) und **Nummerierung** (Nummerierungsart, Reihenmodus, Nummern sperren, Alle löschen, Gesichter neu erkennen, Formatieren).
 
 2. **Rechts: Text- und Listenbereich**
    - Überschrift
@@ -37,6 +37,9 @@ Jeder Block rechts hat ein Augen-Symbol zum Ein-/Ausblenden und ein Zahnrad-Symb
 Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportieren (siehe [Kapitel 4](#4-bild-öffnen) und [Kapitel 9](#9-speichern--export)) sowie den Zugang zu den **Einstellungen** (siehe [Kapitel 10](#10-einstellungen)). Das Menü **Hilfe** verlinkt auf dieses Handbuch und öffnet die Protokolldatei (siehe [10.6](#106-protokoll)).
 
 ![Hauptfenster – Gesamtansicht](Pictures/02_oberflaeche_gesamt.png)
+<!-- Zeigt: Hauptfenster mit dem Klassenfoto von 1910, Namensliste als Tabelle mit 4 Spalten, Beschriftung der Bedienelemente (Quelle: GUI.svg). Screenshot für V2.7 aufgenommen. -->
+
+*Die Beispielfotos in diesem Handbuch sind historische Aufnahmen aus Wikimedia Commons. Die Namen darin sind frei erfunden (siehe [Kapitel 16](#16-bildnachweis)).*
 
 ---
 
@@ -84,7 +87,7 @@ Die wichtigsten Schritte zeigen auch die [Kurzvideos auf YouTube](https://www.yo
 Unter der Bildvorschau befinden sich zwei Werkzeuggruppen: **Bild** (Zoom und Drehen) und **Nummerierung** (Nummerierungsart, Reihenmodus, Alle löschen, Gesichter neu erkennen, Formatieren). Dieses Kapitel behandelt die Gruppe **Bild**; die Nummerierungs-Werkzeuge werden ausführlich in [Kapitel 6](#6-gesichter--nummerierung) erklärt.
 
 ![Werkzeuge unter der Bildvorschau](Pictures/05_werkzeugleiste.png)
-<!-- Zeigt: die Bild- und Nummerierungs-Werkzeugleiste unter der Vorschau mit Beschriftung (Quelle: toolbar.svg). Screenshot für V2.6 aufgenommen. -->
+<!-- Zeigt: die Bild- und Nummerierungs-Werkzeugleiste unter der Vorschau mit Beschriftung (Quelle: toolbar.svg). Screenshot für V2.7 aufgenommen. -->
 
 ### 5.1 Navigation in der Bildvorschau
 
@@ -175,7 +178,7 @@ Der Reihenmodus erhält die Zuordnung der Namens-Label zu den Personen. Sie müs
 Wenn Sie das Bild gar nicht in Reihen aufteilen möchten, wählen Sie die Nummerierungsart **Von links nach rechts** (siehe [6.2](#62-nummern-setzen-verschieben-und-löschen)). Der Reihenmodus ist nur bei der Nummerierungsart **Reihenweise** verfügbar.
 
 ![Reihenmodus mit Reihengrenzen](Pictures/06c_reihenmodus.png)
-<!-- Zeigt: Reihenmodus aktiv, farbiger Streifen am rechten Bildrand, 2-3 farbige Reihengrenzen direkt im Bild, Nummern-Label entsprechend ihrer Reihe eingefärbt -->
+<!-- Zeigt: Reihenmodus aktiv, Namensliste rechts neben dem Bild, farbiger Streifen am rechten Rand, zwei Reihengrenzen direkt im Bild, Nummern-Label entsprechend ihrer Reihe eingefärbt. Screenshot für V2.7 aufgenommen. -->
 
 **Typischer Arbeitsweg bei schlechtem Erkennungsergebnis:**
 1. „Alle löschen“
@@ -198,6 +201,28 @@ Zusätzlich enthält dieser Dialog ein 3x3-Raster **Position des Labels im Gesic
 
 Darunter finden Sie das Kontrollkästchen **„Mit der untersten Reihe beginnen"** (siehe [6.3](#63-reihenmodus)). Es gilt nur für das **aktuell geöffnete Bild**; im Gegensatz zur Label-Position wirkt es sofort: Die Nummern werden unmittelbar neu vergeben, und die Namensliste zieht direkt nach – ein „Neu Erkennen" ist dafür nicht nötig und die eingetragenen Namen bleiben erhalten. Die gewählte Richtung wird beim Speichern **im Bild mitgespeichert**: Öffnen Sie das Bild später wieder, behält es seine Nummerierung, auch wenn der Standardwert inzwischen ein anderer ist.
 
+### 6.5 Alte und beschädigte Fotos
+
+Die Gesichtserkennung kommt auch mit Aufnahmen zurecht, die über hundert Jahre alt sind und deutlich gelitten haben. Die beiden folgenden Beispiele sind Glasplattennegative aus der Zeit um 1910, jeweils mit rund 140 Personen. Die Nummern stammen aus der automatischen Erkennung und wurden nicht nachbearbeitet.
+
+**Großflächig zerstörte Platte:** Ein großer Teil des Bildes fehlt. AutoNumber hat 136 Gesichter nummeriert.
+
+![Hochzeitsgesellschaft, großer Teil der Platte zerstört, mit Nummern](Pictures/06f_beschaedigt_gross.jpg)
+
+![Ausschnitt aus dem Bild darüber](Pictures/06f_beschaedigt_gross_detail.jpg)
+
+*Ausschnitt aus dem Bild darüber.*
+
+**Flecken und Löcher:** Die Schäden ziehen sich mitten durch die Gruppe. AutoNumber hat 141 Gesichter nummeriert.
+
+![Hochzeitsgesellschaft mit Flecken und Löchern, mit Nummern](Pictures/06g_beschaedigt_flecken.jpg)
+
+![Ausschnitt aus dem Bild darüber](Pictures/06g_beschaedigt_flecken_detail.jpg)
+
+*Ausschnitt aus dem Bild darüber.*
+
+Nicht gefunden werden Gesichter, die verdeckt, abgewandt oder vom Schaden zerstört sind. Solche Personen ergänzen Sie mit der rechten Maustaste (siehe [6.2](#62-nummern-setzen-verschieben-und-löschen)).
+
 ---
 
 ## 7. Namensliste
@@ -211,7 +236,7 @@ Rechts im Bereich **Namensliste**:
 Über das Augen-Symbol blenden Sie die Namensliste ein/aus, über das Zahnrad-Symbol öffnen Sie die Formatierung (Schrift/Farben/Größe). Dort legen Sie auch die **Zahl der Spalten** (1–4) fest, in die die Namensliste in der Bildvorschau und im Export (JPG/PDF) aufgeteilt wird. Die Eingabetabelle im Text-/Listenbereich bleibt davon unverändert und zeigt weiterhin nur die zwei Spalten *Nr.* und *Name*.
 
 ![Formatierungsdialog der Namensliste](Pictures/07c_namensliste_formatieren.png)
-<!-- Zeigt: Formatierungsdialog der Namensliste mit Schrift/Farben, Spalten, Reihentrenner, Reihentext, Position und Breite. Screenshot für V2.6 aufgenommen. -->
+<!-- Zeigt: Formatierungsdialog der Namensliste mit Schrift/Farben, Aufbau (Darstellung, Spalten, Ausrichtung, Nummerntext, Reihentrenner, Reihentext, Ohne Namen), Position und Breite. Screenshot für V2.7 aufgenommen. -->
 
 **Tabelle oder Fließtext:** Unter **Darstellung** wählen Sie, wie die Namen im Bild stehen. Die *Tabelle* zeigt eine Zeile je Person. Der *Fließtext* schreibt alle Namen fortlaufend hintereinander, zum Beispiel „(1) Anna Huber, (2) Josef Maier, …", und braucht deutlich weniger Platz. Für den Fließtext gibt es drei weitere Einstellungen:
 
@@ -223,15 +248,20 @@ Rechts im Bereich **Namensliste**:
 
 Ein Name wird nur zwischen seinen Wörtern umbrochen; die Nummer bleibt immer beim ersten Wort des Namens. Der Fließtext erscheint in der Bildvorschau und im gespeicherten JPG, auch rechts neben dem Bild. Das PDF zeigt die Namen weiterhin als Tabelle.
 
+![Klassenfoto mit Namensliste als Fließtext](Pictures/07e_namensliste_fliesstext.jpg)
+
+*Namensliste als Fließtext im Blocksatz: 41 Namen in sechs Zeilen.*
+<!-- Zeigt: gespeichertes JPG des Klassenfotos von 1910 mit Namensliste als Fließtext (Blocksatz) unter dem Bild. Für V2.7 erstellt. -->
+
 **Reihentrenner:** Bei der Nummerierungsart *Reihenweise* steht vor jeder Reihe eine Trennzeile, im Fließtext der Reihentext. Bei der *manuellen Nummerierung* wird die Liste nach Nummern unterteilt: Tragen Sie im Formatierungsdialog unter **Trennen nach Nr.** die letzte Nummer jeder Gruppe ein. „7, 16" ergibt zum Beispiel die Gruppen 1–7, 8–16 und ab 17. Ein leeres Feld bedeutet keine Unterteilung. Wechseln Sie von *Reihenweise* zur manuellen Nummerierung, ist das Feld mit den bisherigen Reihen vorbelegt. Den Text der Trennzeilen ändern Sie unter **Reihentext**, z. B. in „Gruppe n:".
 
 ![Formatierungsdialog der Namensliste bei manueller Nummerierung](Pictures/07d_namensliste_manuell.png)
-<!-- Zeigt: Formatierungsdialog der Namensliste bei manueller Nummerierung mit dem Feld "Trennen nach Nr.". Screenshot für V2.6 aufgenommen. -->
+<!-- Zeigt: Formatierungsdialog der Namensliste bei manueller Nummerierung mit dem Feld "Trennen nach Nr.". Screenshot für V2.7 aufgenommen. -->
 
 **Position der Namensliste:** Standardmäßig steht die Namensliste unter dem Bild. Alternativ lässt sie sich **rechts neben das Bild** setzen – praktisch bei Hochformat-Fotos oder wenn das Ergebnis eher breit als hoch werden soll. Position und Breite der seitlichen Liste (15–100 % der Bildbreite) stellen Sie im Formatierungsdialog der Namensliste für das aktuelle Bild ein; über „Als Standard übernehmen" oder im Reiter *Formatierung* der Einstellungen (siehe [10.1](#101-formatierung)) wird die Wahl zum Standard für neu geöffnete Bilder. Überschrift und Beschreibung erstrecken sich dann über Bild und Liste, die Bild-ID bleibt unter dem Bild. Ist die Liste länger als das Bild hoch ist, wird das Ergebnis entsprechend höher.
 
-![Namensliste rechts neben dem Bild](Pictures/07b_namensliste_seitlich.png)
-<!-- Zeigt: Bildvorschau mit nummeriertem Gruppenfoto und der Namensliste (mit Reihentrennern) rechts daneben. Screenshot für V2.5 aufgenommen. -->
+![Namensliste rechts neben dem Bild](Pictures/07b_namensliste_seitlich.jpg)
+<!-- Zeigt: gespeichertes JPG eines nummerierten Gruppenfotos mit der Namensliste (mit Reihentrennern) rechts daneben. Für V2.7 erstellt. -->
 
 [![Video: Die Namensliste gestalten](Pictures/video_namensliste.png)](https://www.youtube.com/watch?v=JWMS7Up6q1w)
 
@@ -272,7 +302,7 @@ Das Menü **Datei** bietet zwei Speichern-Befehle, die sich wie in den meisten a
 - In beiden Formaten (JPG und PDF) werden zusätzlich unsichtbar Bearbeitungsdaten eingebettet, sodass sich die gespeicherte Datei später in AutoNumber erneut öffnen und weiterbearbeiten lässt (siehe [9.5](#95-wieder-öffnen-zur-bearbeitung)).
 
 ![Beispiel für eine gespeicherte PDF-Datei](Pictures/09b_pdf_beispiel.png)
-<!-- Zeigt: exportierte PDF-Datei in einem PDF-Betrachter geöffnet -->
+<!-- Zeigt: erste Seite der exportierten PDF-Datei des Klassenfotos von 1910. Für V2.7 erstellt. -->
 
 ### 9.3 Eigener Ausgabeordner
 
@@ -347,7 +377,7 @@ Titel, Beschreibung, Bild-ID und Reihentrenner werden übernommen, sofern vorhan
 <img src="Pictures/09d_namensvorlage_word.png" alt="Namensvorlage als Word-Dokument" width="480">
 
 *Die Namensvorlage als Word-Dokument.*
-<!-- Zeigt: erste Seite einer leeren Word-Namensvorlage. Screenshot für V2.6 aufgenommen. -->
+<!-- Zeigt: erste Seite der Word-Namensvorlage zum Klassenfoto von 1910; nur drei Namen sind schon eingetragen, der Rest ist leer. Für V2.7 erstellt. -->
 
 [![Video: Namensvorlage: andere tragen die Namen ein](Pictures/video_namensvorlage.png)](https://www.youtube.com/watch?v=tyo82w1ym4A)
 
@@ -380,7 +410,7 @@ Unter der Namensliste legen Sie außerdem die **Position der Namensliste** (unte
 Der Button **„Auf das aktuelle Bild anwenden"** überträgt alle hier eingestellten Standardwerte sofort auf das gerade geöffnete Bild.
 
 ![Einstellungen – Tab Formatierung](Pictures/10a_einstellungen_formatierung.png)
-<!-- Zeigt: Formatierung-Tab mit Schriftgrößen/Farben, Position und Aufbau der Namensliste. Screenshot für V2.6 aufgenommen. -->
+<!-- Zeigt: Formatierung-Tab mit Schriftgrößen/Farben, Ausrichtung von Titel und Beschreibung, Position und Aufbau der Namensliste (Fenster vergrößert). Screenshot für V2.7 aufgenommen. -->
 
 ### 10.2 Sichtbarkeit
 
@@ -558,3 +588,19 @@ Beide Varianten enthalten dieselbe Programmversion – welche Sie wählen, ist r
 ### 15.2 Versionshinweis
 
 Dieses Handbuch beschreibt AutoNumber V2.6. Es wird bei Bedarf um weitere Screenshots und Beispiele ergänzt.
+
+---
+
+## 16. Bildnachweis
+
+Die Beispielfotos in diesem Handbuch sind historische Aufnahmen aus Wikimedia Commons. Sie sind gemeinfrei, weil der Fotograf vor mehr als 70 Jahren gestorben ist oder die Aufnahme anonym vor über 100 Jahren entstand; für das Titelbild sind laut dem besitzenden Archiv keine urheberrechtlichen Beschränkungen bekannt. Für das Handbuch wurden sie mit AutoNumber bearbeitet: Nummern, Namen und Texte wurden ergänzt, einige Bilder sind beschnitten.
+
+**Alle Namen in den Beispielen sind frei erfunden.** Sie haben nichts mit den abgebildeten Personen zu tun.
+
+| Bild | Verwendet in | Nachweis |
+|---|---|---|
+| Schulklasse, Hebenshausen, 1910 | [Kapitel 2](#2-oberfläche-im-überblick), [7](#7-namensliste), [9.2](#92-speichern-unter), [9.7](#97-namensvorlage-für-andere) | Foto: unbekannter Fotograf, Hebenshausen 1910 / heimatgeschichte-hebenshausen.de, gemeinfrei, via [Wikimedia Commons](https://commons.wikimedia.org/?curid=153733056) |
+| Familie im Garten, Norwegen, um 1900–1922 | [Kapitel 6.3](#63-reihenmodus), [7](#7-namensliste) | Foto: Knut A. Aaning (1880–1922) / Fylkesarkivet i Sogn og Fjordane, gemeinfrei, via Wikimedia Commons ([Datei](https://commons.wikimedia.org/?curid=25675203)) |
+| Studentengruppe, Wake Forest College, North Carolina, um 1910 | Titelbild | Foto: J. C. Knowles Collection, PhC.182, State Archives of North Carolina, keine bekannten urheberrechtlichen Beschränkungen, via [Wikimedia Commons](https://commons.wikimedia.org/?curid=54991396) |
+| Hochzeitsgesellschaft, Platte großflächig zerstört, Norwegen, um 1900–1922 | [Kapitel 6.5](#65-alte-und-beschädigte-fotos) | Foto: Knut A. Aaning (1880–1922) / Fylkesarkivet i Sogn og Fjordane, gemeinfrei, via Wikimedia Commons ([Datei](https://commons.wikimedia.org/?curid=30457032)) |
+| Hochzeitsgesellschaft, Platte mit Flecken und Löchern, Norwegen, um 1900–1922 | [Kapitel 6.5](#65-alte-und-beschädigte-fotos) | Foto: Knut A. Aaning (1880–1922) / Fylkesarkivet i Sogn og Fjordane, gemeinfrei, via Wikimedia Commons ([Datei](https://commons.wikimedia.org/?curid=30457030)) |

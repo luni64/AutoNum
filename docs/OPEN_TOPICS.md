@@ -46,19 +46,22 @@ held back wider promotion is solved since 2.6.0.
 
 ## 3. Manual pictures: replace private photos
 
-Do this the next time the manual is touched. `test images/public images/` (local only, the folder is
+Done on 2026-12-30 except for the videos. `test images/public images/` (local only, the folder is
 in `.gitignore`) holds group photos from Wikimedia Commons, sorted by how safe they are to publish;
 its `README.txt` lists source, rights and a ready-made credit line for each one.
 
-- [ ] Replace the private photos still in the manual (e.g. `banner.png`) with photos from
-      `1_safest/`. Never publish anything from `3_INTERNAL_TEST_ONLY_do_not_publish/`.
-- [ ] State the credit in the picture caption or directly in the image, using the credit lines from
-      the README ("edited" / "numbers and names added" where it applies).
-- [ ] Add more example pictures, above all old and damaged photos, which show how well the
-      detection copes. First trial on 2026-12-30 (counts from the log, not checked face by face):
-      `06_tennis_group_madeira` 10 of 10 people; `04_wedding_large_damage` 136 and
-      `05_wedding_stains` 141 faces. A before/after pair per example would make the point.
-- [ ] Add the note the README suggests: the names in the examples are fictitious.
+- [x] Replace the private photos in the manual with photos from `1_safest/` (the banner, chosen by the user, is `09_large_student_group` from `2_no_known_restrictions/`; main
+      window, row mode, list beside the photo, PDF example, Word template). Never publish anything
+      from `3_INTERNAL_TEST_ONLY_do_not_publish/`.
+- [x] State the credits: not in the pictures, but in the new last chapter "Bildnachweis" /
+      "Image Credits" of both manuals, using the credit lines from the README.
+- [x] Add more example pictures of old and damaged photos: new section 6.5 with
+      `04_wedding_large_damage` (136 faces) and `05_wedding_stains` (141 faces), each as the whole
+      picture plus a detail. The numbers are the detector's, not edited.
+- [x] Add the note that the names in the examples are fictitious (below the first picture and in
+      the credits chapter; the example pictures say so in their description text as well).
+- The annotated pictures `02_oberflaeche_gesamt.png` and `05_werkzeugleiste.png` are rendered
+  from `GUI.svg` / `toolbar.svg` with Inkscape; the SVGs embed the screenshot.
 - [ ] The photos in `tools/video/photos/` and the video thumbnails are a separate question.
 
 ## 4. Other loose ends
