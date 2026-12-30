@@ -136,7 +136,8 @@ Direkt in der Bildvorschau können Sie die Nummern-Label mit der Maus bearbeiten
     <!-- Zeigt: aufgeklappte Auswahlliste "Nummerierung" mit den drei Arten. Screenshot für V2.6 aufgenommen. -->
 
 - **Linke Maustaste auf einem Label ziehen:** verschiebt nur dieses eine Label.
-- **Strg gedrückt halten und ein Label ziehen:** verschiebt alle anderen Label um denselben Versatz mit. Das ist praktisch, um die gesamte Nummerierung nach einem Zoom oder einer Drehung schnell neu auszurichten, ohne jedes Label einzeln zu verschieben.
+- **Strg gedrückt halten und ein Label ziehen:** verschiebt alle anderen Label um denselben Versatz mit. Die Reihengrenzen wandern dabei mit, die Nummern bleiben also unverändert. Das ist praktisch, um die gesamte Nummerierung nach einem Zoom oder einer Drehung schnell neu auszurichten, ohne jedes Label einzeln zu verschieben.
+- **Nummern sperren** (Schloss-Symbol unter der Bildvorschau): Solange die Sperre eingeschaltet ist, lassen sich die Nummern nicht verschieben. Ziehen auf einer Nummer verschiebt dann das Bild, wie an jeder anderen Stelle. Das verhindert, dass beim Verschieben des Bildes versehentlich eine Nummer mitgenommen wird. Auch Hinzufügen und Löschen mit der rechten Maustaste ist dann abgeschaltet. Das Symbol zeigt den Zustand: offenes Schloss = Nummern frei, geschlossenes Schloss = Nummern gesperrt. Die Sperre gilt, bis Sie sie ausschalten oder das Programm beenden.
 - **Mauszeiger über einer Nummer halten:** zeigt den zugeordneten Namen als Tooltip an – praktisch, um die Namenszuordnung schnell zu prüfen, ohne in der Namensliste nachzusehen.
 
 So können Sie auch bei schwierigen Fotos (unscharf, seitlich, teilweise verdeckt) schnell eine saubere Nummerierung aufbauen.
@@ -212,7 +213,17 @@ Rechts im Bereich **Namensliste**:
 ![Formatierungsdialog der Namensliste](Pictures/07c_namensliste_formatieren.png)
 <!-- Zeigt: Formatierungsdialog der Namensliste mit Schrift/Farben, Spalten, Reihentrenner, Reihentext, Position und Breite. Screenshot für V2.6 aufgenommen. -->
 
-**Reihentrenner:** Bei der Nummerierungsart *Reihenweise* steht vor jeder Reihe eine Trennzeile. Bei der *manuellen Nummerierung* wird die Liste nach Nummern unterteilt: Tragen Sie im Formatierungsdialog unter **Trennen nach Nr.** die letzte Nummer jeder Gruppe ein. „7, 16" ergibt zum Beispiel die Gruppen 1–7, 8–16 und ab 17. Ein leeres Feld bedeutet keine Unterteilung. Wechseln Sie von *Reihenweise* zur manuellen Nummerierung, ist das Feld mit den bisherigen Reihen vorbelegt. Den Text der Trennzeilen ändern Sie unter **Reihentext**, z. B. in „Gruppe n:".
+**Tabelle oder Fließtext:** Unter **Darstellung** wählen Sie, wie die Namen im Bild stehen. Die *Tabelle* zeigt eine Zeile je Person. Der *Fließtext* schreibt alle Namen fortlaufend hintereinander, zum Beispiel „(1) Anna Huber, (2) Josef Maier, …", und braucht deutlich weniger Platz. Für den Fließtext gibt es drei weitere Einstellungen:
+
+- **Ausrichtung:** linksbündig, zentriert oder Blocksatz. Im Blocksatz reichen alle Zeilen bis zum rechten Rand, nur die letzte Zeile nicht.
+- **Nummerntext:** wie die Nummer vor dem Namen steht. Das „n" steht für die Nummer: „(n)" ergibt „(1)", „n:" ergibt „1:".
+- **Jede Reihe in neuer Zeile:** Normalerweise läuft der Text über alle Reihen durch, und der Reihentext (z. B. „Reihe 2:") steht mitten im Text. Mit dieser Einstellung beginnt jede Reihe in einer neuen Zeile.
+
+**Nummern ohne Namen:** Mit **Nummern ohne Namen anzeigen** legen Sie fest, ob Nummern, zu denen noch kein Name eingetragen ist, in der Liste stehen. Eingeschaltet bleibt in der Tabelle das Namensfeld leer, im Fließtext steht ein kurzer Strich zum Ausfüllen (z. B. „(7) _____“). Ausgeschaltet fehlen diese Nummern in der Liste, auch im PDF; eine Reihe ganz ohne Namen entfällt dann mitsamt ihrem Reihentext.
+
+Ein Name wird nur zwischen seinen Wörtern umbrochen; die Nummer bleibt immer beim ersten Wort des Namens. Der Fließtext erscheint in der Bildvorschau und im gespeicherten JPG, auch rechts neben dem Bild. Das PDF zeigt die Namen weiterhin als Tabelle.
+
+**Reihentrenner:** Bei der Nummerierungsart *Reihenweise* steht vor jeder Reihe eine Trennzeile, im Fließtext der Reihentext. Bei der *manuellen Nummerierung* wird die Liste nach Nummern unterteilt: Tragen Sie im Formatierungsdialog unter **Trennen nach Nr.** die letzte Nummer jeder Gruppe ein. „7, 16" ergibt zum Beispiel die Gruppen 1–7, 8–16 und ab 17. Ein leeres Feld bedeutet keine Unterteilung. Wechseln Sie von *Reihenweise* zur manuellen Nummerierung, ist das Feld mit den bisherigen Reihen vorbelegt. Den Text der Trennzeilen ändern Sie unter **Reihentext**, z. B. in „Gruppe n:".
 
 ![Formatierungsdialog der Namensliste bei manueller Nummerierung](Pictures/07d_namensliste_manuell.png)
 <!-- Zeigt: Formatierungsdialog der Namensliste bei manueller Nummerierung mit dem Feld "Trennen nach Nr.". Screenshot für V2.6 aufgenommen. -->
@@ -236,7 +247,7 @@ Rechts stehen eigene Felder für:
 - **Beschreibung** (Bildinformation)
 - **Bild-ID** (z. B. Archivsignatur)
 
-Jeder Block kann separat über das Augen-Symbol ein- oder ausgeblendet und über das Zahnrad-Symbol formatiert werden. Wenn Sie alle Elemente einschließlich der Namensliste ausblenden, erhalten Sie ein reines Bild mit Nummern, das sich z. B. für Präsentationen oder den Druck eignet.
+Jeder Block kann separat über das Augen-Symbol ein- oder ausgeblendet und über das Zahnrad-Symbol formatiert werden. Für Überschrift und Beschreibung lässt sich dort auch die **Ausrichtung** wählen: linksbündig, zentriert oder rechtsbündig. Wenn Sie alle Elemente einschließlich der Namensliste ausblenden, erhalten Sie ein reines Bild mit Nummern, das sich z. B. für Präsentationen oder den Druck eignet.
 
 ![Überschrift, Beschreibung, Bild-ID](Pictures/08_ueberschrift_info_id.png)
 <!-- Zeigt: rechte Spalte mit ausgefüllten Feldern für Überschrift/Beschreibung/Bild-ID -->
@@ -362,7 +373,9 @@ Für jeden der folgenden Blöcke lassen sich Schriftgröße, Schriftfarbe und Hi
 - Bild-ID
 - Namensliste
 
-Unter der Namensliste legen Sie außerdem die **Position der Namensliste** (unter dem Bild oder rechts daneben) und die Breite der seitlichen Liste sowie **Spaltenzahl**, **Reihentrenner** und **Reihentext** als Standard für neue Bilder fest (siehe [Kapitel 7](#7-namensliste)).
+Für Titel und Beschreibung legen Sie hier auch die **Ausrichtung** (linksbündig, zentriert, rechtsbündig) als Standard für neue Bilder fest.
+
+Unter der Namensliste legen Sie außerdem die **Position der Namensliste** (unter dem Bild oder rechts daneben) und die Breite der seitlichen Liste sowie die **Darstellung** (Tabelle oder Fließtext, mit Ausrichtung, Nummerntext und Zeilenumbruch je Reihe), die Anzeige von **Nummern ohne Namen**, **Spaltenzahl**, **Reihentrenner** und **Reihentext** als Standard für neue Bilder fest (siehe [Kapitel 7](#7-namensliste)).
 
 Der Button **„Auf das aktuelle Bild anwenden"** überträgt alle hier eingestellten Standardwerte sofort auf das gerade geöffnete Bild.
 

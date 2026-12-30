@@ -1,3 +1,4 @@
+using AutoNumber.Model;
 using System.Drawing;
 
 namespace AutoNumber.ViewModels;
@@ -41,9 +42,16 @@ public sealed class ElementDefaults : BaseViewModel
         set => SetProperty(ref _enabled, value);
     }
 
-    internal record Snapshot(double Scale, Color FontColor, Color BackgroundColor, Color EdgeColor, bool Enabled);
+    /// <summary>Text alignment; only meaningful for the title and the description.</summary>
+    public TextBlockAlignment Alignment
+    {
+        get => _alignment;
+        set => SetProperty(ref _alignment, value);
+    }
 
-    internal Snapshot Capture() => new(Scale, FontColor, BackgroundColor, EdgeColor, Enabled);
+    internal record Snapshot(double Scale, Color FontColor, Color BackgroundColor, Color EdgeColor, bool Enabled, TextBlockAlignment Alignment);
+
+    internal Snapshot Capture() => new(Scale, FontColor, BackgroundColor, EdgeColor, Enabled, Alignment);
 
     internal void Restore(Snapshot snapshot)
     {
@@ -52,6 +60,7 @@ public sealed class ElementDefaults : BaseViewModel
         BackgroundColor = snapshot.BackgroundColor;
         EdgeColor = snapshot.EdgeColor;
         Enabled = snapshot.Enabled;
+        Alignment = snapshot.Alignment;
     }
 
     private static double SafeClamp(double value) => double.IsFinite(value) ? Math.Clamp(value, 0.25, 4.0) : 0.25;
@@ -61,4 +70,5 @@ public sealed class ElementDefaults : BaseViewModel
     private Color _backgroundColor = Color.White;
     private Color _edgeColor = Color.Black;
     private bool _enabled = true;
+    private TextBlockAlignment _alignment = TextBlockAlignment.Left;
 }

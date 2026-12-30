@@ -35,6 +35,19 @@ public partial class TextFormatDialog : MetroWindow
             UseAsDefaultButton.Visibility = Visibility.Visible;
         }
 
+        if (manager is TitleManager or ImageInfoManager)
+        {
+            TextAlignmentPanel.Visibility = Visibility.Visible;
+
+            BindingOperations.SetBinding(
+                TextAlignmentComboBox,
+                ComboBox.SelectedValueProperty,
+                new Binding(nameof(TextElementManagerBase.Alignment))
+                {
+                    Mode = BindingMode.TwoWay
+                });
+        }
+
         if (manager is NameManager nameManager)
         {
             NameTableOptionsPanel.Visibility = Visibility.Visible;
@@ -123,6 +136,49 @@ public partial class TextFormatDialog : MetroWindow
                     UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
                 });
 
+            BindEnumRadio(NamesTableRadioButton, nameof(NameManager.LayoutMode), nameof(NamesLayoutMode.Table));
+            BindEnumRadio(NamesFlowRadioButton, nameof(NameManager.LayoutMode), nameof(NamesLayoutMode.Flow));
+
+            // Each layout has options of its own, which stay visible but greyed out for the other
+            BindEnabledFor(nameof(NamesLayoutMode.Table), NameTableColumnCountLabel, NameTableColumnCountComboBox);
+            BindEnabledFor(nameof(NamesLayoutMode.Flow),
+                FlowAlignmentLabel, FlowAlignmentComboBox,
+                NumberTextTemplateLabel, NumberTextTemplatePanel,
+                FlowRowsAsParagraphsCheckBox);
+
+            BindingOperations.SetBinding(
+                FlowAlignmentComboBox,
+                ComboBox.SelectedValueProperty,
+                new Binding(nameof(NameManager.FlowAlignment))
+                {
+                    Mode = BindingMode.TwoWay
+                });
+
+            BindingOperations.SetBinding(
+                NumberTextTemplateTextBox,
+                TextBox.TextProperty,
+                new Binding(nameof(NameManager.NumberTextTemplate))
+                {
+                    Mode = BindingMode.TwoWay,
+                    UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
+                });
+
+            BindingOperations.SetBinding(
+                FlowRowsAsParagraphsCheckBox,
+                CheckBox.IsCheckedProperty,
+                new Binding(nameof(NameManager.FlowRowsAsParagraphs))
+                {
+                    Mode = BindingMode.TwoWay
+                });
+
+            BindingOperations.SetBinding(
+                ShowUnnamedNumbersCheckBox,
+                CheckBox.IsCheckedProperty,
+                new Binding(nameof(NameManager.ShowUnnamedNumbers))
+                {
+                    Mode = BindingMode.TwoWay
+                });
+
             // Only manual numbering divides by number, otherwise the rows decide
             var dividerNumbersVisibility = nameManager.UsesDividerNumbers ? Visibility.Visible : Visibility.Collapsed;
             DividerNumbersLabel.Visibility = dividerNumbersVisibility;
@@ -171,6 +227,36 @@ public partial class TextFormatDialog : MetroWindow
         }
 
         BindFontManager(fontColorPath, backgroundColorPath, fontSizePath);
+    }
+
+    private static void BindEnumRadio(RadioButton radioButton, string path, string value)
+    {
+        BindingOperations.SetBinding(
+            radioButton,
+            RadioButton.IsCheckedProperty,
+            new Binding(path)
+            {
+                Mode = BindingMode.TwoWay,
+                Converter = PlacementConverter,
+                ConverterParameter = value
+            });
+    }
+
+    /// <summary>Enables the elements only while the names list uses the given <see cref="NamesLayoutMode"/>.</summary>
+    private static void BindEnabledFor(string layoutMode, params FrameworkElement[] elements)
+    {
+        foreach (var element in elements)
+        {
+            BindingOperations.SetBinding(
+                element,
+                IsEnabledProperty,
+                new Binding(nameof(NameManager.LayoutMode))
+                {
+                    Mode = BindingMode.OneWay,
+                    Converter = PlacementConverter,
+                    ConverterParameter = layoutMode
+                });
+        }
     }
 
     private void BindFontManager(string fontColorPath, string backgroundColorPath, string fontSizePath)
@@ -232,6 +318,16 @@ public partial class TextFormatDialog : MetroWindow
         {
             mainVM.SettingsManager.UpdateDefaultFormatting(_managerTypeName, currentScale, fontColor, backgroundColor, edgeColor);
 
+            if (_manager is TitleManager titleManager)
+            {
+                mainVM.SettingsManager.Title.Alignment = titleManager.Alignment;
+            }
+
+            if (_manager is ImageInfoManager imageInfoManager)
+            {
+                mainVM.SettingsManager.ImageInfo.Alignment = imageInfoManager.Alignment;
+            }
+
             if (_manager is LabelManager labelManager)
             {
                 mainVM.SettingsManager.FaceLabelAnchor = labelManager.FaceLabelAnchor;
@@ -245,6 +341,11 @@ public partial class TextFormatDialog : MetroWindow
                 mainVM.SettingsManager.NamesColumnCount = nameManager.NameTableColumnCount;
                 mainVM.SettingsManager.NamesRowDividersEnabled = nameManager.ShowRowDividers;
                 mainVM.SettingsManager.NamesRowDividerTemplate = nameManager.RowDividerTextTemplate;
+                mainVM.SettingsManager.NamesLayout = nameManager.LayoutMode;
+                mainVM.SettingsManager.NamesFlowAlignment = nameManager.FlowAlignment;
+                mainVM.SettingsManager.NamesNumberTemplate = nameManager.NumberTextTemplate;
+                mainVM.SettingsManager.NamesFlowRowParagraphs = nameManager.FlowRowsAsParagraphs;
+                mainVM.SettingsManager.NamesShowUnnamed = nameManager.ShowUnnamedNumbers;
             }
 
             // Setters no longer persist automatically — this button is one of the explicit

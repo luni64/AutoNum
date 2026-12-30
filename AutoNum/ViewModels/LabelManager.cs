@@ -267,8 +267,34 @@ namespace AutoNumber.ViewModels
         }
 
         /// <summary>
+        /// Moves the row boundaries along with the labels while Ctrl+drag moves all of them, so
+        /// every label stays in its row and nothing is renumbered. A slanted boundary keeps its
+        /// slope: moving it sideways changes its height at the image edges accordingly.
+        /// </summary>
+        public void ShiftRowBoundaries(double deltaX, double deltaY)
+        {
+            // Row mode edits the session's boundaries; they are written back when it is left
+            var boundaries = _imageVM.RowDefinitionSession?.Boundaries
+                ?? (IEnumerable<RowBoundary>?)_imageVM.CurrentMetadata?.RowBoundaries;
+            if (boundaries is null)
+            {
+                return;
+            }
+
+            var width = _imageVM.ImageWidth;
+            foreach (var boundary in boundaries)
+            {
+                var slope = width > 0 ? (boundary.RightY - boundary.LeftY) / width : 0;
+                var shift = deltaY - slope * deltaX;
+                boundary.LeftY += shift;
+                boundary.RightY += shift;
+            }
+        }
+
+        /// <summary>
         /// Call when labels have been dragged. A label always belongs to the row it sits in, whether
-        /// or not row mode shows the boundaries. Checks all labels, since Ctrl+drag moves them all.
+        /// or not row mode shows the boundaries. Checks all labels, since Ctrl+drag moves them all
+        /// (the boundaries move with them, see <see cref="ShiftRowBoundaries"/>).
         /// </summary>
         public void FinishMove()
         {
@@ -352,6 +378,31 @@ namespace AutoNumber.ViewModels
             {
                 SetProperty(ref _edgeColor, value);
                 MarkerLabel.Style.EdgeColor = value;
+            }
+        }
+
+        /// <summary>
+        /// Locks the label positions: a drag that starts on a label then pans the picture instead
+        /// of moving the label, and right-click neither adds nor removes one (ZoomBorder). Session
+        /// state of the main window's toggle, neither stored in the image nor in the settings.
+        /// </summary>
+        public bool LabelsLocked
+        {
+            get => _labelsLocked;
+            set
+            {
+                if (_labelsLocked == value) return;
+
+                SetProperty(ref _labelsLocked, value);
+                ApplyLabelLock();
+            }
+        }
+
+        private void ApplyLabelLock()
+        {
+            foreach (var person in _imageVM.Persons)
+            {
+                person.Label.IsLocked = _labelsLocked;
             }
         }
 
@@ -565,6 +616,16 @@ namespace AutoNumber.ViewModels
         public LabelManager(ImageVM imageVM)
         {
             _imageVM = imageVM;
+
+            // New labels start unlocked (Person constructor); bring them in line with the toggle
+            _imageVM.Persons.CollectionChanged += (_, _) =>
+            {
+                if (_labelsLocked)
+                {
+                    ApplyLabelLock();
+                }
+            };
+
             BackgroundColor = Color.White;
             FontColor = Color.Black;
             EdgeColor = Color.Black;
@@ -691,6 +752,7 @@ namespace AutoNumber.ViewModels
         private double _labelScale = 1.0; // Default scale
         private FaceLabelAnchor _faceLabelAnchor = FaceLabelAnchor.BottomCenter;
         private bool _numberBottomUp;
+        private bool _labelsLocked;
         private NumberingMode _numberingMode = NumberingMode.ByRow;
 
         // Set by MainVM after creation

@@ -10,6 +10,20 @@ using System.Windows.Media.Imaging;
 
 namespace AutoNumber.Infrastructure
 {
+    /// <summary>Maps the model's <see cref="TextBlockAlignment"/> to WPF's TextAlignment.</summary>
+    public class TextBlockAlignmentConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+        {
+            TextBlockAlignment.Center => TextAlignment.Center,
+            TextBlockAlignment.Right => TextAlignment.Right,
+            _ => TextAlignment.Left
+        };
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotSupportedException();
+    }
+
     public class BitmapToBitmapSource : IValueConverter
     {
         public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)

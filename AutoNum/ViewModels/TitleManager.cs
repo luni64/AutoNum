@@ -2,8 +2,13 @@ using AutoNumber.Model;
 
 namespace AutoNumber.ViewModels;
 
-public class TitleManager(LabelManager labelManager) : TextElementManagerBase(labelManager)
+public class TitleManager : TextElementManagerBase
 {
+    public TitleManager(LabelManager labelManager) : base(labelManager)
+    {
+        Alignment = TextBlockAlignment.Center;
+    }
+
     public string Title
     {
         get => _title;
@@ -18,6 +23,7 @@ public class TitleManager(LabelManager labelManager) : TextElementManagerBase(la
     {
         Title = md.Title ?? string.Empty;
         IsEnabled = md.TitleEnabled ?? !string.IsNullOrEmpty(md.Title);
+        Alignment = md.TitleAlignment ?? TextBlockAlignment.Center;
     }
 
     private string _title = string.Empty;

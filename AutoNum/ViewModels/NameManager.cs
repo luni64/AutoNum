@@ -74,6 +74,7 @@ namespace AutoNumber.ViewModels
             {
                 _imageVM.NamesRegion = NamesRegion.None;
                 RowDividers = [];
+                FlowItems = [];
                 return;
             }
 
@@ -88,21 +89,48 @@ namespace AutoNumber.ViewModels
                 var startY = beside ? 0 : _imageVM.ImageHeight + imageIdOffset;
                 var width = beside ? Math.Max(1, Math.Round(_imageVM.ImageWidth * SideWidthScale)) : _imageVM.ImageWidth;
 
-                var placement = Analyzer.PlacePersonNames(
-                    PersonsView,
-                    startX,
-                    width,
-                    startY,
-                    NameTableColumnCount,
-                    GroupOf,
-                    ShowRowDividers,
-                    FormatRowDividerText);
+                double contentHeight;
+                if (LayoutMode == NamesLayoutMode.Flow)
+                {
+                    var flow = Analyzer.PlacePersonNamesFlow(
+                        PersonsView,
+                        startX,
+                        width,
+                        startY,
+                        GroupOf,
+                        ShowRowDividers && HasGroups,
+                        FlowRowsAsParagraphs && HasGroups,
+                        FormatRowDividerText,
+                        FormatNumberText,
+                        FlowAlignment,
+                        ShowUnnamedNumbers);
+
+                    contentHeight = flow.TotalHeight;
+                    RowDividers = [];
+                    FlowItems = flow.Items;
+                }
+                else
+                {
+                    var placement = Analyzer.PlacePersonNames(
+                        PersonsView,
+                        startX,
+                        width,
+                        startY,
+                        NameTableColumnCount,
+                        GroupOf,
+                        ShowRowDividers,
+                        FormatRowDividerText,
+                        ShowUnnamedNumbers);
+
+                    contentHeight = placement.TotalHeight;
+                    RowDividers = placement.Dividers;
+                    FlowItems = [];
+                }
 
                 var height = beside
-                    ? Math.Max(placement.TotalHeight, _imageVM.ImageHeight + imageIdOffset)
-                    : placement.TotalHeight;
+                    ? Math.Max(contentHeight, _imageVM.ImageHeight + imageIdOffset)
+                    : contentHeight;
                 _imageVM.NamesRegion = new NamesRegion(startX, startY, width, height, beside);
-                RowDividers = placement.Dividers;
             }
             else
             {
@@ -113,6 +141,7 @@ namespace AutoNumber.ViewModels
 
                 _imageVM.NamesRegion = NamesRegion.None;
                 RowDividers = [];
+                FlowItems = [];
             }
         }
 
@@ -164,6 +193,89 @@ namespace AutoNumber.ViewModels
                 if (_nameTableColumnCount != clamped)
                 {
                     _nameTableColumnCount = clamped;
+                    ShowNames();
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>Table or running text. Per image, seeded from the settings default.</summary>
+        public NamesLayoutMode LayoutMode
+        {
+            get => _layoutMode;
+            set
+            {
+                if (_layoutMode != value)
+                {
+                    _layoutMode = value;
+                    ShowNames();
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>Alignment of the lines of the running text.</summary>
+        public NamesFlowAlignment FlowAlignment
+        {
+            get => _flowAlignment;
+            set
+            {
+                if (_flowAlignment != value)
+                {
+                    _flowAlignment = value;
+                    ShowNames();
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Running text: how a person's number is written in front of the name. The last "n"
+        /// stands for the number, as in <see cref="RowDividerTextTemplate"/> ("(n)" gives "(1)").
+        /// </summary>
+        public string NumberTextTemplate
+        {
+            get => _numberTextTemplate;
+            set
+            {
+                // Kept as typed, like the row text
+                var text = value ?? string.Empty;
+                if (!string.Equals(_numberTextTemplate, text, StringComparison.Ordinal))
+                {
+                    _numberTextTemplate = text;
+                    ShowNames();
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>Running text: each row starts on a new line instead of running on in the text.</summary>
+        public bool FlowRowsAsParagraphs
+        {
+            get => _flowRowsAsParagraphs;
+            set
+            {
+                if (_flowRowsAsParagraphs != value)
+                {
+                    _flowRowsAsParagraphs = value;
+                    ShowNames();
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Whether numbers without a name appear in the list: as an empty table row, or in the
+        /// running text with a short line to write on. Off leaves them out.
+        /// </summary>
+        public bool ShowUnnamedNumbers
+        {
+            get => _showUnnamedNumbers;
+            set
+            {
+                if (_showUnnamedNumbers != value)
+                {
+                    _showUnnamedNumbers = value;
                     ShowNames();
                     OnPropertyChanged();
                 }
@@ -287,6 +399,13 @@ namespace AutoNumber.ViewModels
             private set => SetProperty(ref _rowDividers, value);
         }
 
+        /// <summary>The positioned pieces of the running text; empty while the table is shown.</summary>
+        public IReadOnlyList<NameFlowRenderItem> FlowItems
+        {
+            get => _flowItems;
+            private set => SetProperty(ref _flowItems, value);
+        }
+
         public void Refresh()
         {
             if (PersonsView is IEditableCollectionView ecv)
@@ -353,6 +472,11 @@ namespace AutoNumber.ViewModels
                         ? DefaultRowDividerTextTemplate
                         : md.NamesRowDividerTemplate;
                     DividerNumbersText = md.NamesDividerNumbers ?? string.Empty;
+                    LayoutMode = md.NamesLayout ?? NamesLayoutMode.Table;
+                    FlowAlignment = md.NamesFlowAlignment ?? NamesFlowAlignment.Left;
+                    NumberTextTemplate = md.NamesNumberTemplate ?? AppSettings.StandardNumberTemplate;
+                    FlowRowsAsParagraphs = md.NamesFlowRowParagraphs ?? false;
+                    ShowUnnamedNumbers = md.NamesShowUnnamed ?? true;
                     IsEnabled = _imageVM.Persons.Count > 0 && (md.NamesEnabled ?? true);
                     ShowNames();
                 }
@@ -448,20 +572,28 @@ namespace AutoNumber.ViewModels
                 ? DefaultRowDividerTextTemplate
                 : RowDividerTextTemplate.Trim();
 
-            var displayRow = ResolveDisplayRowNumber(row);
+            return ApplyNumberToken(template, ResolveDisplayRowNumber(row)) ?? template;
+        }
 
+        /// <summary>A person's number as written in the running text, e.g. "(7)". Without an "n" in the template the number follows it.</summary>
+        public string FormatNumberText(int number)
+        {
+            var template = NumberTextTemplate.Trim();
+            return ApplyNumberToken(template, number) ?? template + number;
+        }
+
+        /// <summary>Replaces "{n}", or else the last "n", by <paramref name="number"/>; null if the template has neither.</summary>
+        private static string? ApplyNumberToken(string template, int number)
+        {
             if (template.Contains("{n}", StringComparison.OrdinalIgnoreCase))
             {
-                return template.Replace("{n}", displayRow.ToString(), StringComparison.OrdinalIgnoreCase);
+                return template.Replace("{n}", number.ToString(), StringComparison.OrdinalIgnoreCase);
             }
 
             var tokenIndex = template.LastIndexOf('n');
-            if (tokenIndex >= 0)
-            {
-                return template[..tokenIndex] + displayRow + template[(tokenIndex + 1)..];
-            }
-
-            return template;
+            return tokenIndex >= 0
+                ? template[..tokenIndex] + number + template[(tokenIndex + 1)..]
+                : null;
         }
 
         /// <summary>
@@ -499,6 +631,12 @@ namespace AutoNumber.ViewModels
         private string _dividerNumbersText = string.Empty;
         private string _rowDividerTextTemplate = DefaultRowDividerTextTemplate;
         private IReadOnlyList<NameListDividerRenderItem> _rowDividers = [];
+        private IReadOnlyList<NameFlowRenderItem> _flowItems = [];
+        private NamesLayoutMode _layoutMode = NamesLayoutMode.Table;
+        private NamesFlowAlignment _flowAlignment = NamesFlowAlignment.Left;
+        private string _numberTextTemplate = AppSettings.StandardNumberTemplate;
+        private bool _flowRowsAsParagraphs;
+        private bool _showUnnamedNumbers = true;
     }
 }
 

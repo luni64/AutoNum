@@ -71,6 +71,29 @@ public class AppSettings
 
     public const string StandardRowDividerTemplate = "Reihe n:";
 
+    /// <summary>Default layout of the names list: table or running text.</summary>
+    public NamesLayoutMode DefaultNamesLayout { get; set; } = NamesLayoutMode.Table;
+
+    /// <summary>Default alignment of a running-text names list.</summary>
+    public NamesFlowAlignment DefaultNamesFlowAlignment { get; set; } = NamesFlowAlignment.Left;
+
+    /// <summary>Default text of a person's number in the running text; the last "n" stands for the number.</summary>
+    public string DefaultNamesNumberTemplate { get; set; } = StandardNumberTemplate;
+
+    /// <summary>Whether each row of a running-text names list starts on a new line by default.</summary>
+    public bool DefaultNamesFlowRowParagraphs { get; set; }
+
+    /// <summary>Whether numbers without a name appear in the names list by default.</summary>
+    public bool DefaultNamesShowUnnamed { get; set; } = true;
+
+    public const string StandardNumberTemplate = "(n)";
+
+    /// <summary>Default alignment of the title.</summary>
+    public TextBlockAlignment DefaultTitleAlignment { get; set; } = TextBlockAlignment.Center;
+
+    /// <summary>Default alignment of the description.</summary>
+    public TextBlockAlignment DefaultImageInfoAlignment { get; set; } = TextBlockAlignment.Left;
+
     /// <summary>
     /// Largest photo the app works with, in megapixels. A bigger one is reduced to this size
     /// when it is opened (<see cref="BitmapExtensions.ReduceIfOversized"/>), and display, face

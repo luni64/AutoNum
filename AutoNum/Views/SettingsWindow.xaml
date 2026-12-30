@@ -7,6 +7,7 @@
                  xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                  xmlns:Infrastructure="clr-namespace:AutoNumber.Infrastructure"
                  xmlns:view="clr-namespace:AutoNumber.Views"
+                 xmlns:model="clr-namespace:AutoNumber.Model"
                  xmlns:sys="clr-namespace:System;assembly=System.Runtime"
                  mc:Ignorable="d"
                  Title="Einstellungen"
@@ -65,6 +66,14 @@
 							FontColor="{Binding Title.FontColor, Mode=TwoWay, Converter={StaticResource ColorConverter}}"
 							BackgroundColor="{Binding Title.BackgroundColor, Mode=TwoWay, Converter={StaticResource ColorConverter}}"
 							Margin="0,0,0,14"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,-6,0,14">
+                            <TextBlock Text="Ausrichtung:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="130" SelectedValuePath="Tag" SelectedValue="{Binding Title.Alignment, Mode=TwoWay}">
+                                <ComboBoxItem Content="Linksbündig" Tag="{x:Static model:TextBlockAlignment.Left}"/>
+                                <ComboBoxItem Content="Zentriert" Tag="{x:Static model:TextBlockAlignment.Center}"/>
+                                <ComboBoxItem Content="Rechtsbündig" Tag="{x:Static model:TextBlockAlignment.Right}"/>
+                            </ComboBox>
+                        </StackPanel>
 
                         <TextBlock Text="Beschreibung" Margin="0,0,0,4" FontWeight="SemiBold"/>
                         <view:FontManager
@@ -72,6 +81,14 @@
 							FontColor="{Binding ImageInfo.FontColor, Mode=TwoWay, Converter={StaticResource ColorConverter}}"
 							BackgroundColor="{Binding ImageInfo.BackgroundColor, Mode=TwoWay, Converter={StaticResource ColorConverter}}"
 							Margin="0,0,0,14"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,-6,0,14">
+                            <TextBlock Text="Ausrichtung:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="130" SelectedValuePath="Tag" SelectedValue="{Binding ImageInfo.Alignment, Mode=TwoWay}">
+                                <ComboBoxItem Content="Linksbündig" Tag="{x:Static model:TextBlockAlignment.Left}"/>
+                                <ComboBoxItem Content="Zentriert" Tag="{x:Static model:TextBlockAlignment.Center}"/>
+                                <ComboBoxItem Content="Rechtsbündig" Tag="{x:Static model:TextBlockAlignment.Right}"/>
+                            </ComboBox>
+                        </StackPanel>
 
                         <TextBlock Text="Bild-ID" Margin="0,0,0,4" FontWeight="SemiBold"/>
                         <view:FontManager
@@ -107,6 +124,25 @@
 
                         <TextBlock Text="Aufbau der Namensliste" Margin="0,0,0,4" FontWeight="SemiBold"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <RadioButton GroupName="NamesLayout" Content="Tabelle" Margin="0,0,20,0"
+                                         IsChecked="{Binding NamesLayout, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Table}"/>
+                            <RadioButton GroupName="NamesLayout" Content="Fließtext"
+                                         IsChecked="{Binding NamesLayout, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Flow}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                                    IsEnabled="{Binding NamesLayout, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Flow, Mode=OneWay}">
+                            <TextBlock Text="Ausrichtung:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="130" SelectedValuePath="Tag" SelectedValue="{Binding NamesFlowAlignment, Mode=TwoWay}" Margin="0,0,20,0">
+                                <ComboBoxItem Content="Linksbündig" Tag="{x:Static model:NamesFlowAlignment.Left}"/>
+                                <ComboBoxItem Content="Zentriert" Tag="{x:Static model:NamesFlowAlignment.Center}"/>
+                                <ComboBoxItem Content="Blocksatz" Tag="{x:Static model:NamesFlowAlignment.Justify}"/>
+                            </ComboBox>
+                            <TextBlock Text="Nummerntext:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBox Width="80" Text="{Binding NamesNumberTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="n = Nummer der Person" Margin="0,0,20,0"/>
+                            <CheckBox Content="Jede Reihe in neuer Zeile" IsChecked="{Binding NamesFlowRowParagraphs, Mode=TwoWay}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8"
+                                    IsEnabled="{Binding NamesLayout, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Table, Mode=OneWay}">
                             <TextBlock Text="Spalten:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox Width="80" SelectedItem="{Binding NamesColumnCount, Mode=TwoWay}">
                                 <sys:Int32>1</sys:Int32>
@@ -114,6 +150,10 @@
                                 <sys:Int32>3</sys:Int32>
                                 <sys:Int32>4</sys:Int32>
                             </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <CheckBox Content="Nummern ohne Namen anzeigen" IsChecked="{Binding NamesShowUnnamed, Mode=TwoWay}"
+                                      ToolTip="Aus: Nummern ohne Namen fehlen in der Liste. Ein: In der Tabelle bleibt das Namensfeld leer, im Fließtext steht ein kurzer Strich."/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                             <CheckBox Content="Reihentrenner anzeigen" IsChecked="{Binding NamesRowDividersEnabled, Mode=TwoWay}" Margin="0,0,20,0"/>

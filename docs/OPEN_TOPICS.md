@@ -44,8 +44,23 @@ held back wider promotion is solved since 2.6.0.
 - [ ] winget package (`winget install`).
 - [ ] AlternativeTo listing.
 
-## 3. Other loose ends
+## 3. Manual pictures: replace private photos
+
+Do this the next time the manual is touched. `test images/public images/` (local only, the folder is
+in `.gitignore`) holds group photos from Wikimedia Commons, sorted by how safe they are to publish;
+its `README.txt` lists source, rights and a ready-made credit line for each one.
+
+- [ ] Replace the private photos still in the manual (e.g. `banner.png`) with photos from
+      `1_safest/`. Never publish anything from `3_INTERNAL_TEST_ONLY_do_not_publish/`.
+- [ ] State the credit in the picture caption or directly in the image, using the credit lines from
+      the README ("edited" / "numbers and names added" where it applies).
+- [ ] Add more example pictures, above all old and damaged photos, which show how well the
+      detection copes. First trial on 2026-12-30 (counts from the log, not checked face by face):
+      `06_tennis_group_madeira` 10 of 10 people; `04_wedding_large_damage` 136 and
+      `05_wedding_stains` 141 faces. A before/after pair per example would make the point.
+- [ ] Add the note the README suggests: the names in the examples are fictitious.
+- [ ] The photos in `tools/video/photos/` and the video thumbnails are a separate question.
+
+## 4. Other loose ends
 
 - Linux: before starting the port (#26), test whether the current Windows build runs under Wine.
-- The description is left-aligned in the preview but centred in the exported JPG.
-- Strg+Ziehen can push numbers over a row border, which renumbers them.

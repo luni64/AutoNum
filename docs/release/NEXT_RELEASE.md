@@ -2,4 +2,12 @@
 
 ## Features
 
+- #9 Names list as running text: in the names-list format dialog, "Darstellung" switches between table and "Fließtext" ("(1) Anna Huber, (2) Josef Maier, …"), which needs far less room. Options: alignment (left, centred, justified), "Nummerntext" (how the number is written, `n` = number, default `(n)`), and "Jede Reihe in neuer Zeile" (default off: the row text runs on inline). Works below and beside the photo, is saved with the image, and all four options can be set as default (format dialog "Als Standard übernehmen", Settings → Formatierung). Preview and JPG; the PDF keeps the table.
+- Numbers without a name: new option "Nummern ohne Namen anzeigen" in the names-list format dialog (default on, as before). Off: such numbers are left out of the list (table, running text and PDF), and a row without any name loses its row text too. On: the table keeps the empty name cell; the running text shows a short line to write on ("(7) _____") instead of the bare number. Saved with the image; can be set as default.
+- #15 Lock for the number labels: new toggle (padlock) in the Nummerierung button group. The icon shows the state (open / closed padlock). While it is on, dragging on a number pans the picture instead of moving the number, and right-click neither adds nor deletes a number. Not saved.
+- Alignment for title and description: the format dialog of each (gear icon) has a new "Ausrichtung" choice (left, centred, right). Default as before: title centred, description left. Saved with the image; can be set as default ("Als Standard übernehmen", Settings → Formatierung). Preview and JPG.
+
 ## Bug Fixes
+
+- The description was left-aligned in the preview but centred in the saved JPG. The JPG now shows it left-aligned as well.
+- Ctrl+drag (move all numbers together) could push numbers across a row boundary, which renumbered them. The row boundaries now move along with the numbers.

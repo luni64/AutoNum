@@ -66,7 +66,7 @@ namespace AutoNumber.Views
         // (row resolution, numbering) lives in LabelManager.
         private void ZoomBorder_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (DataContext is not MainVM mainVM)
+            if (DataContext is not MainVM mainVM || mainVM.LabelManager.LabelsLocked)
             {
                 return;
             }

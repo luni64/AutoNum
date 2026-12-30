@@ -84,6 +84,16 @@ public abstract class TextElementManagerBase : BaseViewModel
         }
     }
 
+    /// <summary>
+    /// Horizontal alignment of the text. Offered for the title and the description; the image-ID
+    /// always stands at the right.
+    /// </summary>
+    public TextBlockAlignment Alignment
+    {
+        get => _alignment;
+        set => SetProperty(ref _alignment, value);
+    }
+
     public virtual bool IsEnabled
     {
         get => _isEnabled;
@@ -155,4 +165,5 @@ public abstract class TextElementManagerBase : BaseViewModel
     private Color _backgroundColor = Color.White;
     private FontFamily _fontFamily = new("Calibri");
     private bool _isEnabled;
+    private TextBlockAlignment _alignment = TextBlockAlignment.Left;
 }

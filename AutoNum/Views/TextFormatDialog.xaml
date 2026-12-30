@@ -7,6 +7,7 @@
 				 xmlns:view="clr-namespace:AutoNumber.Views"
 				 xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
 				 xmlns:is="clr-namespace:AutoNumber.Infrastructure"
+				 xmlns:model="clr-namespace:AutoNumber.Model"
 				 mc:Ignorable="d"
 				 Title="Formatierung"
 				 Width="620"
@@ -48,9 +49,32 @@
 		<TextBlock Text="Schrift und Farben" Style="{StaticResource SectionHeader}" Margin="0,4,0,8"/>
 		<view:FontManager x:Name="FontManagerControl"/>
 
+		<!-- Title and description only -->
+		<StackPanel x:Name="TextAlignmentPanel" Visibility="Collapsed">
+			<TextBlock Text="Ausrichtung" Style="{StaticResource SectionHeader}"/>
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
+					<ColumnDefinition Width="*"/>
+				</Grid.ColumnDefinitions>
+				<TextBlock Grid.Column="0" Text="Text" Style="{StaticResource FormLabel}"/>
+				<ComboBox x:Name="TextAlignmentComboBox"
+						  Grid.Column="1"
+						  Width="140"
+						  HorizontalAlignment="Left"
+						  Margin="0,0,0,10"
+						  SelectedValuePath="Tag"
+						  ToolTip="Ausrichtung des Textes über dem Bild">
+					<ComboBoxItem Content="Linksbündig" Tag="{x:Static model:TextBlockAlignment.Left}"/>
+					<ComboBoxItem Content="Zentriert" Tag="{x:Static model:TextBlockAlignment.Center}"/>
+					<ComboBoxItem Content="Rechtsbündig" Tag="{x:Static model:TextBlockAlignment.Right}"/>
+				</ComboBox>
+			</Grid>
+		</StackPanel>
+
 		<!-- Names list only -->
 		<StackPanel x:Name="NameTableOptionsPanel" Visibility="Collapsed">
-			<TextBlock Text="Tabelle" Style="{StaticResource SectionHeader}"/>
+			<TextBlock Text="Aufbau" Style="{StaticResource SectionHeader}"/>
 			<Grid>
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
@@ -61,46 +85,93 @@
 					<RowDefinition Height="Auto"/>
 					<RowDefinition Height="Auto"/>
 					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
 				</Grid.RowDefinitions>
 
-				<TextBlock Grid.Row="0" Grid.Column="0" Text="Spalten" Style="{StaticResource FormLabel}"/>
+				<TextBlock Grid.Row="0" Grid.Column="0" Text="Darstellung" Style="{StaticResource FormLabel}"/>
+				<StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,10">
+					<RadioButton x:Name="NamesTableRadioButton" GroupName="NamesLayout" Content="Tabelle" Background="Transparent" Margin="0,0,24,0"
+								 ToolTip="Eine Zeile je Person"/>
+					<RadioButton x:Name="NamesFlowRadioButton" GroupName="NamesLayout" Content="Fließtext" Background="Transparent"
+								 ToolTip="Alle Namen fortlaufend hintereinander, das spart Platz"/>
+				</StackPanel>
+
+				<TextBlock x:Name="NameTableColumnCountLabel" Grid.Row="1" Grid.Column="0" Text="Spalten" Style="{StaticResource FormLabel}"/>
 				<ComboBox x:Name="NameTableColumnCountComboBox"
-						  Grid.Row="0" Grid.Column="1"
+						  Grid.Row="1" Grid.Column="1"
 						  Width="80"
 						  HorizontalAlignment="Left"
 						  Margin="0,0,0,10"
 						  SelectedValuePath="Tag"
-						  ToolTip="In wie viele Spalten die Namensliste aufgeteilt wird">
+						  ToolTip="In wie viele Spalten die Tabelle aufgeteilt wird">
 					<ComboBoxItem Content="1" Tag="1"/>
 					<ComboBoxItem Content="2" Tag="2"/>
 					<ComboBoxItem Content="3" Tag="3"/>
 					<ComboBoxItem Content="4" Tag="4"/>
 				</ComboBox>
 
-				<TextBlock Grid.Row="1" Grid.Column="0" Text="Reihentrenner" Style="{StaticResource FormLabel}"/>
-				<CheckBox x:Name="ShowRowDividersCheckBox"
-						  Grid.Row="1" Grid.Column="1"
-						  Content="Anzeigen"
-						  VerticalAlignment="Center"
+				<TextBlock x:Name="FlowAlignmentLabel" Grid.Row="2" Grid.Column="0" Text="Ausrichtung" Style="{StaticResource FormLabel}"/>
+				<ComboBox x:Name="FlowAlignmentComboBox"
+						  Grid.Row="2" Grid.Column="1"
+						  Width="140"
+						  HorizontalAlignment="Left"
 						  Margin="0,0,0,10"
-						  ToolTip="Trennzeile mit Reihentext vor jeder Reihe"/>
+						  SelectedValuePath="Tag"
+						  ToolTip="Ausrichtung der Zeilen im Fließtext">
+					<ComboBoxItem Content="Linksbündig" Tag="{x:Static model:NamesFlowAlignment.Left}"/>
+					<ComboBoxItem Content="Zentriert" Tag="{x:Static model:NamesFlowAlignment.Center}"/>
+					<ComboBoxItem Content="Blocksatz" Tag="{x:Static model:NamesFlowAlignment.Justify}"/>
+				</ComboBox>
 
-				<TextBlock Grid.Row="2" Grid.Column="0" Text="Reihentext" Style="{StaticResource FormLabel}"/>
-				<StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,10">
+				<TextBlock x:Name="NumberTextTemplateLabel" Grid.Row="3" Grid.Column="0" Text="Nummerntext" Style="{StaticResource FormLabel}"/>
+				<StackPanel x:Name="NumberTextTemplatePanel" Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,10">
+					<TextBox x:Name="NumberTextTemplateTextBox"
+							 Width="200"
+							 VerticalContentAlignment="Center"
+							 ToolTip="Wie die Nummer im Fließtext vor dem Namen steht, z. B. (n) für (1) oder n: für 1:"/>
+					<TextBlock Text="n = Nummer der Person" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+				</StackPanel>
+
+				<TextBlock Grid.Row="4" Grid.Column="0" Text="Reihentrenner" Style="{StaticResource FormLabel}"/>
+				<StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,10">
+					<CheckBox x:Name="ShowRowDividersCheckBox"
+							  Content="Anzeigen"
+							  VerticalAlignment="Center"
+							  Margin="0,0,24,0"
+							  ToolTip="Reihentext vor jeder Reihe: in der Tabelle als Trennzeile, im Fließtext im Text"/>
+					<CheckBox x:Name="FlowRowsAsParagraphsCheckBox"
+							  Content="Jede Reihe in neuer Zeile"
+							  VerticalAlignment="Center"
+							  ToolTip="Fließtext: Jede Reihe beginnt in einer neuen Zeile, statt im Text weiterzulaufen"/>
+				</StackPanel>
+
+				<TextBlock Grid.Row="5" Grid.Column="0" Text="Reihentext" Style="{StaticResource FormLabel}"/>
+				<StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,10">
 					<TextBox x:Name="RowDividerTextTemplateTextBox"
 							 Width="200"
 							 VerticalContentAlignment="Center"/>
 					<TextBlock Text="n = Nummer der Reihe" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"/>
 				</StackPanel>
 
-				<TextBlock x:Name="DividerNumbersLabel" Grid.Row="3" Grid.Column="0" Text="Trennen nach Nr." Visibility="Collapsed" Style="{StaticResource FormLabel}"/>
-				<StackPanel x:Name="DividerNumbersPanel" Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,10">
+				<TextBlock x:Name="DividerNumbersLabel" Grid.Row="6" Grid.Column="0" Text="Trennen nach Nr." Visibility="Collapsed" Style="{StaticResource FormLabel}"/>
+				<StackPanel x:Name="DividerNumbersPanel" Grid.Row="6" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,10">
 					<TextBox x:Name="DividerNumbersTextBox"
 							 Width="200"
 							 VerticalContentAlignment="Center"
 							 ToolTip="Letzte Nummer jeder Gruppe, z. B. 7, 16 für die Gruppen 1–7, 8–16 und ab 17. Leer = keine Trennung."/>
 					<TextBlock Text="z. B. 7, 16" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"/>
 				</StackPanel>
+
+				<TextBlock Grid.Row="7" Grid.Column="0" Text="Ohne Namen" Style="{StaticResource FormLabel}"/>
+				<CheckBox x:Name="ShowUnnamedNumbersCheckBox"
+						  Grid.Row="7" Grid.Column="1"
+						  Content="Nummern ohne Namen anzeigen"
+						  VerticalAlignment="Center"
+						  Margin="0,0,0,10"
+						  ToolTip="Aus: Nummern ohne Namen fehlen in der Liste. Ein: In der Tabelle bleibt das Namensfeld leer, im Fließtext steht ein kurzer Strich."/>
 			</Grid>
 
 			<TextBlock Text="Position" Style="{StaticResource SectionHeader}"/>

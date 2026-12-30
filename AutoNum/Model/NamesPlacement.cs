@@ -16,6 +16,37 @@ public enum NamesPlacement
     Right,
 }
 
+/// <summary>Horizontal alignment of the title and the description, in the preview and the JPG.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum TextBlockAlignment
+{
+    Left,
+    Center,
+    Right,
+}
+
+/// <summary>How the names are laid out inside the names region.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum NamesLayoutMode
+{
+    /// <summary>One table row per person (the only layout before 2.7).</summary>
+    Table,
+
+    /// <summary>Running text, "(1) Anna Huber, (2) Josef Maier, …", which needs far less room.</summary>
+    Flow,
+}
+
+/// <summary>Alignment of the lines of a running-text names list.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum NamesFlowAlignment
+{
+    Left,
+    Center,
+
+    /// <summary>Lines are spread to the full width, except the last line of a paragraph.</summary>
+    Justify,
+}
+
 /// <summary>Range and default of the width of a names table beside the photo, as a fraction of the photo width.</summary>
 public static class NamesSideWidth
 {

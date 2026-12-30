@@ -22,6 +22,7 @@
         <is:BoolToVisibilityConverter x:Key="Bool2Vis"/>
         <is:DrawingColToMediaBrush  x:Key="Col2Brush"/>
         <is:DrawingFontFamilyToMediaFontFamily x:Key="DrawingFontFamilyToMediaFontFamily"/>
+        <is:TextBlockAlignmentConverter x:Key="TextBlockAlignmentConverter"/>
 
         <Style x:Key="RowBoundaryThumbStyle" TargetType="primitives:Thumb">
             <Setter Property="Background" Value="White"/>
@@ -73,14 +74,14 @@
                     Background="{Binding BackgroundColor, Converter={StaticResource Col2Brush}}">
                     <TextBlock
                         Text="{Binding Title}"
-                        HorizontalAlignment="Center"
+                        HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
-                        TextAlignment="Center"
+                        TextAlignment="{Binding Alignment, Converter={StaticResource TextBlockAlignmentConverter}}"
                         TextWrapping="Wrap"
                         FontFamily="{Binding FontFamily, Converter={StaticResource DrawingFontFamilyToMediaFontFamily}, Mode=OneWay}"
                         FontSize="{Binding FontSize}"
                         Foreground="{Binding FontColor, Converter={StaticResource Col2Brush}}"
-                        Padding="0,4"/>
+                        Padding="8,4,8,4"/>
                 </Border>
                 <Border DataContext="{Binding ImageInfoManager}"
                     Visibility="{Binding IsEnabled, Mode=OneWay ,Converter={StaticResource Bool2Vis}}"
@@ -89,9 +90,9 @@
                     Background="{Binding BackgroundColor, Converter={StaticResource Col2Brush}}">
                     <TextBlock
                         Text="{Binding ImageInfo}"
-                        HorizontalAlignment="Left"
+                        HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
-                        TextAlignment="Left"
+                        TextAlignment="{Binding Alignment, Converter={StaticResource TextBlockAlignmentConverter}}"
                         TextWrapping="Wrap"
                         FontFamily="{Binding FontFamily, Converter={StaticResource DrawingFontFamilyToMediaFontFamily}, Mode=OneWay}"
                         FontSize="{Binding FontSize}"
@@ -174,6 +175,43 @@
                                 FontSize="{Binding Source={x:Static vm:TextLabel.Style}, Path=FontSize}"
                                 Foreground="{Binding DataContext.NameManager.FontColor, RelativeSource={RelativeSource AncestorType={x:Type view:PictureDisplay}}, Converter={StaticResource Col2Brush}}"/>
                         </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Running-text names list: each piece of text sits where NameManager.ShowNames put it;
+                 the JPG export draws the same pieces at the same positions. -->
+            <ItemsControl
+                Canvas.Left="0"
+                Canvas.Top="0"
+                Width="{Binding PictureVM.CompositeWidth, Mode=OneWay}"
+                Height="{Binding ActualHeight, ElementName=PictureCanvas, Mode=OneWay}"
+                Visibility="{Binding NameManager.IsEnabled, Mode=OneWay ,Converter={StaticResource Bool2Vis}}"
+                ItemsSource="{Binding NameManager.FlowItems}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas IsHitTestVisible="False"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                        <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock
+                            x:Name="flowText"
+                            Text="{Binding Text}"
+                            FontFamily="{Binding Source={x:Static vm:TextLabel.Style}, Path=FontFamily, Converter={StaticResource DrawingFontFamilyToMediaFontFamily}}"
+                            FontSize="{Binding Source={x:Static vm:TextLabel.Style}, Path=FontSize}"
+                            Foreground="{Binding DataContext.NameManager.FontColor, RelativeSource={RelativeSource AncestorType={x:Type view:PictureDisplay}}, Converter={StaticResource Col2Brush}}"/>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Bold}" Value="True">
+                                <Setter TargetName="flowText" Property="FontWeight" Value="Bold"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

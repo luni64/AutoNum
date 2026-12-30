@@ -47,6 +47,9 @@ namespace AutoNumber.Views
 
         void SetDragLocked(bool locked)
         {
+            // Without the handlers a drag on the marker reaches the ZoomBorder and pans the picture
+            Cursor = locked ? null : Cursors.SizeAll;
+
             if (locked)
             {
                 MarkerContent.PreviewMouseDown -= MarkerContent_PreviewMouseDown;
@@ -98,16 +101,19 @@ namespace AutoNumber.Views
                 oldMousePosition = newMousePosition;
                 moved |= deltaMousePosition.Length > 0;
 
+                // Ctrl moves everything together: the row boundaries first, so that no label,
+                // the dragged one included, is found in another row on its way.
+                if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && DataContext is MarkerLabel draggedLabel)
+                {
+                    dragMainVM?.LabelManager.ShiftRowBoundaries(deltaMousePosition.X, deltaMousePosition.Y);
+                    MoveOtherLabels(draggedLabel, deltaMousePosition);
+                }
+
                 double curX = Canvas.GetLeft(this);
                 double curY = Canvas.GetTop(this);
 
                 Canvas.SetLeft(this, curX + deltaMousePosition.X);
                 Canvas.SetTop(this, curY + deltaMousePosition.Y);
-
-                if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && DataContext is MarkerLabel draggedLabel)
-                {
-                    MoveOtherLabels(draggedLabel, deltaMousePosition);
-                }
             }
 
             e.Handled = true;

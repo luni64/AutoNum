@@ -38,11 +38,13 @@ public class SettingsManager : BaseViewModel
         Title.FontColor = Color.FromArgb(_settings.DefaultTitleFontForeground);
         Title.BackgroundColor = Color.FromArgb(_settings.DefaultTitleFontBackground);
         Title.Enabled = _settings.DefaultTitleEnabled;
+        Title.Alignment = _settings.DefaultTitleAlignment;
 
         ImageInfo.Scale = _settings.DefaultImageInfoFontScale;
         ImageInfo.FontColor = Color.FromArgb(_settings.DefaultImageInfoFontForeground);
         ImageInfo.BackgroundColor = Color.FromArgb(_settings.DefaultImageInfoFontBackground);
         ImageInfo.Enabled = _settings.DefaultImageInfoEnabled;
+        ImageInfo.Alignment = _settings.DefaultImageInfoAlignment;
 
         ImageId.Scale = _settings.DefaultImageIdFontScale;
         ImageId.FontColor = Color.FromArgb(_settings.DefaultImageIdFontForeground);
@@ -71,6 +73,11 @@ public class SettingsManager : BaseViewModel
         _namesColumnCount = Math.Clamp(_settings.DefaultNamesColumnCount, 1, 4);
         _namesRowDividersEnabled = _settings.DefaultNamesRowDividersEnabled;
         _namesRowDividerTemplate = _settings.DefaultNamesRowDividerTemplate ?? string.Empty;
+        _namesLayout = _settings.DefaultNamesLayout;
+        _namesFlowAlignment = _settings.DefaultNamesFlowAlignment;
+        _namesNumberTemplate = _settings.DefaultNamesNumberTemplate ?? AppSettings.StandardNumberTemplate;
+        _namesFlowRowParagraphs = _settings.DefaultNamesFlowRowParagraphs;
+        _namesShowUnnamed = _settings.DefaultNamesShowUnnamed;
         _maxImageMegapixels = AppSettings.ClampMaxImageMegapixels(_settings.MaxImageMegapixels);
 
         // The log file can only be opened once the settings are known — this is that moment.
@@ -195,6 +202,41 @@ public class SettingsManager : BaseViewModel
         set => SetProperty(ref _namesRowDividerTemplate, value ?? string.Empty);
     }
 
+    /// <summary>Default layout of the names list (table or running text) for newly opened images.</summary>
+    public NamesLayoutMode NamesLayout
+    {
+        get => _namesLayout;
+        set => SetProperty(ref _namesLayout, value);
+    }
+
+    /// <summary>Default alignment of a running-text names list.</summary>
+    public NamesFlowAlignment NamesFlowAlignment
+    {
+        get => _namesFlowAlignment;
+        set => SetProperty(ref _namesFlowAlignment, value);
+    }
+
+    /// <summary>Default number text of the running text; see <see cref="NameManager.NumberTextTemplate"/>.</summary>
+    public string NamesNumberTemplate
+    {
+        get => _namesNumberTemplate;
+        set => SetProperty(ref _namesNumberTemplate, value ?? string.Empty);
+    }
+
+    /// <summary>Whether each row of a running-text names list starts on a new line by default.</summary>
+    public bool NamesFlowRowParagraphs
+    {
+        get => _namesFlowRowParagraphs;
+        set => SetProperty(ref _namesFlowRowParagraphs, value);
+    }
+
+    /// <summary>Whether numbers without a name appear in the names list by default.</summary>
+    public bool NamesShowUnnamed
+    {
+        get => _namesShowUnnamed;
+        set => SetProperty(ref _namesShowUnnamed, value);
+    }
+
     /// <summary>
     /// Size limit for freshly opened photos in megapixels; larger ones are reduced to it on
     /// open (see <see cref="AppSettings.MaxImageMegapixels"/>).
@@ -292,6 +334,11 @@ public class SettingsManager : BaseViewModel
         NamesColumnCount = snapshot.NamesColumnCount;
         NamesRowDividersEnabled = snapshot.NamesRowDividersEnabled;
         NamesRowDividerTemplate = snapshot.NamesRowDividerTemplate;
+        NamesLayout = snapshot.NamesLayout;
+        NamesFlowAlignment = snapshot.NamesFlowAlignment;
+        NamesNumberTemplate = snapshot.NamesNumberTemplate;
+        NamesFlowRowParagraphs = snapshot.NamesFlowRowParagraphs;
+        NamesShowUnnamed = snapshot.NamesShowUnnamed;
         MaxImageMegapixels = snapshot.MaxImageMegapixels;
     }
 
@@ -302,7 +349,8 @@ public class SettingsManager : BaseViewModel
         ExportCsvMetadata, ExportJsonMetadata, DefaultSaveFormat,
         LoggingEnabled, LogFilePath,
         NamesPlacement, NamesSideWidthScale,
-        NamesColumnCount, NamesRowDividersEnabled, NamesRowDividerTemplate, MaxImageMegapixels);
+        NamesColumnCount, NamesRowDividersEnabled, NamesRowDividerTemplate,
+        NamesLayout, NamesFlowAlignment, NamesNumberTemplate, NamesFlowRowParagraphs, NamesShowUnnamed, MaxImageMegapixels);
 
     private sealed record SettingsSnapshot(
         ElementDefaults.Snapshot Labels,
@@ -327,6 +375,11 @@ public class SettingsManager : BaseViewModel
         int NamesColumnCount,
         bool NamesRowDividersEnabled,
         string NamesRowDividerTemplate,
+        NamesLayoutMode NamesLayout,
+        NamesFlowAlignment NamesFlowAlignment,
+        string NamesNumberTemplate,
+        bool NamesFlowRowParagraphs,
+        bool NamesShowUnnamed,
         int MaxImageMegapixels);
 
     #endregion
@@ -346,11 +399,13 @@ public class SettingsManager : BaseViewModel
         _settings.DefaultTitleFontForeground = Title.FontColor.ToArgb();
         _settings.DefaultTitleFontBackground = Title.BackgroundColor.ToArgb();
         _settings.DefaultTitleEnabled = Title.Enabled;
+        _settings.DefaultTitleAlignment = Title.Alignment;
 
         _settings.DefaultImageInfoFontScale = ImageInfo.Scale;
         _settings.DefaultImageInfoFontForeground = ImageInfo.FontColor.ToArgb();
         _settings.DefaultImageInfoFontBackground = ImageInfo.BackgroundColor.ToArgb();
         _settings.DefaultImageInfoEnabled = ImageInfo.Enabled;
+        _settings.DefaultImageInfoAlignment = ImageInfo.Alignment;
 
         _settings.DefaultImageIdFontScale = ImageId.Scale;
         _settings.DefaultImageIdFontForeground = ImageId.FontColor.ToArgb();
@@ -379,6 +434,11 @@ public class SettingsManager : BaseViewModel
         _settings.DefaultNamesColumnCount = NamesColumnCount;
         _settings.DefaultNamesRowDividersEnabled = NamesRowDividersEnabled;
         _settings.DefaultNamesRowDividerTemplate = NamesRowDividerTemplate;
+        _settings.DefaultNamesLayout = NamesLayout;
+        _settings.DefaultNamesFlowAlignment = NamesFlowAlignment;
+        _settings.DefaultNamesNumberTemplate = NamesNumberTemplate;
+        _settings.DefaultNamesFlowRowParagraphs = NamesFlowRowParagraphs;
+        _settings.DefaultNamesShowUnnamed = NamesShowUnnamed;
         _settings.MaxImageMegapixels = MaxImageMegapixels;
 
         AppSettingsStore.Save(_settings);
@@ -440,14 +500,21 @@ public class SettingsManager : BaseViewModel
         nameManager.NameTableColumnCount = NamesColumnCount;
         nameManager.ShowRowDividers = NamesRowDividersEnabled;
         nameManager.RowDividerTextTemplate = NamesRowDividerTemplate;
+        nameManager.LayoutMode = NamesLayout;
+        nameManager.FlowAlignment = NamesFlowAlignment;
+        nameManager.NumberTextTemplate = NamesNumberTemplate;
+        nameManager.FlowRowsAsParagraphs = NamesFlowRowParagraphs;
+        nameManager.ShowUnnamedNumbers = NamesShowUnnamed;
 
         titleManager.FontScale = Title.Scale;
         titleManager.FontColor = Title.FontColor;
         titleManager.BackgroundColor = Title.BackgroundColor;
+        titleManager.Alignment = Title.Alignment;
 
         imageInfoManager.FontScale = ImageInfo.Scale;
         imageInfoManager.FontColor = ImageInfo.FontColor;
         imageInfoManager.BackgroundColor = ImageInfo.BackgroundColor;
+        imageInfoManager.Alignment = ImageInfo.Alignment;
 
         imageIdManager.FontScale = ImageId.Scale;
         imageIdManager.FontColor = ImageId.FontColor;
@@ -481,5 +548,10 @@ public class SettingsManager : BaseViewModel
     private int _namesColumnCount = 1;
     private bool _namesRowDividersEnabled = true;
     private string _namesRowDividerTemplate = AppSettings.StandardRowDividerTemplate;
+    private NamesLayoutMode _namesLayout = NamesLayoutMode.Table;
+    private NamesFlowAlignment _namesFlowAlignment = NamesFlowAlignment.Left;
+    private string _namesNumberTemplate = AppSettings.StandardNumberTemplate;
+    private bool _namesFlowRowParagraphs;
+    private bool _namesShowUnnamed = true;
     private int _maxImageMegapixels = AppSettings.DefaultMaxImageMegapixels;
 }

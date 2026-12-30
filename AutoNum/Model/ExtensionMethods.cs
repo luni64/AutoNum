@@ -108,19 +108,51 @@ namespace AutoNumber.Model
             graphics.FillPath(brush, path);
         }
 
-        private static void drawTopTextBlock(Graphics graphics, string text, FontFamily fontFamily, float fontSize, Color backgroundColor, Color foregroundColor, RectangleF bounds)
+        /// <summary>Horizontal padding of title and description, as in the preview (PictureDisplay.xaml).</summary>
+        private const float TopTextPaddingX = 8f;
+
+        private static void drawTopTextBlock(Graphics graphics, string text, FontFamily fontFamily, float fontSize, Color backgroundColor, Color foregroundColor, RectangleF bounds, TextBlockAlignment alignment)
         {
             using Brush bg = new SolidBrush(backgroundColor);
             using Brush fg = new SolidBrush(foregroundColor);
             using var font = new Font(fontFamily, fontSize);
-            StringFormat format = new StringFormat
+            using var format = new StringFormat
             {
                 LineAlignment = StringAlignment.Center,
-                Alignment = StringAlignment.Center
+                Alignment = alignment switch
+                {
+                    TextBlockAlignment.Center => StringAlignment.Center,
+                    TextBlockAlignment.Right => StringAlignment.Far,
+                    _ => StringAlignment.Near
+                }
             };
 
             graphics.FillRectangle(bg, bounds);
-            graphics.DrawString(text, font, fg, bounds, format);
+
+            var textBounds = new RectangleF(bounds.X + TopTextPaddingX, bounds.Y, Math.Max(1, bounds.Width - 2 * TopTextPaddingX), bounds.Height);
+            graphics.DrawString(text, font, fg, textBounds, format);
+        }
+
+        /// <summary>
+        /// Draws a running-text names list. The pieces were measured and positioned by
+        /// Analyzer.PlacePersonNamesFlow with the settings of <see cref="NameFlowStyle"/>, which
+        /// must therefore be used here as well.
+        /// </summary>
+        private static void DrawNameFlow(IReadOnlyList<NameFlowRenderItem> items, Bitmap bmp, FontFamily fontFamily, float fontSize, int offset)
+        {
+            using var g = Graphics.FromImage(bmp);
+            applyHighQualityRenderMode(g);
+            g.TextRenderingHint = NameFlowStyle.TextRenderingHint;
+
+            using var font = new Font(fontFamily, fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
+            using var boldFont = new Font(fontFamily, fontSize, NameFlowStyle.RowTextStyle(fontFamily), GraphicsUnit.Pixel);
+            using Brush textBrush = new SolidBrush(TextLabel.Style.FontColor);
+            using var format = NameFlowStyle.CreateStringFormat();
+
+            foreach (var item in items)
+            {
+                g.DrawString(item.Text, item.Bold ? boldFont : font, textBrush, new PointF((float)item.X, offset + (float)item.Y), format);
+            }
         }
 
         private static void DrawNames(List<TextLabel> names, IReadOnlyList<NameListDividerRenderItem> rowDividers, Bitmap bmp, Font font, int offset)
@@ -291,7 +323,7 @@ namespace AutoNumber.Model
                         ? (float)Math.Round(titleHeight * (titleBlockHeight / totalMeasuredHeight))
                         : titleHeight;
                     var titleBounds = new RectangleF(0, currentTop, bmpFinal.Width, blockHeight);
-                    drawTopTextBlock(g, tm.Title, tm.FontFamily, tm.FontSize.toGdiFontSize(g), tm.BackgroundColor, tm.FontColor, titleBounds);
+                    drawTopTextBlock(g, tm.Title, tm.FontFamily, tm.FontSize.toGdiFontSize(g), tm.BackgroundColor, tm.FontColor, titleBounds, tm.Alignment);
                     currentTop += blockHeight;
                 }
 
@@ -299,7 +331,7 @@ namespace AutoNumber.Model
                 {
                     var remainingHeight = Math.Max(0, titleHeight - currentTop);
                     var infoBounds = new RectangleF(0, currentTop, bmpFinal.Width, remainingHeight);
-                    drawTopTextBlock(g, iim.ImageInfo, iim.FontFamily, iim.FontSize.toGdiFontSize(g), iim.BackgroundColor, iim.FontColor, infoBounds);
+                    drawTopTextBlock(g, iim.ImageInfo, iim.FontFamily, iim.FontSize.toGdiFontSize(g), iim.BackgroundColor, iim.FontColor, infoBounds, iim.Alignment);
                 }
             }
             if (hasFooter)
@@ -329,8 +361,15 @@ namespace AutoNumber.Model
                     }
 
                     var fontSize = (float)Math.Max(1d, TextLabel.Style.FontSize);
-                    using var font = new Font(nm.FontFamily, fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
-                    DrawNames(names, nm.RowDividers, bmpFinal, font, titleHeight);
+                    if (nm.LayoutMode == NamesLayoutMode.Flow)
+                    {
+                        DrawNameFlow(nm.FlowItems, bmpFinal, nm.FontFamily, fontSize, titleHeight);
+                    }
+                    else
+                    {
+                        using var font = new Font(nm.FontFamily, fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
+                        DrawNames(names.Where(name => name.Visible).ToList(), nm.RowDividers, bmpFinal, font, titleHeight);
+                    }
                 }
             }
 

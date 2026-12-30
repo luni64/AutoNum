@@ -105,6 +105,21 @@ namespace AutoNumber.Model
 
         /// <summary>Manual numbering: the names list is divided after these numbers ("7, 16").</summary>
         public string? NamesDividerNumbers { get; set; }
+
+        /// <summary>Table or running text; null in files written before 2.7 (table).</summary>
+        public NamesLayoutMode? NamesLayout { get; set; }
+        /// <summary>Running text: alignment of the lines.</summary>
+        public NamesFlowAlignment? NamesFlowAlignment { get; set; }
+        /// <summary>Running text: how the number is written in front of a name, "n" = the number.</summary>
+        public string? NamesNumberTemplate { get; set; }
+        /// <summary>Running text: each row starts on a new line.</summary>
+        public bool? NamesFlowRowParagraphs { get; set; }
+        /// <summary>Whether numbers without a name appear in the names list; null in files written before 2.7 (shown).</summary>
+        public bool? NamesShowUnnamed { get; set; }
+        /// <summary>Alignment of the title; null in files written before 2.7 (centred).</summary>
+        public TextBlockAlignment? TitleAlignment { get; set; }
+        /// <summary>Alignment of the description; null in files written before 2.7 (left).</summary>
+        public TextBlockAlignment? ImageInfoAlignment { get; set; }
         public string ImageId { get; set; } = string.Empty;
         public AutoNumFont ImageIdFont { get; set; } = new AutoNumFont();
         public bool? ImageIdEnabled { get; set; }
@@ -136,6 +151,13 @@ namespace AutoNumber.Model
             NumberBottomUp = lm.NumberBottomUp;
             NumberingMode = lm.NumberingMode;
             NamesDividerNumbers = string.Join(", ", nm.DividerNumbers);
+            NamesLayout = nm.LayoutMode;
+            NamesFlowAlignment = nm.FlowAlignment;
+            NamesNumberTemplate = nm.NumberTextTemplate;
+            NamesFlowRowParagraphs = nm.FlowRowsAsParagraphs;
+            NamesShowUnnamed = nm.ShowUnnamedNumbers;
+            TitleAlignment = tm.Alignment;
+            ImageInfoAlignment = iim.Alignment;
             ImageId = idm.ImageId;
             ImageIdFont = new AutoNumFont(idm.FontColor, idm.BackgroundColor, idm.FontFamily.Name, idm.FontSize);
             ImageIdEnabled = idm.IsEnabled;

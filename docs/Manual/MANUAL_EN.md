@@ -135,7 +135,8 @@ You can edit number labels directly in the image preview with the mouse:
     ![Numbering dropdown](Pictures/06e_nummerierung.png)
 
 - **Left-click and drag a label:** moves only that one label.
-- **Hold Ctrl and drag a label:** moves all other labels by the same offset. This is handy for quickly realigning the whole numbering after a zoom or rotation, without moving each label individually.
+- **Hold Ctrl and drag a label:** moves all other labels by the same offset. The row boundaries move along, so the numbers stay as they are. This is handy for quickly realigning the whole numbering after a zoom or rotation, without moving each label individually.
+- **Lock the numbers** (padlock icon below the image preview): while the lock is on, the numbers cannot be moved. Dragging on a number then moves the image, as it does anywhere else. This keeps you from picking up a number by accident while moving the image. Adding and deleting with the right mouse button is switched off as well. The icon shows the state: open padlock = numbers free, closed padlock = numbers locked. The lock stays on until you switch it off or close the program.
 - **Hover over a number:** shows the assigned name as a tooltip – a quick way to check the assignment without looking at the name list.
 
 This lets you build a clean numbering even on difficult photos (blurry, angled, partially obscured) quickly.
@@ -208,7 +209,17 @@ Use the eye icon to show/hide the name list, and the gear icon to open formattin
 
 ![Name list formatting dialog](Pictures/07c_namensliste_formatieren.png)
 
-**Row dividers:** With the numbering type *by row*, a divider line precedes each row. With *manual numbering*, the list is divided by number: in the formatting dialog, enter the last number of each group under **Trennen nach Nr.** ("divide after no."). For example, "7, 16" gives the groups 1–7, 8–16 and 17 onwards. An empty field means no division. When you switch from *by row* to manual numbering, the field starts with the existing rows. Change the divider text under **Reihentext** ("row text"), e.g. to "Gruppe n:".
+**Table or running text:** Under **Darstellung** ("layout") you choose how the names appear in the image. *Tabelle* ("table") shows one line per person. *Fließtext* ("running text") writes all names one after another, for example "(1) Anna Huber, (2) Josef Maier, …", and needs far less room. Running text has three more settings:
+
+- **Ausrichtung** ("alignment"): left-aligned, centred or justified. Justified lines all reach the right edge, except the last one.
+- **Nummerntext** ("number text"): how the number is written in front of the name. The "n" stands for the number: "(n)" gives "(1)", "n:" gives "1:".
+- **Jede Reihe in neuer Zeile** ("each row on a new line"): normally the text runs on across all rows, with the row text (e.g. "Reihe 2:") inside the text. With this setting each row starts on a new line.
+
+**Numbers without a name:** **Nummern ohne Namen anzeigen** ("show numbers without a name") decides whether numbers that have no name yet appear in the list. Switched on, the table keeps the name cell empty, and the running text shows a short line to write on (e.g. "(7) _____"). Switched off, these numbers are left out of the list, in the PDF as well; a row without any name then disappears together with its row text.
+
+A name only breaks between its words; the number always stays with the first word of the name. Running text appears in the image preview and in the saved JPG, also to the right of the image. The PDF still shows the names as a table.
+
+**Row dividers:** With the numbering type *by row*, a divider line precedes each row; in running text, the row text does. With *manual numbering*, the list is divided by number: in the formatting dialog, enter the last number of each group under **Trennen nach Nr.** ("divide after no."). For example, "7, 16" gives the groups 1–7, 8–16 and 17 onwards. An empty field means no division. When you switch from *by row* to manual numbering, the field starts with the existing rows. Change the divider text under **Reihentext** ("row text"), e.g. to "Gruppe n:".
 
 ![Name list formatting dialog with manual numbering](Pictures/07d_namensliste_manuell.png)
 
@@ -230,7 +241,7 @@ There are dedicated fields on the right for:
 - **Description** (image information)
 - **Image ID** (e.g., an archive reference)
 
-Each block can be individually shown/hidden via the eye icon and formatted via the gear icon. If you hide all elements including the name list, you get a plain numbered image, suitable e.g. for presentations or printing.
+Each block can be individually shown/hidden via the eye icon and formatted via the gear icon. For title and description you can also choose the **alignment** there ("Ausrichtung"): left-aligned, centred or right-aligned. If you hide all elements including the name list, you get a plain numbered image, suitable e.g. for presentations or printing.
 
 ![Title, description, image ID](Pictures/08_ueberschrift_info_id.png)
 
@@ -352,7 +363,9 @@ For each of the following blocks you can set font size, font color, and backgrou
 - Image ID
 - Name list
 
-Below the name list you also set the **name list position** (below the image or to its right) and the width of the side list, as well as the **number of columns**, the **row dividers** and the **row text**, as the default for new images (see [Chapter 7](#7-name-list)).
+For title and description you also set the **alignment** (left-aligned, centred, right-aligned) here, as the default for new images.
+
+Below the name list you also set the **name list position** (below the image or to its right) and the width of the side list, as well as the **layout** (table or running text, with alignment, number text and line break per row), whether **numbers without a name** are shown, the **number of columns**, the **row dividers** and the **row text**, as the default for new images (see [Chapter 7](#7-name-list)).
 
 The **"Apply to current image"** button immediately applies all default values set here to the currently open image.
 

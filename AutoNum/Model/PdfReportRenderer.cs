@@ -20,7 +20,8 @@ internal static class PdfReportRenderer
         byte[]? photoBytes,
         int namesColumnCount,
         bool showRowDividers,
-        Func<int, string> formatRowDividerText)
+        Func<int, string> formatRowDividerText,
+        bool includeUnnamed = true)
     {
         var heading = string.IsNullOrWhiteSpace(exportData.Title) ? "Ohne Titel" : exportData.Title;
         var hasId = !string.IsNullOrWhiteSpace(exportData.Id);
@@ -30,6 +31,7 @@ internal static class PdfReportRenderer
         var pdfNumberColumnWidth = Math.Clamp(NamesTableLayout.ResolveNumberColumnWidth(tableReferenceWidth) * 0.5f, 24f, 48f);
 
         var orderedPersons = exportData.Persons
+            .Where(person => includeUnnamed || !string.IsNullOrWhiteSpace(person.Name))
             .OrderBy(person => person.Row <= 0 ? int.MaxValue : person.Row)
             .ThenBy(person => person.Number)
             .ToList();

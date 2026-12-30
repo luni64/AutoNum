@@ -38,7 +38,8 @@ namespace AutoNumber.Model
         /// its <c>Name</c> label. <paramref name="startX"/>/<paramref name="startY"/> are the
         /// table's top-left corner: (0, photo height + ID line) below the photo, or (photo width, 0)
         /// beside it. <paramref name="groupOf"/> assigns each person to a group (row); those with
-        /// group 0 follow at the end, ordered by number and without a divider.
+        /// group 0 follow at the end, ordered by number and without a divider. Without
+        /// <paramref name="includeUnnamed"/>, persons without a name get no row.
         /// </summary>
         public static NamePlacementResult PlacePersonNames(
             ICollectionView persons,
@@ -48,9 +49,20 @@ namespace AutoNumber.Model
             int columnCount,
             Func<Person, int> groupOf,
             bool includeRowDividers,
-            Func<int, string> rowDividerTextFactory)
+            Func<int, string> rowDividerTextFactory,
+            bool includeUnnamed = true)
         {
-            var items = persons.OfType<Person>().ToList();
+            var items = new List<Person>();
+            foreach (var person in persons.OfType<Person>())
+            {
+                // Rows are switched on again below, once they have a place
+                person.Name.Visible = false;
+                if (includeUnnamed || HasName(person))
+                {
+                    items.Add(person);
+                }
+            }
+
             if (items.Count == 0)
             {
                 return new NamePlacementResult(0, []);
@@ -175,6 +187,139 @@ namespace AutoNumber.Model
 
             return new NamePlacementResult(layout.TotalHeight, dividerItems);
         }
+
+        /// <summary>
+        /// Lays the names out as running text ("(1) Anna Huber, (2) Josef Maier, …") and hides the
+        /// table rows. Same coordinates and grouping as <see cref="PlacePersonNames"/>; the result
+        /// holds the positioned pieces of text for the preview and the JPG export.
+        /// </summary>
+        /// <param name="showRowTexts">Each group starts with its row text.</param>
+        /// <param name="rowsAsParagraphs">Each group starts on a new line instead of running on.</param>
+        /// <param name="includeUnnamed">Persons without a name appear with a blank to fill in ("(7) ____") instead of being left out.</param>
+        public static NameFlowResult PlacePersonNamesFlow(
+            ICollectionView persons,
+            double startX,
+            double width,
+            double startY,
+            Func<Person, int> groupOf,
+            bool showRowTexts,
+            bool rowsAsParagraphs,
+            Func<int, string> rowTextFactory,
+            Func<int, string> numberTextFactory,
+            NamesFlowAlignment alignment,
+            bool includeUnnamed = true)
+        {
+            var items = new List<Person>();
+            foreach (var person in persons.OfType<Person>())
+            {
+                person.Name.Visible = false;
+                if (includeUnnamed || HasName(person))
+                {
+                    items.Add(person);
+                }
+            }
+
+            if (items.Count == 0)
+            {
+                return NameFlowResult.Empty;
+            }
+
+            var fontSize = double.IsFinite(TextLabel.Style.FontSize) && TextLabel.Style.FontSize > 0
+                ? TextLabel.Style.FontSize
+                : 1.0;
+            var family = TextLabel.Style.FontFamily;
+
+            using var font = new Font(family, (float)fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
+            using var boldFont = new Font(family, (float)fontSize, NameFlowStyle.RowTextStyle(family), GraphicsUnit.Pixel);
+            using var bmp = new Bitmap(1, 1);
+            using var g = Graphics.FromImage(bmp);
+            g.PageUnit = GraphicsUnit.Pixel;
+            g.TextRenderingHint = NameFlowStyle.TextRenderingHint;
+            using var format = NameFlowStyle.CreateStringFormat();
+
+            double Measure(string text, Font f) => g.MeasureString(text, f, PointF.Empty, format).Width;
+
+            var spaceWidth = Measure(" ", font);
+            var entryGap = spaceWidth * NameFlowStyle.EntryGapInSpaces;
+            var groupGap = spaceWidth * NameFlowStyle.GroupGapInSpaces;
+            var paddingX = NameFlowStyle.PaddingX(fontSize);
+
+            // Same order as the table: groups by their lowest number, persons without a group last
+            var groups = items
+                .GroupBy(person => Math.Max(0, groupOf(person)))
+                .OrderBy(group => group.Key <= 0)
+                .ThenBy(group => group.Min(person => person.Label.Number))
+                .Select(group => (group.Key, Persons: group.OrderBy(person => person.Label.Number).ToList()))
+                .ToList();
+
+            // Whether the reader can see where a group starts: by its row text, a new line, or
+            // (for the persons without a row, which have no text) at least a wider gap.
+            bool IsSetOff(int groupIndex) => groupIndex > 0 && (showRowTexts || rowsAsParagraphs);
+
+            var runs = new List<NameFlowRun>();
+            for (var groupIndex = 0; groupIndex < groups.Count; groupIndex++)
+            {
+                var (key, groupPersons) = groups[groupIndex];
+                var startsParagraph = rowsAsParagraphs && groupIndex > 0;
+                var hasRowText = showRowTexts && key > 0;
+                var firstGap = IsSetOff(groupIndex) ? groupGap : entryGap;
+
+                if (hasRowText)
+                {
+                    var rowText = rowTextFactory(key).ReplaceLineEndings(" ").Trim();
+                    runs.Add(new NameFlowRun(rowText, true, Measure(rowText, boldFont), firstGap, startsParagraph, KeepWithNext: true));
+                    firstGap = spaceWidth;
+                    startsParagraph = false;
+                }
+
+                for (var index = 0; index < groupPersons.Count; index++)
+                {
+                    var person = groupPersons[index];
+                    var isLastOfGroup = index == groupPersons.Count - 1;
+                    var isLastOfAll = isLastOfGroup && groupIndex == groups.Count - 1;
+                    var commaFollows = !isLastOfAll && !(isLastOfGroup && IsSetOff(groupIndex + 1));
+
+                    // The number stays with the first word of the name; after that the name may
+                    // break between its words like ordinary text.
+                    var words = (person.Name.Text ?? string.Empty)
+                        .ReplaceLineEndings(" ")
+                        .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    if (words.Length == 0)
+                    {
+                        words = [NameFlowStyle.UnnamedPlaceholder];
+                    }
+                    var pieces = new List<string> { $"{numberTextFactory(person.Label.Number)} {words.FirstOrDefault()}".Trim() };
+                    pieces.AddRange(words.Skip(1));
+                    if (commaFollows)
+                    {
+                        pieces[^1] += ",";
+                    }
+
+                    for (var pieceIndex = 0; pieceIndex < pieces.Count; pieceIndex++)
+                    {
+                        runs.Add(new NameFlowRun(
+                            pieces[pieceIndex],
+                            false,
+                            Measure(pieces[pieceIndex], font),
+                            pieceIndex > 0 ? spaceWidth : index == 0 ? firstGap : entryGap,
+                            pieceIndex == 0 && index == 0 && startsParagraph));
+                    }
+                }
+            }
+
+            var lineHeight = Math.Max(font.GetHeight(g), boldFont.GetHeight(g));
+            return NameFlowLayoutEngine.BuildLayout(runs, new NameFlowLayoutOptions(
+                StartX: startX,
+                StartY: startY,
+                TotalWidth: width,
+                LineHeight: lineHeight,
+                PaddingX: paddingX,
+                PaddingY: NameFlowStyle.PaddingY(fontSize),
+                ParagraphSpacing: lineHeight * NameFlowStyle.ParagraphSpacingInLines,
+                Alignment: alignment));
+        }
+
+        private static bool HasName(Person person) => !string.IsNullOrWhiteSpace(person.Name.Text);
 
         private static double MeasureTextWidth(string text, Font font)
         {

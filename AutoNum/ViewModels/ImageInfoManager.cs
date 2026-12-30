@@ -18,6 +18,7 @@ public class ImageInfoManager(LabelManager labelManager) : TextElementManagerBas
     {
         ImageInfo = md.ImageInfo ?? string.Empty;
         IsEnabled = md.ImageInfoEnabled ?? !string.IsNullOrEmpty(md.ImageInfo);
+        Alignment = md.ImageInfoAlignment ?? TextBlockAlignment.Left;
     }
 
     private string _imageInfo = string.Empty;

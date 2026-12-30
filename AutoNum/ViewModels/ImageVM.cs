@@ -343,6 +343,13 @@ namespace AutoNumber.ViewModels
             CurrentMetadata.NumberBottomUp = lm.NumberBottomUp;
             CurrentMetadata.NumberingMode = lm.NumberingMode;
             CurrentMetadata.NamesDividerNumbers = string.Join(", ", nm.DividerNumbers);
+            CurrentMetadata.NamesLayout = nm.LayoutMode;
+            CurrentMetadata.NamesFlowAlignment = nm.FlowAlignment;
+            CurrentMetadata.NamesNumberTemplate = nm.NumberTextTemplate;
+            CurrentMetadata.NamesFlowRowParagraphs = nm.FlowRowsAsParagraphs;
+            CurrentMetadata.NamesShowUnnamed = nm.ShowUnnamedNumbers;
+            CurrentMetadata.TitleAlignment = tm.Alignment;
+            CurrentMetadata.ImageInfoAlignment = iim.Alignment;
             CurrentMetadata.ImageId = idm.ImageId;
             CurrentMetadata.ImageIdFont = new AutoNumFont(idm.FontColor, idm.BackgroundColor, idm.FontFamily.Name, idm.FontSize);
             CurrentMetadata.ImageIdEnabled = idm.IsEnabled;
