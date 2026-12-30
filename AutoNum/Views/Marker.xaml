@@ -19,8 +19,6 @@
         <is:BoolToVisibilityConverter x:Key="bool2Vis"/>
         <is:DrawingColToMediaBrush x:Key="Col2Brush"/>
         <is:CenteredGlyphOffsetConverter x:Key="CenteredGlyphOffsetConverter"/>
-        <is:NameTableNumberColumnWidthConverter x:Key="NameTableNumberColumnWidthConverter"/>
-        <is:NameTableNameColumnWidthConverter x:Key="NameTableNameColumnWidthConverter"/>
         <is:RowPreviewFillConverter x:Key="RowPreviewFillConverter"/>
         <is:RowPreviewEdgeConverter x:Key="RowPreviewEdgeConverter"/>
         <is:SelectedStrokeThicknessConverter x:Key="SelectedStrokeThicknessConverter"/>
@@ -91,8 +89,8 @@
                 <Border BorderBrush="#AA787878" BorderThickness="1" Background="Transparent">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="{Binding W, Converter={StaticResource NameTableNumberColumnWidthConverter}}"/>
-                            <ColumnDefinition Width="{Binding W, Converter={StaticResource NameTableNameColumnWidthConverter}}"/>
+                            <ColumnDefinition Width="{Binding NumberColumnWidth}"/>
+                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
                         <Border Grid.Column="0" BorderBrush="#AA787878" BorderThickness="0,0,1,0" Background="Transparent">

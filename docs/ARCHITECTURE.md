@@ -307,7 +307,8 @@ Each manager that uses scale (LabelManager, NameManager, TitleManager, ImageInfo
 - **PDF export renderer (QuestPDF):** `Model/PdfReportRenderer` lays out the printable report (title/description/image/names table); `FileManager.WritePdf(...)` orchestrates it and embeds the editable payload as a non-visible PDF attachment (`PdfPayloadStore`). The numbered image is embedded as **PNG** (not JPEG): JPEG embedding causes QuestPDF to write `/ColorTransform 0` alongside an `ICCBased` colorspace, which confuses Acrobat DC's tile cache and makes the image vanish at 100% zoom on scroll.
 - Save operations use retry/cancel prompting when a target file is locked by another application, allowing the user to close the conflicting program and try again.
 - Names-table row geometry is computed once via `NameTableLayoutEngine` and projected to `TextLabel` row bounds (`X/Y/W/H`) so preview and JPG share the same wrap-aware layout foundation.
-- To minimize drift between renderers, column-width and padding rules are centralized in `NamesTableLayout`; preview uses dedicated converters, JPG uses GDI drawing helpers, and PDF uses the same width resolver.
+- To minimize drift between renderers, column-width and padding rules are centralized in `NamesTableLayout`; preview and JPG read the row bounds and the number-column width from the `TextLabel` (`NumberColumnWidth`, set by `Analyzer.PlacePersonNames`), and PDF uses the ratio-based width resolver.
+- The number column of preview/JPG follows the names font: the ratio-based width (22 % of the table column, 60–140 px) is widened to fit the widest number measured in the names font plus cell padding, and limited to half the table column. The PDF keeps the ratio-based width because its font size is fixed.
 - Names-table measurement/rendering paths use pixel-based GDI font units to avoid WPF/GDI point-vs-pixel mismatch.
 
 ## Accepted Design Quirks

@@ -22,6 +22,16 @@ namespace AutoNumber.ViewModels
         public FontFamily FontFamily => Style.FontFamily;
         public Color FontColor => Style.FontColor;
         public double FontSize => Style.FontSize;
+
+        /// <summary>
+        /// Width of the number cell at the left of this row, set together with the row bounds by
+        /// Analyzer.PlacePersonNames. Preview and JPG export both read it, so they cannot drift.
+        /// </summary>
+        public double NumberColumnWidth
+        {
+            get => _numberColumnWidth;
+            set => SetProperty(ref _numberColumnWidth, value);
+        }
         #endregion
 
         public override string ToString() => $"TL {Text}";
@@ -39,6 +49,7 @@ namespace AutoNumber.ViewModels
 
         #region private fields -----------------------------------------------
         private string? _text;
+        private double _numberColumnWidth;
         #endregion
     }
 }

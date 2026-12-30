@@ -67,9 +67,16 @@ namespace AutoNumber.Model
 
             using Font font = new Font(TextLabel.Style.FontFamily, (float)fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
 
-            var options = NameTableLayoutOptions.Default(width, startY, fontSize, Math.Clamp(columnCount, 1, 4));
+            // The number column follows the font: a fixed width clipped numbers of two or more
+            // digits once the names font grew large (high-resolution photos, raised font scale).
+            var widestNumberTextWidth = items
+                .Select(person => person.Label.Number.ToString().Length)
+                .Distinct()
+                .Max(digits => MeasureTextWidth(new string('8', digits), font));
+
+            var options = NameTableLayoutOptions.Default(width, startY, fontSize, widestNumberTextWidth, Math.Clamp(columnCount, 1, 4));
             var columnWidth = Math.Max(1, options.TotalWidth / Math.Max(1, options.ColumnCount));
-            var numberColumnWidth = Math.Min(columnWidth, NamesTableLayout.ResolveNumberColumnWidth(columnWidth));
+            var numberColumnWidth = Math.Min(columnWidth, options.NumberColumnWidth);
             var contentWidth = Math.Max(1, columnWidth - numberColumnWidth - 2 * options.CellPaddingX);
 
             var entries = new List<NameTableLayoutEntry>();
@@ -148,6 +155,7 @@ namespace AutoNumber.Model
                     person.Name.Y = cell.Y;
                     person.Name.W = cell.Width;
                     person.Name.H = cell.Height;
+                    person.Name.NumberColumnWidth = cell.NumberColumnWidth;
                     person.Name.Visible = true;
                     continue;
                 }
@@ -166,6 +174,14 @@ namespace AutoNumber.Model
             }
 
             return new NamePlacementResult(layout.TotalHeight, dividerItems);
+        }
+
+        private static double MeasureTextWidth(string text, Font font)
+        {
+            using var bmp = new Bitmap(1, 1);
+            using var g = Graphics.FromImage(bmp);
+            g.PageUnit = GraphicsUnit.Pixel;
+            return g.MeasureString(text, font).Width;
         }
 
         private static double MeasureWrappedTextHeight(string text, Font font, float maxWidth)

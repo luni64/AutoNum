@@ -46,8 +46,6 @@ held back wider promotion is solved since 2.6.0.
 
 ## 3. Other loose ends
 
-- In a forum screenshot the last names-list row showed "1 j" instead of "10 j". Not reproduced; check
-  whether the number column clips two-digit numbers.
 - Linux: before starting the port (#26), test whether the current Windows build runs under Wine.
 - The description is left-aligned in the preview but centred in the exported JPG.
 - Strg+Ziehen can push numbers over a row border, which renumbers them.

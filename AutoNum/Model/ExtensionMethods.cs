@@ -134,7 +134,9 @@ namespace AutoNumber.Model
             using var numberFormat = new StringFormat
             {
                 Alignment = StringAlignment.Center,
-                LineAlignment = StringAlignment.Center
+                LineAlignment = StringAlignment.Center,
+                // A number is never broken over two lines, where its second half would be clipped
+                FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip
             };
 
             using var nameFormat = new StringFormat
@@ -165,7 +167,7 @@ namespace AutoNumber.Model
             foreach (var name in names)
             {
                 var rowRect = new RectangleF((float)name.X, offset + (float)name.Y, (float)name.W, (float)name.H);
-                var numberColumnWidth = NamesTableLayout.ResolveNumberColumnWidth(rowRect.Width);
+                var numberColumnWidth = (float)Math.Min(rowRect.Width, name.NumberColumnWidth);
                 var numberRect = new RectangleF(rowRect.X, rowRect.Y, numberColumnWidth, rowRect.Height);
                 var nameRect = new RectangleF(rowRect.X + numberColumnWidth, rowRect.Y, rowRect.Width - numberColumnWidth, rowRect.Height);
 

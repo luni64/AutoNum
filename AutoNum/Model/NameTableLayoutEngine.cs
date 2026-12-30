@@ -42,7 +42,7 @@ internal static class NameTableLayoutEngine
             var x = columnIndex * columnWidth;
             var y = rowTopOffsets[rowIndex];
             var height = rowHeights[rowIndex];
-            var numberColumnWidth = Math.Min(columnWidth, NamesTableLayout.ResolveNumberColumnWidth(columnWidth));
+            var numberColumnWidth = Math.Min(columnWidth, options.NumberColumnWidth);
             var nameColumnWidth = Math.Max(1, columnWidth - numberColumnWidth);
 
             cells.Add(new NameTableCellLayout(

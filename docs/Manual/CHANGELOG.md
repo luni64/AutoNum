@@ -2,6 +2,12 @@
 
 Alle wesentlichen Änderungen an AutoNumber werden in dieser Datei dokumentiert. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); die Versionen entsprechen den getaggten [GitHub-Releases](https://github.com/luni64/AutoNum/releases).
 
+## V2.6.1 - 2026-12-30
+
+**Behoben**
+
+- In der Namensliste wurden Nummern mit zwei oder mehr Stellen abgeschnitten, wenn die Schrift der Namensliste groß war, etwa bei hochauflösenden Fotos: Statt „10“ stand dort nur „1“. Die Nummernspalte passt sich jetzt der Schriftgröße an. Das betrifft die Vorschau und das gespeicherte JPG.
+
 ## V2.6.0 - 2026-12-28
 
 **Neu**

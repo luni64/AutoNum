@@ -1,7 +1,7 @@
 # Release process
 
 Step-by-step process for releasing AutoNumber version X.Y.Z, last executed
-for v2.6.0. Commands are PowerShell from the repo root; `gh` is the GitHub CLI
+for v2.6.1. Commands are PowerShell from the repo root; `gh` is the GitHub CLI
 (on PATH as of v2.4.0: `C:\Program Files\GitHub CLI\gh.exe`, authenticated as `luni64`
 with `repo` scope — the older `D:\apps\githubcli\gh.exe` path is gone).
 
@@ -96,14 +96,15 @@ $st   = (Get-ItemProperty "HKCU:\Software\Jordan Russell\Inno Setup\SignTools").
 $args = $st.Substring($st.IndexOf('=') + 1) -replace '^"[^"]+"\s+', ''   # keep only the arguments
 $fso  = New-Object -ComObject Scripting.FileSystemObject
 $tool = $fso.GetFile("C:\Program Files (x86)\Microsoft SDKs\ClickOnce\SignTool\signtool.exe").ShortPath
-& "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe" /Q "/Scertum=$tool $args" installer\setup.iss
+& "C:\Program Files\Inno Setup 7\ISCC.exe" /Q "/Scertum=$tool $args" installer\setup.iss
 ```
 
 Two paths in the registry profile went stale and were corrected for v2.4.0 —
 verify both before blaming the script:
 
-- **Inno Setup is installed as version 7**, for the current user only:
-  `%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe`.
+- **Inno Setup is installed as version 7** (7.0.2 as of v2.6.1), for all users:
+  `C:\Program Files\Inno Setup 7\ISCC.exe`. Up to v2.6.0 it was a per-user install under
+  `%LOCALAPPDATA%\Programs\Inno Setup 7`; if the path is missing, look in both places.
 - The `certum` profile's `SignTool0` value still points at
   `...\Windows Kits\10\bin\10.0.26100.0\x86\signtool.exe`, **which no longer exists** —
   the Windows SDK is gone from this machine. The only `signtool.exe` left is the
