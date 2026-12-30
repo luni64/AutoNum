@@ -131,9 +131,7 @@ internal sealed class NumberedImage
     {
         var labelled = Metadata.Persons.Where(p => p.Label is not null).ToList();
         var (rowOf, rowOrder) = rows(labelled);
-        // Before V5 the stored position was the label's top-left corner
-        double storedSize = Metadata.LabelsSize;
-        double cornerOffset = Metadata is AutoNumMetaData_V5 || !double.IsFinite(storedSize) || storedSize <= 0 ? 0 : storedSize / 2;
+        double cornerOffset = this.cornerOffset();
 
         var persons = labelled
             .OrderBy(p => p.Label.Number)
@@ -170,18 +168,24 @@ internal sealed class NumberedImage
 
     /// <summary>
     /// Where the photo sits inside <see cref="PictureBytes"/>: the whole picture for a PDF, the part
-    /// between title and names list for a saved JPG (as the app cuts it out on reopening).
+    /// between title and names list for a saved JPG (as the app cuts it out on reopening). Old files
+    /// do not say; there it is measured from the picture, see <see cref="PhotoLocator"/>.
     /// </summary>
-    public Rectangle PhotoRegion(Size picture)
+    public (Rectangle Photo, PhotoLocator.Certainty Certainty) PhotoRegion(Bitmap picture)
     {
-        var whole = new Rectangle(Point.Empty, picture);
-        if (IsPdf || Metadata is not AutoNumMetaData_V2 { OriginalImageWidth: > 0, OriginalImageHeight: > 0 } v2)
+        var whole = new Rectangle(Point.Empty, picture.Size);
+        if (IsPdf)
         {
-            return whole;
+            return (whole, PhotoLocator.Certainty.FromData);
         }
 
-        int top = Math.Max(0, Math.Min(v2.TitleHeight, picture.Height - v2.OriginalImageHeight));
-        return Rectangle.Intersect(whole, new Rectangle(0, top, v2.OriginalImageWidth, v2.OriginalImageHeight));
+        if (Metadata is AutoNumMetaData_V2 { OriginalImageWidth: > 0, OriginalImageHeight: > 0 } v2)
+        {
+            int top = Math.Max(0, Math.Min(v2.TitleHeight, picture.Height - v2.OriginalImageHeight));
+            return (Rectangle.Intersect(whole, new Rectangle(0, top, v2.OriginalImageWidth, v2.OriginalImageHeight)), PhotoLocator.Certainty.FromData);
+        }
+
+        return PhotoLocator.Locate(picture, Metadata);
     }
 
     /// <summary>
@@ -221,32 +225,67 @@ internal sealed class NumberedImage
         }
     }
 
-    /// <summary>Diameter of the number labels in picture pixels.</summary>
-    public float LabelDiameter(Size picture)
+    public string Diagnostics()
     {
-        var size = Metadata.LabelsSize;
-        return double.IsFinite(size) && size > 0 ? (float)size : Math.Max(picture.Width, picture.Height) / 60f;
+        using var picture = new Bitmap(new MemoryStream(PictureBytes));
+        var v2 = Metadata as AutoNumMetaData_V2;
+        var first = Metadata.Persons.FirstOrDefault(p => p.Label is not null);
+        var located = PhotoRegion(picture);
+        var centres = LabelCentres(located.Photo);
+        return string.Join(" | ",
+            System.IO.Path.GetFileName(Path),
+            $"{Metadata.GetType().Name[^2..]}/{Metadata.Version}",
+            $"created {Metadata.Created:yyyy-MM-dd}",
+            $"picture {picture.Width}x{picture.Height}",
+            $"photo {v2?.OriginalImageWidth}x{v2?.OriginalImageHeight}",
+            $"titleH {v2?.TitleHeight}",
+            $"labelsSize {Metadata.LabelsSize:0.#}",
+            $"labelFont {Metadata.LabelsFont.Size:0.#}",
+            $"namesEnabled {Metadata.NamesEnabled}",
+            $"titleEnabled {Metadata.TitleEnabled}",
+            $"first {first?.Label.Number}@{first?.Label.CenterX:0},{first?.Label.CenterY:0}",
+            $"located {located.Photo} {located.Certainty}",
+            "centres " + string.Join(" ", centres.OrderBy(c => c.Key).Take(2).Select(c => $"{c.Key}@{c.Value.X:0},{c.Value.Y:0}")),
+            $"original exists {File.Exists(Metadata.OriginalImage)}");
     }
 
     /// <summary>
-    /// Centre of each number label in the coordinates of <see cref="PictureBytes"/>. In a saved JPG
-    /// the photo sits below the title band; in a PDF the picture is the photo itself.
+    /// Diameter of the number labels as the app reads it (ImageVM.InitFromMetadata): the stored
+    /// size, or for old files without one a little less than the font size. 0 when neither is there.
     /// </summary>
-    public IReadOnlyDictionary<int, PointF> LabelCentres(Size picture)
+    private double storedLabelDiameter()
     {
-        float diameter = LabelDiameter(picture);
-        // Before V5 the stored position was the label's top-left corner
-        float cornerOffset = Metadata is AutoNumMetaData_V5 ? 0f : diameter / 2f;
-        float photoTop = 0f;
-        if (!IsPdf && Metadata is AutoNumMetaData_V2 v2 && v2.OriginalImageHeight > 0)
+        double size = Metadata.LabelsSize;
+        if (double.IsFinite(size) && size > 0)
         {
-            photoTop = Math.Max(0, Math.Min(v2.TitleHeight, picture.Height - v2.OriginalImageHeight));
+            return size;
         }
 
+        double fromFont = Metadata.LabelsFont.Size * 0.95;
+        return double.IsFinite(fromFont) && fromFont > 0 ? fromFont : 0;
+    }
+
+    /// <summary>Before V5 the stored position was the label's top-left corner, not its centre.</summary>
+    private double cornerOffset() => Metadata.Version == "V5" ? 0 : storedLabelDiameter() / 2;
+
+    /// <summary>Diameter of the number labels in picture pixels.</summary>
+    public float LabelDiameter(Size picture)
+    {
+        double size = storedLabelDiameter();
+        return size > 0 ? (float)size : Math.Max(picture.Width, picture.Height) / 60f;
+    }
+
+    /// <summary>
+    /// Centre of each number label in the coordinates of <see cref="PictureBytes"/>, given where the
+    /// photo sits in it (<see cref="PhotoRegion"/>): stored positions are relative to the photo.
+    /// </summary>
+    public IReadOnlyDictionary<int, PointF> LabelCentres(Rectangle photo)
+    {
+        float offset = (float)cornerOffset();
         var centres = new Dictionary<int, PointF>();
         foreach (var person in Metadata.Persons.Where(p => p.Label is not null))
         {
-            centres[person.Label.Number] = new PointF(person.Label.CenterX + cornerOffset, person.Label.CenterY + cornerOffset + photoTop);
+            centres[person.Label.Number] = new PointF(person.Label.CenterX + offset + photo.Left, person.Label.CenterY + offset + photo.Top);
         }
 
         return centres;

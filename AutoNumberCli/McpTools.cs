@@ -114,6 +114,8 @@ public static class McpTools
         + "A saved JPG also contains the title and the names list; 'photoOnly' leaves them out (a PDF always comes as "
         + "the photo only). The picture is scaled down for display and, if needed, reduced further to fit the size "
         + "limit of a chat; the text part of the result gives the original size, the part shown and the scale. "
+        + "'numberPositions' says whether rings and crops are exact; for very old files without layout data they can "
+        + "be estimated, and then the ring may sit above or below the number. "
         + "The file on disk is not changed." + readOnlyNote)]
     public static IEnumerable<ContentBlock> ShowNumberedImage(
         [Description("A JPG or PDF saved by AutoNumber: the full path as returned by list_numbered_images or find_person, "
@@ -147,6 +149,14 @@ public static class McpTools
             originalWidth = picture.Original.Width,
             originalHeight = picture.Original.Height,
             shownPart = new { x = picture.Region.X, y = picture.Region.Y, width = picture.Region.Width, height = picture.Region.Height },
+            photoPart = new { x = picture.Photo.X, y = picture.Photo.Y, width = picture.Photo.Width, height = picture.Photo.Height },
+            numberPositions = picture.PhotoCertainty switch
+            {
+                PhotoLocator.Certainty.FromData => "exact",
+                PhotoLocator.Certainty.Matched => "exact (old file, photo located by comparing with the original photo)",
+                PhotoLocator.Certainty.Estimated => "estimated (old file without layout data and the original photo is not available; the ring may sit too high or too low; saving the file again in AutoNumber fixes this)",
+                _ => "assumed (old file without layout data)",
+            },
             scale = Math.Round(picture.Scale, 3),
             scaled = Math.Abs(picture.Scale - 1) > 0.001,
             reducedToFitSizeLimit = picture.ReducedToFit,

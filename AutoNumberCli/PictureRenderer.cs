@@ -18,6 +18,10 @@ internal sealed record RenderedPicture(byte[] JpegBytes, int Width, int Height, 
     /// <summary>Returned pixels per original pixel; 1 = full resolution.</summary>
     public required double Scale { get; init; }
 
+    /// <summary>Where the photo sits in the original, and how that is known.</summary>
+    public required Rectangle Photo { get; init; }
+    public required PhotoLocator.Certainty PhotoCertainty { get; init; }
+
     /// <summary>The picture was made smaller or more compressed than asked for to stay under the size limit.</summary>
     public required bool ReducedToFit { get; init; }
 }
@@ -67,15 +71,17 @@ internal static class PictureRenderer
         using var source = new Bitmap(new MemoryStream(image.PictureBytes));
         // A fresh 24-bit copy: indexed and CMYK JPEGs cannot be drawn on
         using var canvas = new Bitmap(source.Width, source.Height, PixelFormat.Format24bppRgb);
+        var (photo, certainty) = image.PhotoRegion(source);
+        float labelDiameter = image.LabelDiameter(canvas.Size);
+        var labelCentres = image.LabelCentres(photo);
         using (var g = Graphics.FromImage(canvas))
         {
             g.DrawImage(source, 0, 0, source.Width, source.Height);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
 
-            var size = canvas.Size;
-            float diameter = image.LabelDiameter(size);
-            var centres = image.LabelCentres(size);
+            float diameter = labelDiameter;
+            var centres = labelCentres;
 
             if (image.IsPdf)
             {
@@ -89,15 +95,15 @@ internal static class PictureRenderer
             }
         }
 
-        var found = highlight.Where(n => image.LabelCentres(canvas.Size).ContainsKey(n)).Distinct().ToList();
+        var found = highlight.Where(labelCentres.ContainsKey).Distinct().ToList();
         var notFound = highlight.Except(found).Distinct().ToList();
 
-        var frame = options.PhotoOnly ? image.PhotoRegion(canvas.Size) : new Rectangle(Point.Empty, canvas.Size);
+        var frame = options.PhotoOnly ? photo : new Rectangle(Point.Empty, canvas.Size);
         var region = frame;
         bool cropped = options.Crop && found.Count > 0;
         if (cropped)
         {
-            region = cropRegion(image, canvas.Size, frame, found, Math.Clamp(options.CropMargin, 1, 40));
+            region = cropRegion(labelCentres, labelDiameter, frame, found, Math.Clamp(options.CropMargin, 1, 40));
         }
 
         int longSide = Math.Max(region.Width, region.Height);
@@ -122,6 +128,8 @@ internal static class PictureRenderer
                 {
                     Original = canvas.Size,
                     Region = region,
+                    Photo = photo,
+                    PhotoCertainty = certainty,
                     Scale = scale,
                     ReducedToFit = reduced,
                 };
@@ -195,10 +203,8 @@ internal static class PictureRenderer
     /// The highlighted numbers with room around them, so the people are recognisable. A number
     /// usually sits on the chest or above the head, so the room is the same on all sides.
     /// </summary>
-    private static Rectangle cropRegion(NumberedImage image, Size picture, Rectangle frame, IReadOnlyList<int> numbers, double marginInDiameters)
+    private static Rectangle cropRegion(IReadOnlyDictionary<int, PointF> centres, float diameter, Rectangle frame, IReadOnlyList<int> numbers, double marginInDiameters)
     {
-        float diameter = image.LabelDiameter(picture);
-        var centres = image.LabelCentres(picture);
         float margin = (float)(diameter * marginInDiameters);
 
         float left = numbers.Min(n => centres[n].X) - margin;

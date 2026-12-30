@@ -58,6 +58,19 @@ internal static class Program
                     Console.WriteLine(JsonSerializer.Serialize(found, Catalog.Json));
                     return 0;
 
+                case "diag" when args.Length >= 2:
+                    // Technical fields of the saved data, for finding out why a file is read wrongly. No names.
+                    Console.OutputEncoding = Encoding.UTF8;
+                    foreach (var path in Directory.EnumerateFiles(Path.GetFullPath(args[1]), "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }).Where(NumberedImage.IsCandidate))
+                    {
+                        if (NumberedImage.TryRead(path) is { } image)
+                        {
+                            Console.WriteLine(image.Diagnostics());
+                        }
+                    }
+
+                    return 0;
+
                 case "show" when args.Length >= 2:
                     Console.OutputEncoding = Encoding.UTF8;
                     return show(args);

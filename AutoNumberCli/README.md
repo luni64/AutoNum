@@ -116,6 +116,11 @@ Not every client passes them on, so the essentials are repeated in the tool desc
   the picture below 600 kB, because chat apps refuse tool results above about 1 MB; it first
   compresses more, then shrinks, and says so (`reducedToFitSizeLimit`). The text part of the result
   gives the original size, the part shown and the scale.
+- Files from AutoNumber before 2.2 do not say where the photo sits in the saved picture or how large
+  the numbers are. The tool then takes the number size from the font, as the app does, and finds the
+  photo by comparing with the original photo if that file still exists where the data says
+  (`PhotoLocator`); otherwise it estimates the height of the title band. The result names which it
+  was (`numberPositions`). `autonum diag <folder>` prints the technical fields of each file.
 - `photoOnly` cuts the title and the names list of a saved JPG away. A small crop is enlarged (up to
   3×) so faces are easier to see.
 - **Privacy:** `list` sends only texts (file paths, titles, names) to the assistant. `show` sends the
