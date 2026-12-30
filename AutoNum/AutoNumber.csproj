@@ -44,6 +44,8 @@
   <!-- tools/DetectionEval (developer tool, not shipped) uses the image loading and metadata reading -->
   <ItemGroup>
     <InternalsVisibleTo Include="DetectionEval" />
+    <!-- AutoNumberCli (autonum.exe): command-line tool and MCP server, reads saved files -->
+    <InternalsVisibleTo Include="autonum" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,136 @@
+# autonum: AutoNumber for AI assistants (experimental)
+
+`autonum.exe` gives AI assistants and scripts **read access** to images saved by AutoNumber
+(numbered JPG or editable PDF). It is a command-line tool and, started as `autonum mcp`, an MCP
+server for chat apps such as Claude Desktop.
+
+Status: test version on the branch `feature/ai-interface`. Not part of the installer, not in the
+manual. This first step is read-only: nothing here writes to or changes an image.
+
+There is no index or database. Every call reads the files again; the saved images are the only
+source.
+
+## What it can do
+
+| Tool (MCP) | Command line | Does |
+|---|---|---|
+| `list_numbered_images` | `autonum list <folder> [--recursive] [--name <text>] [--compact] [--positions]` | Lists the numbered images of a folder: file, title, description, image ID and the persons (number, row, name) |
+| `show_numbered_image` | `autonum show <file> --out <picture.jpg> [--highlight 3,12] [--crop] [--margin 7] [--photo-only] [--max-size 1600]` | Returns one image as a picture, optionally with numbers marked by a red ring and cut down to them |
+
+Things to ask an assistant once the server is connected:
+
+- "Read all numbered images in `D:\Fotos\Familie` and make an Excel list of names and numbers."
+- "On which pictures in `D:\Fotos\Familie` is Hans Müller? Show them and mark him."
+- "Which numbers in that folder still have no name?"
+
+The assistant does the thinking (matching spellings, building the spreadsheet); the tools only
+read and draw.
+
+## Build
+
+```
+dotnet publish AutoNumberCli\AutoNumberCli.csproj -c Release -o artifacts\autonum
+```
+
+`artifacts\` is not tracked by git. The folder then holds `autonum.exe` with everything it needs
+(.NET 8 Desktop Runtime required, as for the app).
+
+## Install as a Claude Desktop extension (recommended)
+
+```
+pwsh AutoNumberCli\build-mcpb.ps1
+```
+
+builds `artifacts\AutoNumber.mcpb` (about 35 MB): the server and `mcpb\manifest.json` in one file.
+Double-click it, or drag it into Claude Desktop (Settings → Extensions). The install dialog asks for
+the picture folders. No JSON editing. If the server is also entered in `claude_desktop_config.json`
+(next section), remove it there, otherwise it shows up twice.
+
+## Picture folders
+
+`autonum mcp <folder> [<folder> ...]` sets the picture folders (the extension passes the ones chosen
+in its settings). With them
+
+- a folder or file can be named relative to them: "Beck" instead of the full path,
+- no folder at all means all of them,
+- the server refuses to read anything outside,
+- `list_picture_folders` shows the subfolders that hold JPG or PDF files.
+
+Without picture folders every full path is accepted.
+
+## More tools and prompts
+
+- `find_person` (`autonum find <folder> <name>`) searches the names of all images below a folder and
+  returns only the hits. Case, umlauts (ä = ae), ß, accents and word order do not matter; every word
+  given has to occur in the name. A hit is a name match, not proof that it is the same person.
+- Prompts for the chat app's menu: `namensliste` (table of all names), `unbekannte` (who is still
+  missing), `person_suchen` (find a person and show the pictures).
+
+## Connect to Claude Desktop by hand
+
+Settings → Developer → Edit Config opens `claude_desktop_config.json`. Add the server and restart
+Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "autonumber": {
+      "command": "C:\\Users\\lutz\\source\\AutoNum\\artifacts\\autonum\\autonum.exe",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Any other MCP client that starts a local server over stdin/stdout works the same way: command
+`autonum.exe`, argument `mcp`.
+
+Claude Desktop keeps `autonum.exe` running, so quit it (tray icon → Quit) before publishing again;
+otherwise the files are locked.
+
+## What the list says
+
+- `row` is the row as the picture's names list prints it. `rowOrder` tells how to read it:
+  `topToBottom` (row 1 is the back row), `bottomToTop` (row 1 is the front row), `groups` (manual
+  numbering, the user divided the list by hand) or `none`.
+- `row: 0` with `rowOrder: none` means the picture is not divided into rows: it is numbered left to
+  right, numbered manually without dividers, or was saved by AutoNumber 2.1 or older.
+- `rowCount` is the highest row; a row in between can be empty.
+- An empty `name` means not identified yet. Names are free text.
+- `compact` leaves the persons without a name out and gives their numbers as the list `unnamed`.
+- `includePositions` adds `x`/`y` to each person: the centre of the number in pixels of the photo.
+- `sourcePhoto` (file name of the photo the numbering started from), `photoWidth`/`photoHeight` and
+  `modified` help to recognise versions of the same photo. `imageId` is whatever the user typed.
+- When nothing is found, `hint` says what to try (subfolders, another folder, listing without the
+  name filter).
+
+The server also sends instructions for the assistant when it connects (`McpTools.ServerInstructions`).
+Not every client passes them on, so the essentials are repeated in the tool descriptions.
+
+## Notes and limits
+
+- Files without AutoNumber data are skipped; `list` reports how many.
+- A PDF holds the clean photo, so `show` draws the numbers itself there. They sit at the saved
+  positions but look slightly different from the app's.
+- `show` scales the picture down (default 1600 px on the longest side). As an MCP tool it also keeps
+  the picture below 600 kB, because chat apps refuse tool results above about 1 MB; it first
+  compresses more, then shrinks, and says so (`reducedToFitSizeLimit`). The text part of the result
+  gives the original size, the part shown and the scale.
+- `photoOnly` cuts the title and the names list of a saved JPG away. A small crop is enlarged (up to
+  3×) so faces are easier to see.
+- **Privacy:** `list` sends only texts (file paths, titles, names) to the assistant. `show` sends the
+  picture itself to the AI provider.
+- The server reads whatever folder the assistant names; it has no folder restriction yet.
+- Not done yet: numbering a new photo, changing names or titles, opening the app on a file.
+
+## Code
+
+- `NumberedImage.cs`: reads a saved file through the app's own readers (`AppSegmentIO`,
+  `PdfPayloadStore`, legacy EXIF) and works out where the numbers sit in the picture.
+- `Catalog.cs`: folder listing.
+- `PictureRenderer.cs`: ring, crop, scaling (GDI+).
+- `McpTools.cs`: the MCP tools and their descriptions, which are what the assistant reads.
+- `Program.cs`: command line and server start. In server mode stdout carries the protocol; logging
+  goes to stderr.
+
+The MCP package is pinned to 2.3.1: later versions depend on packages that need .NET 10.

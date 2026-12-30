@@ -121,6 +121,13 @@ namespace AutoNumber.Model
         /// <summary>Alignment of the description; null in files written before 2.7 (left).</summary>
         public TextBlockAlignment? ImageInfoAlignment { get; set; }
         public string ImageId { get; set; } = string.Empty;
+        /// <summary>
+        /// Hidden identity of the photo, unlike <see cref="ImageId"/> not typed by the user: created
+        /// at the first save of a freshly opened photo and kept through every later save and export,
+        /// so all saved versions of one photo (JPG, PDF, copies) carry the same value. Null in files
+        /// written before 2.7; such a file gets one at its next save.
+        /// </summary>
+        public string? PhotoId { get; set; }
         public AutoNumFont ImageIdFont { get; set; } = new AutoNumFont();
         public bool? ImageIdEnabled { get; set; }
         public AutoNumFont TitleFont { get; set; } = new AutoNumFont();

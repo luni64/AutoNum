@@ -1,0 +1,180 @@
+using ModelContextProtocol;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
+using System.ComponentModel;
+using System.IO;
+using System.Text.Json;
+
+namespace AutoNumber.Cli;
+
+/// <summary>The tools an AI assistant sees. Read-only: nothing here writes or changes a file.</summary>
+[McpServerToolType]
+public static class McpTools
+{
+    /// <summary>
+    /// Sent once when a client connects. Not every client hands this to its model, so what an
+    /// assistant must know to use a tool correctly is repeated in the tool descriptions.
+    /// </summary>
+    public const string BaseInstructions =
+        "AutoNumber is a Windows app that numbers the people in group photos and stores their names in the saved "
+        + "JPG or PDF. This server reads those files; the app need not be running. It is read-only: to number a "
+        + "photo, add or change names, or renumber, the user has to use the AutoNumber app "
+        + "(https://autonumber.niggl-schlagbauer.de/). If no folder is given, ask for one. Start with "
+        + "list_numbered_images, then use show_numbered_image to show where someone stands.\n"
+        + "Reading the data: an empty name means the person is not identified yet. Names are free text; they may "
+        + "contain notes, birth names or references to other numbers of the same picture, and the same person can be "
+        + "spelled differently from photo to photo. 'row' is the row of the group as the picture's names list prints "
+        + "it; 'rowOrder' says whether row 1 is the back row (topToBottom), the front row (bottomToTop) or a group "
+        + "the user defined by hand (groups). Row 0 with rowOrder 'none' means the picture is not divided into rows; "
+        + "it says nothing about where the person stands.\n"
+        + "Several files can be versions of the same photo (a JPG and a PDF, or copies): the same photoId proves it; "
+        + "in older files without photoId the same sourcePhoto, title or list of names points to that. Do not count them as separate photos, and note that their numbers can differ.";
+
+    /// <summary>The instructions plus the picture folders set up for this run.</summary>
+    public static string ServerInstructions => PictureFolders.Roots.Count == 0
+        ? BaseInstructions
+        : BaseInstructions + "\nPicture folders set up by the user: " + string.Join("; ", PictureFolders.Roots)
+            + ". Folders and files can be named relative to them (e.g. \"Beck\"); without a folder all of them are meant. "
+            + "list_picture_folders shows their subfolders. Nothing outside these folders can be read. "
+            + "To find a person by name use find_person.";
+
+    private const string readOnlyNote =
+        " Read-only; the AutoNumber app need not be running. Numbering photos or changing names is only possible in the app.";
+
+    [McpServerTool(Name = "list_numbered_images", ReadOnly = true, Title = "List numbered images")]
+    [Description("Reads all group photos in a folder that were numbered and saved with AutoNumber (JPG or PDF) "
+        + "and returns, per image, the file path, title, description, image ID and the list of persons "
+        + "(number in the picture, row, name). An empty name means the person is not identified yet. Names are free "
+        + "text and may contain notes or references to other numbers. 'row' is the row as the picture's names list "
+        + "prints it, with 'rowOrder' telling whether row 1 is the back row (topToBottom), the front row (bottomToTop) "
+        + "or a hand-made group (groups); row 0 means the picture is not divided into rows. "
+        + "Use it to answer questions such as 'who is on which photo', to build name lists or spreadsheets, "
+        + "or to find the photos a person appears on. Files without AutoNumber data are skipped and only counted. "
+        + "Several files can be versions of the same photo: files with the same 'photoId' are the same photo for "
+        + "certain. Older files have no photoId; there 'sourcePhoto' (file name of the photo the numbering "
+        + "started from), 'photoWidth'/'photoHeight' and 'modified' help to tell; 'imageId' is typed by the user and "
+        + "may be a placeholder. 'rowCount' is the highest row; a row in between can be empty." + readOnlyNote)]
+    public static string ListNumberedImages(
+        [Description("The folder: a full path, or a name relative to the picture folders set up for the server (e.g. \"Beck\"). "
+            + "Empty = the picture folders themselves.")] string? folder = null,
+        [Description("Also read subfolders. Default false.")] bool recursive = false,
+        [Description("Optional: only return images on which a person's name contains this text (case is ignored). "
+            + "Leave empty to get all images; names are often spelled differently, so prefer filtering yourself.")] string? nameContains = null,
+        [Description("Shorter output: 'persons' holds only the persons with a name, the numbers without a name come as "
+            + "the list 'unnamed'. Use it for folders with many unidentified persons. Default false.")] bool compact = false,
+        [Description("Add 'x' and 'y' to each person: the centre of the number in pixels of the photo (origin top left, "
+            + "without title and names list). Useful to compare the numbering of two versions of a photo. Default false.")] bool includePositions = false)
+    {
+        var listings = run(() => PictureFolders.ResolveFolders(folder)
+            .Select(path => Catalog.List(path, recursive, nameContains, compact, includePositions))
+            .ToList());
+        return listings.Count == 1
+            ? JsonSerializer.Serialize(listings[0], Catalog.Json)
+            : JsonSerializer.Serialize(new { folders = listings }, Catalog.Json);
+    }
+
+    [McpServerTool(Name = "find_person", ReadOnly = true, Title = "Find a person by name")]
+    [Description("Searches the names in all numbered images of a folder and its subfolders and returns only the hits: "
+        + "file, title, number, row and the full name text. Case, umlauts (ä = ae), ß, accents and the order of the words "
+        + "do not matter; every word given has to occur in the name. Much shorter than listing everything. "
+        + "Different people can carry the same name (mother and daughter), and the same person can be named differently "
+        + "from photo to photo: a hit is a name match, not proof of identity. Then use show_numbered_image with "
+        + "'highlight' to show where the person stands." + readOnlyNote)]
+    public static string FindPerson(
+        [Description("Name or part of it, e.g. \"Hans Müller\" or just \"Müller\".")] string name,
+        [Description("Folder to search: a full path or a name relative to the picture folders set up for the server. "
+            + "Empty = all picture folders.")] string? folder = null,
+        [Description("Also search subfolders. Default true.")] bool recursive = true)
+    {
+        var result = run(() => Catalog.Find(PictureFolders.ResolveFolders(folder), recursive, name));
+        return JsonSerializer.Serialize(result, Catalog.Json);
+    }
+
+    [McpServerTool(Name = "list_picture_folders", ReadOnly = true, Title = "List picture folders")]
+    [Description("Returns the picture folders the user set up for this server and their subfolders that contain JPG or PDF "
+        + "files, with the number of such files. Use the 'folder' value (relative name) or 'path' in the other tools. "
+        + "Use it when the user names no folder or you do not know the folder names." + readOnlyNote)]
+    public static string ListPictureFolders()
+    {
+        var folders = run(PictureFolders.ListFolders);
+        return JsonSerializer.Serialize(new
+        {
+            pictureFolders = PictureFolders.Roots,
+            folders,
+            hint = PictureFolders.Roots.Count == 0
+                ? "No picture folders are set up for the server; ask the user for the full path of a folder."
+                : null,
+        }, Catalog.Json);
+    }
+
+    [McpServerTool(Name = "show_numbered_image", ReadOnly = true, Title = "Show a numbered image")]
+    [Description("Returns one image saved by AutoNumber as a picture, with its numbers visible. "
+        + "Give 'highlight' to mark one or more numbers with a red ring, e.g. to show where a certain person stands; "
+        + "with 'crop' the picture is cut down to the highlighted persons and their surroundings. "
+        + "A saved JPG also contains the title and the names list; 'photoOnly' leaves them out (a PDF always comes as "
+        + "the photo only). The picture is scaled down for display and, if needed, reduced further to fit the size "
+        + "limit of a chat; the text part of the result gives the original size, the part shown and the scale. "
+        + "The file on disk is not changed." + readOnlyNote)]
+    public static IEnumerable<ContentBlock> ShowNumberedImage(
+        [Description("A JPG or PDF saved by AutoNumber: the full path as returned by list_numbered_images or find_person, "
+            + "or a path relative to the picture folders set up for the server.")] string file,
+        [Description("Numbers to mark with a red ring, e.g. [7] or [3, 12]. Empty for none.")] int[]? highlight = null,
+        [Description("Cut the picture down to the highlighted numbers. Default false (whole picture).")] bool crop = false,
+        [Description("Longest side of the returned picture in pixels, 400 to 3000. Default 1600. A picture that would be "
+            + "too large for the chat comes back smaller; for more detail use crop instead of a larger size.")] int maxSize = PictureRenderer.DefaultMaxSide,
+        [Description("Show only the photo, without the title and the names list of a saved JPG. Default false.")] bool photoOnly = false,
+        [Description("Room around the highlighted numbers of a crop, in number diameters, 1 to 40. Default 7; "
+            + "smaller for a close-up of one person, larger for more surroundings. The face is close to the number, usually just above it, sometimes below.")] double cropMargin = PictureRenderer.DefaultCropMargin)
+    {
+        var image = run(() => Catalog.Read(PictureFolders.ResolveFile(file)));
+        var picture = run(() => PictureRenderer.Render(image, new RenderOptions
+        {
+            Highlight = highlight ?? [],
+            Crop = crop,
+            PhotoOnly = photoOnly,
+            MaxSide = Math.Clamp(maxSize, 400, 3000),
+            CropMargin = cropMargin,
+            MaxBytes = PictureRenderer.ChatMaxBytes,
+        }));
+        var info = image.ToInfo();
+
+        var note = new
+        {
+            file = info.File,
+            info.Title,
+            width = picture.Width,
+            height = picture.Height,
+            originalWidth = picture.Original.Width,
+            originalHeight = picture.Original.Height,
+            shownPart = new { x = picture.Region.X, y = picture.Region.Y, width = picture.Region.Width, height = picture.Region.Height },
+            scale = Math.Round(picture.Scale, 3),
+            scaled = Math.Abs(picture.Scale - 1) > 0.001,
+            reducedToFitSizeLimit = picture.ReducedToFit,
+            kilobytes = picture.JpegBytes.Length / 1024,
+            highlighted = picture.Highlighted.Select(n => new { number = n, name = info.Persons.FirstOrDefault(p => p.Number == n)?.Name ?? string.Empty }),
+            numbersNotInImage = picture.NotFound,
+        };
+
+        return
+        [
+            new TextContentBlock { Text = JsonSerializer.Serialize(note, Catalog.Json) },
+            ImageContentBlock.FromBytes(picture.JpegBytes, "image/jpeg"),
+        ];
+    }
+
+    /// <summary>
+    /// Passes the reason of an expected failure (folder missing, not an AutoNumber file) on to the
+    /// assistant; without this it only learns that the tool failed.
+    /// </summary>
+    private static T run<T>(Func<T> action)
+    {
+        try
+        {
+            return action();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
+        {
+            throw new McpException(ex.Message);
+        }
+    }
+}

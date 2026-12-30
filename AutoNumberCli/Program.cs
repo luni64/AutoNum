@@ -1,0 +1,141 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+
+namespace AutoNumber.Cli;
+
+/// <summary>
+/// autonum: read access to images saved by AutoNumber, as a command-line tool and as an MCP server
+/// for AI assistants ("autonum mcp"). Experimental.
+/// </summary>
+internal static class Program
+{
+    private const string usage = """
+        autonum - read images saved by AutoNumber (experimental)
+
+          autonum list <folder> [--recursive] [--name <text>] [--compact] [--positions]
+              Lists the numbered images of a folder as JSON: title, description, image ID, numbers and names.
+              --name       only images with a person whose name contains <text>
+              --compact    only persons with a name; the other numbers as a plain list
+              --positions  add the position of each number in the photo
+
+          autonum show <file> --out <picture.jpg> [--highlight 3,12] [--crop] [--margin 7] [--photo-only] [--max-size 1600]
+              Writes a view of one numbered image, optionally with numbers marked by a red ring.
+              --crop        cut down to the highlighted numbers, --margin = room around them in number diameters
+              --photo-only  without the title and the names list of a saved JPG
+              An existing file is not overwritten.
+
+          autonum find <folder> <name> [--no-recursive]
+              Finds persons by name in the numbered images of a folder; umlauts, case and word order do not matter.
+
+          autonum mcp [<picture folder> ...]
+              Runs as an MCP server on stdin/stdout for AI assistants. With picture folders the assistant
+              can name folders relative to them and the server reads nothing outside.
+        """;
+
+    private static async Task<int> Main(string[] args)
+    {
+        try
+        {
+            switch (args.FirstOrDefault()?.ToLowerInvariant())
+            {
+                case "mcp":
+                    await runMcpServer(args[1..]);
+                    return 0;
+
+                case "list" when args.Length >= 2:
+                    Console.OutputEncoding = Encoding.UTF8;
+                    var listing = Catalog.List(args[1], hasFlag(args, "--recursive"), option(args, "--name"), hasFlag(args, "--compact"), hasFlag(args, "--positions"));
+                    Console.WriteLine(JsonSerializer.Serialize(listing, Catalog.Json));
+                    return 0;
+
+                case "find" when args.Length >= 3:
+                    Console.OutputEncoding = Encoding.UTF8;
+                    var found = Catalog.Find([Path.GetFullPath(args[1])], !hasFlag(args, "--no-recursive"), args[2]);
+                    Console.WriteLine(JsonSerializer.Serialize(found, Catalog.Json));
+                    return 0;
+
+                case "show" when args.Length >= 2:
+                    Console.OutputEncoding = Encoding.UTF8;
+                    return show(args);
+
+                default:
+                    Console.WriteLine(usage);
+                    return args.Length == 0 ? 0 : 2;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or FormatException)
+        {
+            Console.Error.WriteLine("Error: " + ex.Message);
+            return 1;
+        }
+    }
+
+    private static int show(string[] args)
+    {
+        var output = option(args, "--out") ?? throw new ArgumentException("show needs --out <picture.jpg>");
+        output = Path.GetFullPath(output);
+        if (File.Exists(output))
+        {
+            throw new IOException($"{output} exists already; choose another name.");
+        }
+
+        var highlight = (option(args, "--highlight") ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(int.Parse)
+            .ToArray();
+        int maxSide = option(args, "--max-size") is string size ? Math.Clamp(int.Parse(size), 400, 12000) : PictureRenderer.DefaultMaxSide;
+
+        var picture = PictureRenderer.Render(Catalog.Read(args[1]), new RenderOptions
+        {
+            Highlight = highlight,
+            Crop = hasFlag(args, "--crop"),
+            PhotoOnly = hasFlag(args, "--photo-only"),
+            MaxSide = maxSide,
+            CropMargin = option(args, "--margin") is string margin ? double.Parse(margin, System.Globalization.CultureInfo.InvariantCulture) : PictureRenderer.DefaultCropMargin,
+        });
+        File.WriteAllBytes(output, picture.JpegBytes);
+
+        Console.WriteLine($"{output}  {picture.Width}x{picture.Height}");
+        if (picture.NotFound.Count > 0)
+        {
+            Console.WriteLine("Not in the image: " + string.Join(", ", picture.NotFound));
+        }
+
+        return 0;
+    }
+
+    private static async Task runMcpServer(string[] args)
+    {
+        // Everything after "mcp" is a picture folder; a chat app passes one argument per folder
+        PictureFolders.Configure(args);
+        var builder = Host.CreateApplicationBuilder([]);
+        // stdout carries the protocol; everything else has to go to stderr
+        builder.Logging.ClearProviders();
+        builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
+        builder.Logging.SetMinimumLevel(LogLevel.Warning);
+
+        builder.Services
+            .AddMcpServer(o =>
+            {
+                o.ServerInfo = new() { Name = "AutoNumber", Version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0" };
+                o.ServerInstructions = McpTools.ServerInstructions;
+            })
+            .WithStdioServerTransport()
+            .WithToolsFromAssembly()
+            .WithPromptsFromAssembly();
+
+        await builder.Build().RunAsync();
+    }
+
+    private static bool hasFlag(string[] args, string name) => args.Contains(name, StringComparer.OrdinalIgnoreCase);
+
+    private static string? option(string[] args, string name)
+    {
+        int index = Array.FindIndex(args, a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+}

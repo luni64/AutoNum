@@ -1,0 +1,41 @@
+{
+  "manifest_version": "0.3",
+  "name": "autonumber",
+  "display_name": "AutoNumber",
+  "version": "0.1.0",
+  "description": "Liest mit AutoNumber nummerierte Gruppenfotos: wer ist auf welchem Bild, und wo steht jemand.",
+  "long_description": "AutoNumber ist ein Windows-Programm, das die Personen auf Gruppenfotos nummeriert und ihre Namen im gespeicherten JPG oder PDF ablegt. Diese Erweiterung liest solche Dateien aus den eingestellten Bilderordnern: Namenslisten, Suche nach Personen, Bilder mit markierter Nummer. Sie ändert keine Dateien. Experimentell.",
+  "author": {
+    "name": "Lutz Niggl",
+    "url": "https://autonumber.niggl-schlagbauer.de/"
+  },
+  "homepage": "https://autonumber.niggl-schlagbauer.de/",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/autonum.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/autonum.exe",
+      "args": ["mcp", "${user_config.picture_folders}"],
+      "env": {}
+    }
+  },
+  "user_config": {
+    "picture_folders": {
+      "type": "directory",
+      "title": "Bilderordner",
+      "description": "Ordner mit den nummerierten Bildern. Unterordner gehören dazu; außerhalb dieser Ordner liest die Erweiterung nichts.",
+      "multiple": true,
+      "required": true,
+      "default": ["${HOME}/Pictures"]
+    }
+  },
+  "tools": [
+    { "name": "list_numbered_images", "description": "Nummerierte Bilder eines Ordners mit Titel, Nummern und Namen auflisten" },
+    { "name": "find_person", "description": "Eine Person über ihren Namen in allen Bildern suchen" },
+    { "name": "show_numbered_image", "description": "Ein Bild anzeigen, auf Wunsch mit markierten Nummern" },
+    { "name": "list_picture_folders", "description": "Die eingestellten Bilderordner und ihre Unterordner auflisten" }
+  ],
+  "compatibility": {
+    "platforms": ["win32"]
+  }
+}

@@ -341,3 +341,13 @@ Reviewed and deliberately kept:
 - MVVM, no business logic in code-behind
 - `is null` / `is not null`, `nameof(...)`, PascalCase public API
 - Ongoing release notes in `docs/release/NEXT_RELEASE.md`
+
+## AI Interface (experimental, branch `feature/ai-interface`)
+
+- `AutoNumberCli/` builds `autonum.exe`: a command-line tool and, as `autonum mcp`, an MCP server (stdin/stdout) for AI assistants. First step is read-only: `list` (numbered images of a folder with titles and persons) and `show` (a picture with numbers marked by a ring). See `AutoNumberCli/README.md`.
+- It references the app project and reads saved files through the app's own readers (`AppSegmentIO`, `PdfPayloadStore`, `GetLegacyMetadata`), which is why `AutoNumber.csproj` lists `autonum` under `InternalsVisibleTo`. It uses no view models and no WPF window.
+- No index or database: every call reads the files again.
+- `PhotoId` (in `AutoNumMetaData_V1`, optional) is a hidden GUID that identifies the photo: `ImageVM.UpdateMetadataBeforeSave` creates it at the first save, reopened files bring it along, so every saved version of one photo (JPG, PDF, copies) carries the same value. It is what lets the tool say that two files are the same picture. The user-typed `ImageId` is unrelated. Files written before 2.7 have none and get one at their next save.
+- Further tools: `find_person` (name search, `NameSearch`), `list_picture_folders` and picture folders passed as `autonum mcp <folder> ...` (`PictureFolders`: relative folder names, nothing outside is read), three prompts (`McpPrompts`). `AutoNumberCli/build-mcpb.ps1` packs the server with `mcpb/manifest.json` into a Claude Desktop extension.
+- Label positions outside the app: `Label.CenterX/CenterY` are photo coordinates. In a saved JPG the photo starts at `TitleHeight` (limited as in `RestoreFromPatches`); files before V5 store the label's top-left corner. `NumberedImage.LabelCentres` holds this mapping; keep it in step with `ImageVM.InitFromMetadata`.
+- Numbering or changing images from the tool needs a headless path through open, detect, layout and save, which today run through `MainVM` and its managers. Not started.

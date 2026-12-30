@@ -7,6 +7,11 @@
 - #15 Lock for the number labels: new toggle (padlock) in the Nummerierung button group. The icon shows the state (open / closed padlock). While it is on, dragging on a number pans the picture instead of moving the number, and right-click neither adds nor deletes a number. Not saved.
 - Alignment for title and description: the format dialog of each (gear icon) has a new "Ausrichtung" choice (left, centred, right). Default as before: title centred, description left. Saved with the image; can be set as default ("Als Standard übernehmen", Settings → Formatierung). Preview and JPG.
 
+## Experimental (branch `feature/ai-interface`, not decided for 2.7)
+
+- Hidden photo ID: every saved JPG/PDF now carries a GUID that identifies the photo (created at the first save, kept afterwards), so all versions of one photo can be recognised as such. Not visible in the app; unrelated to the image ID the user types. Older files get one at their next save.
+- `autonum.exe` (`AutoNumberCli/`): read-only MCP server / command-line tool for AI assistants, see its README.
+
 ## Manual
 
 - The example pictures now use public-domain photos from Wikimedia Commons instead of private ones (banner, main window, row mode, list beside the photo, PDF example, Word template), with fictitious names. New last chapter "Bildnachweis" / "Image Credits" lists the sources. New section 6.5 "Alte und beschädigte Fotos" shows the detection on two badly damaged glass plates. Screenshots of the toolbar, the names-list dialog and Settings → Formatierung retaken for 2.7.

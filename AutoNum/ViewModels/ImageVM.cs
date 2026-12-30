@@ -177,6 +177,7 @@ namespace AutoNumber.ViewModels
                     NumberingMode = md.NumberingMode,
                     NamesDividerNumbers = md.NamesDividerNumbers,
                     ImageId = md.ImageId,
+                    PhotoId = md.PhotoId,
                     ImageIdFont = md.ImageIdFont,
                     ImageIdEnabled = md.ImageIdEnabled,
                     TitleFont = md.TitleFont,
@@ -328,6 +329,12 @@ namespace AutoNumber.ViewModels
             // Update all runtime values
             CurrentMetadata.OriginalImage = OriginalImageFilename;
             CurrentMetadata.AutoNumImage = string.Empty;
+            if (string.IsNullOrWhiteSpace(CurrentMetadata.PhotoId))
+            {
+                // First save of this photo; reopened files bring their ID along in the metadata
+                CurrentMetadata.PhotoId = Guid.NewGuid().ToString("N");
+            }
+
             CurrentMetadata.Title = tm.Title;
             CurrentMetadata.ImageInfo = iim.ImageInfo;
 
