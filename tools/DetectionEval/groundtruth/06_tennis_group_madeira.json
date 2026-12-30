@@ -1,0 +1,59 @@
+{
+  "image": "06_tennis_group_madeira.jpg",
+  "width": 1482,
+  "height": 1080,
+  "kind": "center",
+  "note": "The detector's candidates, checked by eye by Claude and then by Lutz on the review picture, 2026-12-30.",
+  "faces": [
+    {
+      "x": 632.0,
+      "y": 535.8,
+      "size": 31.6
+    },
+    {
+      "x": 916.3,
+      "y": 521.1,
+      "size": 30.4
+    },
+    {
+      "x": 314.5,
+      "y": 522.2,
+      "size": 38.5
+    },
+    {
+      "x": 1177.6,
+      "y": 535.4,
+      "size": 35.6
+    },
+    {
+      "x": 835.5,
+      "y": 546.1,
+      "size": 28.7
+    },
+    {
+      "x": 1040.9,
+      "y": 499.6,
+      "size": 36.6
+    },
+    {
+      "x": 506.7,
+      "y": 530.5,
+      "size": 33.8
+    },
+    {
+      "x": 776.2,
+      "y": 512.3,
+      "size": 29.8
+    },
+    {
+      "x": 433.4,
+      "y": 507.6,
+      "size": 34.8
+    },
+    {
+      "x": 692.5,
+      "y": 523.6,
+      "size": 32.3
+    }
+  ]
+}

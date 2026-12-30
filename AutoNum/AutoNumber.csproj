@@ -41,6 +41,11 @@
     <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
   </ItemGroup>
 
+  <!-- tools/DetectionEval (developer tool, not shipped) uses the image loading and metadata reading -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="DetectionEval" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="Classifiers\face_detection_yunet_2023mar.onnx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

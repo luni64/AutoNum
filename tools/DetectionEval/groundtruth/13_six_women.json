@@ -1,0 +1,44 @@
+{
+  "image": "13_six_women.jpg",
+  "width": 2400,
+  "height": 1920,
+  "kind": "center",
+  "note": "The detector's candidates, checked by eye by Claude and then by Lutz on the review picture, 2026-12-30.",
+  "faces": [
+    {
+      "x": 1022.6,
+      "y": 604.1,
+      "size": 72.7
+    },
+    {
+      "x": 1446.0,
+      "y": 728.4,
+      "size": 75.8
+    },
+    {
+      "x": 1312.8,
+      "y": 634.9,
+      "size": 71.6
+    },
+    {
+      "x": 1144.8,
+      "y": 670.2,
+      "size": 77.4
+    },
+    {
+      "x": 884.6,
+      "y": 686.1,
+      "size": 78.7
+    },
+    {
+      "x": 636.5,
+      "y": 651.9,
+      "size": 71.1
+    },
+    {
+      "x": 1715.6,
+      "y": 679.6,
+      "size": 74.7
+    }
+  ]
+}
