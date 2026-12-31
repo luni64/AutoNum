@@ -36,13 +36,16 @@ internal static class Program
               would change. The file is redrawn as the app would save it; the previous state is kept in
               the subfolder AutoNumber-Sicherung.
 
+          autonum set-text <file> [--title "<text>"] [--description "<text>"] [--apply]
+              Sets title and/or description of a saved file (empty = remove). Same preview and backup as set-names.
+
           autonum restore <file> [--backup <name>] [--apply]
               Lists the kept earlier states of a file; with --apply puts the newest (or the named one) back.
 
           autonum mcp [--write] [<picture folder> ...]
               Runs as an MCP server on stdin/stdout for AI assistants. With picture folders the assistant
               can name folders relative to them and the server reads nothing outside.
-              --write  allows the assistant to change names (set_names); without it the server only reads.
+              --write  allows the assistant to change names, title and description; without it the server only reads.
         """;
 
     private static async Task<int> Main(string[] args)
@@ -75,6 +78,13 @@ internal static class Program
                     // set-names always leaves the previous state in AutoNumber-Sicherung; "autonum restore <file> [--apply]" brings it back
                     var change = await HeadlessEditor.SetNames(Path.GetFullPath(args[1]), entries, hasFlag(args, "--apply"));
                     Console.WriteLine(JsonSerializer.Serialize(change, Catalog.Json));
+                    return 0;
+
+                case "set-text" when args.Length >= 3:
+                    // autonum set-text <file> [--title "..."] [--description "..."] [--apply]
+                    Console.OutputEncoding = Encoding.UTF8;
+                    var texts = await HeadlessEditor.SetTexts(Path.GetFullPath(args[1]), option(args, "--title"), option(args, "--description"), null, null, hasFlag(args, "--apply"));
+                    Console.WriteLine(JsonSerializer.Serialize(texts, Catalog.Json));
                     return 0;
 
                 case "restore" when args.Length >= 2:

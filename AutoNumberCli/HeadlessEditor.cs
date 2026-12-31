@@ -41,6 +41,19 @@ public sealed record NameChangeResult(string File, bool Applied, IReadOnlyList<N
     public string? Warning { get; init; }
 }
 
+/// <summary>One text (title or description) as it is and as it would be or was set.</summary>
+public sealed record TextChange(string Field, string OldText, string NewText);
+
+/// <summary>What <see cref="HeadlessEditor.SetTexts"/> did or would do.</summary>
+public sealed record TextChangeResult(string File, bool Applied, IReadOnlyList<TextChange> Changes)
+{
+    /// <summary>Copy of the file as it was before the change.</summary>
+    public string? Backup { get; init; }
+    public string? Note { get; init; }
+    /// <summary>Something the user has to do before applying.</summary>
+    public string? Warning { get; init; }
+}
+
 /// <summary>
 /// Changes a saved file the way the app does: opens it with the app's own view models (no window),
 /// changes the data and saves it with the app's export, so picture, names list and embedded data
@@ -98,6 +111,137 @@ internal static class HeadlessEditor
             };
         }
 
+        string backup = await write(file,
+            mainVM =>
+            {
+                foreach (var change in changes)
+                {
+                    var person = mainVM.PictureVM.Persons.FirstOrDefault(p => p.Label.Number == change.Number)
+                        ?? throw new InvalidDataException($"Number {change.Number} was not found after opening the file.");
+                    person.Name.Text = change.NewName;
+                }
+            },
+            () => verify(file, wanted));
+
+        return new NameChangeResult(file, true, changes, unchanged)
+        {
+            Backup = backup,
+            Note = (image.NamesListShown
+                    ? "Written. The picture's names list was redrawn."
+                    : "Written: the names are saved in the file." + NoListNote)
+                + " The file as it was before is kept as backup; restore_backup brings it back.",
+        };
+    }
+
+    /// <summary>
+    /// Sets title and/or description (null = leave as it is, empty = remove the text). Same route
+    /// and same safeguards as <see cref="SetNames"/>. Whether the picture shows the text is the
+    /// file's own setting and stays as it is.
+    /// </summary>
+    public static async Task<TextChangeResult> SetTexts(string file, string? title, string? description, string? oldTitle, string? oldDescription, bool apply)
+    {
+        var image = Catalog.Read(file);
+        file = image.Path;
+        var md = image.Metadata;
+        string currentTitle = md.Title ?? string.Empty;
+        string currentDescription = cleanText(md.ImageInfo);
+
+        if (title is null && description is null)
+        {
+            throw new ArgumentException("Give a title, a description or both. Nothing was changed.");
+        }
+
+        // A preview can be out of date by the time the user agrees
+        var stale = new List<string>();
+        if (oldTitle is not null && cleanName(oldTitle) != cleanName(currentTitle))
+        {
+            stale.Add($"the title is now \"{currentTitle}\"");
+        }
+
+        if (oldDescription is not null && cleanText(oldDescription) != currentDescription)
+        {
+            stale.Add($"the description is now \"{currentDescription}\"");
+        }
+
+        if (stale.Count > 0)
+        {
+            throw new InvalidOperationException($"The file has changed since the preview: {string.Join("; ", stale)}. Nothing was changed. Show the user the current texts and ask again.");
+        }
+
+        var changes = new List<TextChange>();
+        if (title is not null && cleanName(title) != currentTitle)
+        {
+            changes.Add(new TextChange("title", currentTitle, cleanName(title)));
+        }
+
+        if (description is not null && cleanText(description) != currentDescription)
+        {
+            changes.Add(new TextChange("description", currentDescription, cleanText(description)));
+        }
+
+        // As TitleManager / ImageInfoManager decide on opening
+        var hidden = changes.Where(c => c.NewText.Length > 0 && !(c.Field == "title"
+                ? md.TitleEnabled ?? !string.IsNullOrEmpty(md.Title)
+                : md.ImageInfoEnabled ?? !string.IsNullOrEmpty(md.ImageInfo)))
+            .Select(c => c.Field).ToList();
+        string hiddenNote = hidden.Count == 0 ? string.Empty
+            : $" This picture is set not to show its {string.Join(" and ", hidden)}, so the new text is saved but not visible in the picture; "
+                + "the user can switch it on in AutoNumber (this server does not change settings).";
+
+        if (!apply || changes.Count == 0)
+        {
+            return new TextChangeResult(file, false, changes)
+            {
+                Note = changes.Count == 0
+                    ? "Nothing to change: the texts are already as given."
+                    : "Preview only, nothing was written. Show these changes to the user and call again with apply=true once they agree." + hiddenNote,
+                Warning = changes.Count > 0 ? openWarning(file) : null,
+            };
+        }
+
+        string backup = await write(file,
+            mainVM =>
+            {
+                foreach (var change in changes)
+                {
+                    if (change.Field == "title")
+                    {
+                        mainVM.TitleManager.Title = change.NewText;
+                    }
+                    else
+                    {
+                        mainVM.ImageInfoManager.ImageInfo = change.NewText;
+                    }
+                }
+            },
+            () =>
+            {
+                var saved = (NumberedImage.TryRead(file) ?? throw new InvalidDataException("The saved file could not be read back.")).Metadata;
+                foreach (var change in changes)
+                {
+                    string now = change.Field == "title" ? saved.Title ?? string.Empty : cleanText(saved.ImageInfo);
+                    if (now != change.NewText)
+                    {
+                        throw new InvalidDataException($"After saving, the {change.Field} was not as given.");
+                    }
+                }
+            });
+
+        return new TextChangeResult(file, true, changes)
+        {
+            Backup = backup,
+            Note = "Written. The picture was redrawn with the new text; its height changes with the number of lines." + hiddenNote
+                + " The file as it was before is kept as backup; restore_backup brings it back.",
+        };
+    }
+
+    /// <summary>
+    /// Backs the file up, opens it with the app's code, applies <paramref name="change"/>, saves
+    /// it as the app would and runs <paramref name="check"/>; on any failure the file is put back.
+    /// Returns the backup's path.
+    /// </summary>
+    private static async Task<string> write(string file, Action<MainVM> change, Action check)
+    {
         if (openInApp(file) is string window)
         {
             throw new IOException($"The file is open in AutoNumber (\"{window}\"). Ask the user to close it there first; otherwise their next save would overwrite this change.");
@@ -110,8 +254,20 @@ internal static class HeadlessEditor
             try
             {
                 worker ??= await startWorker();
-                await await worker.InvokeAsync(() => applyNames(file, changes));
-                verify(file, wanted);
+                await await worker.InvokeAsync(async () =>
+                {
+                    var mainVM = await open(file);
+                    try
+                    {
+                        change(mainVM);
+                        mainVM.FileManager.WriteJpgOrPdf(file);
+                    }
+                    finally
+                    {
+                        mainVM.PictureVM.Bitmap = null;
+                    }
+                });
+                check();
             }
             catch
             {
@@ -120,14 +276,7 @@ internal static class HeadlessEditor
                 throw;
             }
 
-            return new NameChangeResult(file, true, changes, unchanged)
-            {
-                Backup = backup,
-                Note = (image.NamesListShown
-                        ? "Written. The picture's names list was redrawn."
-                        : "Written: the names are saved in the file." + NoListNote)
-                    + " The file as it was before is kept as backup; restore_backup brings it back.",
-            };
+            return backup;
         }
         finally
         {
@@ -197,26 +346,6 @@ internal static class HeadlessEditor
         }
 
         return mainVM;
-    }
-
-    private static async Task applyNames(string file, IReadOnlyList<NameChange> changes)
-    {
-        var mainVM = await open(file);
-        try
-        {
-            foreach (var change in changes)
-            {
-                var person = mainVM.PictureVM.Persons.FirstOrDefault(p => p.Label.Number == change.Number)
-                    ?? throw new InvalidDataException($"Number {change.Number} was not found after opening the file.");
-                person.Name.Text = change.NewName;
-            }
-
-            mainVM.FileManager.WriteJpgOrPdf(file);
-        }
-        finally
-        {
-            mainVM.PictureVM.Bitmap = null;
-        }
     }
 
     private static void verify(string file, IReadOnlyDictionary<int, string> wanted)
@@ -348,6 +477,10 @@ internal static class HeadlessEditor
 
         return null;
     }
+
+    /// <summary>A text of several lines: trimmed, with the line ends the app's text box writes.</summary>
+    private static string cleanText(string? text) =>
+        string.Join("\r\n", (text ?? string.Empty).ReplaceLineEndings("\n").Split('\n').Select(line => line.TrimEnd())).Trim();
 
     private static string cleanName(string? name) =>
         string.Join(' ', (name ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));

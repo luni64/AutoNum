@@ -8,7 +8,7 @@ using System.Text.Json;
 namespace AutoNumber.Cli;
 
 /// <summary>
-/// The tools an AI assistant sees. All read-only except set_names, which only works when the user
+/// The tools an AI assistant sees. All read-only except set_names, set_title_description and restore_backup, which only work when the user
 /// switched writing on (<see cref="PictureFolders.WriteAllowed"/>).
 /// </summary>
 [McpServerToolType]
@@ -35,11 +35,11 @@ public static class McpTools
 
     /// <summary>The instructions plus the picture folders set up for this run.</summary>
     public static string ServerInstructions => BaseInstructions + "\n" + (PictureFolders.WriteAllowed
-        ? "Names can be changed with set_names (undo: restore_backup), and nothing else can be changed. Always call it first without apply, show the user "
-            + "the old and new names, and apply only after they agreed. Never change names on your own initiative, and do not "
-            + "'correct' spellings unasked: the names are the user's family records."
-        : "The server is read-only: names can only be changed in the app, unless the user switches on "
-            + "\"Namen ändern erlauben\" in the extension's settings.")
+        ? "Names can be changed with set_names, title and description with set_title_description (undo: restore_backup); nothing else can be changed. "
+            + "Always call them first without apply, show the user the old and new texts, and apply only after they agreed. "
+            + "Never change anything on your own initiative, and do not 'correct' spellings unasked: these are the user's family records."
+        : "The server is read-only: names, title and description can only be changed in the app, unless the user switches on "
+            + "\"Änderungen erlauben\" in the extension's settings.")
         + folderInstructions;
 
     private static string folderInstructions => PictureFolders.Roots.Count == 0
@@ -82,7 +82,7 @@ public static class McpTools
         {
             if (apply && !PictureFolders.WriteAllowed)
             {
-                throw new UnauthorizedAccessException("Changing files is switched off. The user can switch on \"Namen ändern erlauben\" in the settings of the AutoNumber extension.");
+                throw new UnauthorizedAccessException("Changing files is switched off. The user can switch on \"Änderungen erlauben\" in the settings of the AutoNumber extension.");
             }
 
             var result = await HeadlessEditor.RestoreBackup(PictureFolders.ResolveFile(file), backup, apply);
@@ -97,7 +97,7 @@ public static class McpTools
     [McpServerTool(Name = "set_names", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false, Title = "Set names in a numbered image")]
     [Description("Sets or removes the names of numbers in one image saved by AutoNumber and saves the file as the app would: "
         + "the names list in the picture is redrawn and the embedded data updated. Numbers, positions, title and formatting "
-        + "stay. Like a save in the app it brings the file to the current format: a file without 'photoId' gets one, and "
+        + "stay (title and description: set_title_description). Like a save in the app it brings the file to the current format: a file without 'photoId' gets one, and "
         + "the picture of a file from an older version is laid out by today's rules, so its size can change. Without 'apply' it only returns the changes (old and new name per number) and writes nothing: "
         + "always do that first, show the user the changes, and call again with apply=true only after they agreed. "
         + "Give only the numbers to change; an empty name removes the name. The file as it was before is kept as a backup in "
@@ -117,7 +117,7 @@ public static class McpTools
         {
             if (apply && !PictureFolders.WriteAllowed)
             {
-                throw new UnauthorizedAccessException("Changing names is switched off. The user can switch on \"Namen ändern erlauben\" "
+                throw new UnauthorizedAccessException("Changing names is switched off. The user can switch on \"Änderungen erlauben\" "
                     + "in the settings of the AutoNumber extension (or start the server with --write). Until then names can only be changed in the app.");
             }
 
@@ -130,6 +130,42 @@ public static class McpTools
         }
     }
 
+
+    [McpServerTool(Name = "set_title_description", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false, Title = "Set title and description of a numbered image")]
+    [Description("Sets the title and/or the description of one image saved by AutoNumber and saves the file as the app would: "
+        + "the band above the photo is redrawn, so the picture's height changes with the number of lines; numbers, "
+        + "names and formatting stay. Leave out what should stay as it is; an empty text removes it. The description "
+        + "may have several lines, the title is one line. Works like set_names: without 'apply' it only returns the "
+        + "changes, so always do that first, show the user old and new text, and apply only after they agreed; give "
+        + "'oldTitle' / 'oldDescription' (the texts from the preview) when applying, and the server refuses if the file "
+        + "changed in between. The file as it was before is kept in 'AutoNumber-Sicherung' (undo: restore_backup). "
+        + "Whether the picture shows title and description is the picture's own setting and is not changed. Fails if the "
+        + "file is open in the AutoNumber app or if the user has not switched on changes in the server's settings.")]
+    public static async Task<string> SetTitleDescription(
+        [Description("The JPG or PDF to change: the full path as returned by list_numbered_images or find_person, "
+            + "or a path relative to the picture folders set up for the server.")] string file,
+        [Description("The new title. Leave out to keep the title; empty removes it.")] string? title = null,
+        [Description("The new description. Leave out to keep the description; empty removes it.")] string? description = null,
+        [Description("Optional: the title as it is now; if the file says something else, nothing is written.")] string? oldTitle = null,
+        [Description("Optional: the description as it is now; if the file says something else, nothing is written.")] string? oldDescription = null,
+        [Description("False (default): preview only, nothing is written. True: write the file.")] bool apply = false)
+    {
+        try
+        {
+            if (apply && !PictureFolders.WriteAllowed)
+            {
+                throw new UnauthorizedAccessException("Changing files is switched off. The user can switch on \"Änderungen erlauben\" "
+                    + "in the settings of the AutoNumber extension (or start the server with --write). Until then title and description can only be changed in the app.");
+            }
+
+            var result = await HeadlessEditor.SetTexts(PictureFolders.ResolveFile(file), title, description, oldTitle, oldDescription, apply);
+            return JsonSerializer.Serialize(result, Catalog.Json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            throw new McpException(ex.Message);
+        }
+    }
 
     [McpServerTool(Name = "list_numbered_images", ReadOnly = true, Title = "List numbered images")]
     [Description("Reads all group photos in a folder that were numbered and saved with AutoNumber (JPG or PDF) "

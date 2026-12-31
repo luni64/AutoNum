@@ -66,9 +66,10 @@ Without picture folders every full path is accepted.
 - Prompts for the chat app's menu: `namensliste` (table of all names), `unbekannte` (who is still
   missing), `person_suchen` (find a person and show the pictures).
 
-## Changing names (`set_names`)
+## Changing names, title and description
 
-The only thing the server can change. Off by default: switch on "Namen ändern erlauben" in the
+Names (`set_names`), title and description (`set_title_description`) are all the server can
+change. Off by default: switch on "Änderungen erlauben" in the
 extension's settings, or start the server with `autonum mcp --write <folder> ...`.
 
 - `set_names(file, names, apply)` / `autonum set-names <file> "7=Anna Huber" "12=" [--apply]`. An
@@ -79,6 +80,10 @@ extension's settings, or start the server with `autonum mcp --write <folder> ...
   data stay consistent. Numbers, positions, title and formatting stay as they are.
 - Before writing, the file is copied to the subfolder `AutoNumber-Sicherung` (name plus date and
   time). If saving or the check afterwards fails, the file is put back. Listings skip that folder.
+- `set_title_description(file, title, description, apply)` / `autonum set-text <file> [--title
+  "..."] [--description "..."] [--apply]` works the same way: what is left out stays, an empty text
+  removes it, `oldTitle` / `oldDescription` guard against a stale preview. Whether the picture
+  shows title and description is the picture's own setting and is not changed.
 - `oldName` per number (optional) is the name the preview showed; if the file says something else
   by the time of writing, nothing is written.
 - `restore_backup(file, backup, apply)` / `autonum restore <file> [--apply]` lists the earlier
