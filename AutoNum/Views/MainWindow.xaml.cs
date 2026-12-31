@@ -15,6 +15,7 @@ namespace AutoNumber
     public partial class MainWindow : MetroWindow
     {
         public static RoutedUICommand OpenFormatDialogCommand { get; } = new(nameof(OpenFormatDialogCommand), nameof(OpenFormatDialogCommand), typeof(MainWindow));
+        public static RoutedUICommand OpenPersonDetailsCommand { get; } = new(nameof(OpenPersonDetailsCommand), nameof(OpenPersonDetailsCommand), typeof(MainWindow));
 
         public MainWindow(MainVM mainVM)
         {
@@ -183,6 +184,40 @@ namespace AutoNumber
             }
 
             dialog.Owner = this;
+            dialog.ShowDialog();
+        }
+
+        private void OpenPersonDetails_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+        {
+            e.CanExecute = e.Parameter is Person;
+        }
+
+        private void OpenPersonDetails_Executed(object sender, ExecutedRoutedEventArgs e)
+        {
+            if (e.Parameter is not Person person)
+            {
+                return;
+            }
+
+            // The button takes no focus, so a name still being typed in the table would not be
+            // committed yet and the dialog would show the old one. The text box is written back
+            // directly: clicking the button cell makes it the grid's current cell, and CommitEdit
+            // alone then no longer reaches the cell that is being edited.
+            (Keyboard.FocusedElement as System.Windows.Controls.TextBox)?
+                .GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+            for (var element = e.OriginalSource as DependencyObject; element is not null; element = System.Windows.Media.VisualTreeHelper.GetParent(element))
+            {
+                if (element is System.Windows.Controls.DataGrid grid)
+                {
+                    grid.CommitEdit();
+                    break;
+                }
+            }
+
+            var dialog = new PersonDetailsDialog(person)
+            {
+                Owner = this
+            };
             dialog.ShowDialog();
         }
     }

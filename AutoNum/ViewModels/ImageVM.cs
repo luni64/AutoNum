@@ -177,7 +177,13 @@ namespace AutoNumber.ViewModels
             var restoredPersons = md.Persons.Select(p => new Person(p.Label.Number, p.Name.Text,
                 new PointF(p.Label.CenterX + (float)centerOffset, p.Label.CenterY + (float)centerOffset))
             {
-                Row = p.Row
+                Row = p.Row,
+                BirthDate = p.Details?.BirthDate ?? string.Empty,
+                BirthPlace = p.Details?.BirthPlace ?? string.Empty,
+                DeathDate = p.Details?.DeathDate ?? string.Empty,
+                DeathPlace = p.Details?.DeathPlace ?? string.Empty,
+                Note = p.Details?.Note ?? string.Empty,
+                Reference = p.Details?.Reference ?? string.Empty,
             });
             Persons.AddRange(restoredPersons);
 

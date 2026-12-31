@@ -152,7 +152,7 @@ namespace AutoNumber.ViewModels
             if (_imageVM.Bitmap is null) return;
 
             // Check if there are any names in the list
-            bool hasNames = _imageVM.Persons.Any(p => !string.IsNullOrEmpty(p.Name.Text));
+            bool hasNames = _imageVM.Persons.Any(p => !string.IsNullOrEmpty(p.Name.Text) || p.HasDetails);
 
             if (hasNames && _dialogCoordinator != null && _mainVM != null)
             {
@@ -312,7 +312,7 @@ namespace AutoNumber.ViewModels
         /// <summary>Asks before all labels are deleted, if names or numbers set by hand would be lost.</summary>
         private async Task<bool> ConfirmDeleteAllAsync()
         {
-            var hasNames = _imageVM.Persons.Any(p => !string.IsNullOrEmpty(p.Name.Text));
+            var hasNames = _imageVM.Persons.Any(p => !string.IsNullOrEmpty(p.Name.Text) || p.HasDetails);
             if ((!hasNames && !HasManualLabels()) || _dialogCoordinator is null || _mainVM is null)
             {
                 return true;

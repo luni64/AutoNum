@@ -1,0 +1,132 @@
+<mah:MetroWindow x:Class="AutoNumber.Views.PersonDetailsDialog"
+				 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+				 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+				 xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+				 Title="Angaben zur Person"
+				 Width="520"
+				 SizeToContent="Height"
+				 ShowInTaskbar="False"
+				 WindowStartupLocation="CenterOwner"
+				 ResizeMode="NoResize">
+	<!--
+		DataContext: the Person. The fields bind to it directly, so typing applies at
+		once and there is nothing to confirm (like the formatting dialogs).
+	-->
+	<mah:MetroWindow.Resources>
+		<Style x:Key="SectionHeader" TargetType="TextBlock">
+			<Setter Property="FontSize" Value="14"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Foreground" Value="{DynamicResource MahApps.Brushes.Accent}"/>
+			<Setter Property="Margin" Value="0,12,0,8"/>
+		</Style>
+
+		<Style x:Key="FormLabel" TargetType="TextBlock">
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="Margin" Value="0,0,16,10"/>
+		</Style>
+
+		<Style x:Key="Hint" TargetType="TextBlock">
+			<Setter Property="TextWrapping" Value="Wrap"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="Foreground" Value="#666666"/>
+		</Style>
+
+		<Style x:Key="Field" TargetType="TextBox" BasedOn="{StaticResource MahApps.Styles.TextBox}">
+			<Setter Property="Margin" Value="0,0,0,10"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
+		</Style>
+	</mah:MetroWindow.Resources>
+
+	<StackPanel Margin="20,12,20,16" Grid.IsSharedSizeScope="True">
+
+		<TextBlock FontSize="18" FontWeight="SemiBold" Margin="0,4,0,8">
+			<Run Text="Nr."/>
+			<Run Text="{Binding Label.Number, Mode=OneWay}"/>
+		</TextBlock>
+
+		<Grid>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
+				<ColumnDefinition Width="*"/>
+			</Grid.ColumnDefinitions>
+			<TextBlock Grid.Column="0" Text="Name" Style="{StaticResource FormLabel}"/>
+			<TextBox Grid.Column="1" Style="{StaticResource Field}"
+					 Text="{Binding Name.Text, UpdateSourceTrigger=PropertyChanged}"/>
+		</Grid>
+
+		<TextBlock Text="Lebensdaten" Style="{StaticResource SectionHeader}"/>
+		<Grid>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
+				<ColumnDefinition Width="140"/>
+				<ColumnDefinition Width="Auto"/>
+				<ColumnDefinition Width="*"/>
+			</Grid.ColumnDefinitions>
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+			</Grid.RowDefinitions>
+
+			<TextBlock Grid.Row="0" Grid.Column="0" Text="Geboren" Style="{StaticResource FormLabel}"/>
+			<TextBox x:Name="BirthDateTextBox" Grid.Row="0" Grid.Column="1" Style="{StaticResource Field}"
+					 mah:TextBoxHelper.Watermark="Datum"
+					 Text="{Binding BirthDate, UpdateSourceTrigger=PropertyChanged}"/>
+			<TextBlock Grid.Row="0" Grid.Column="2" Text="in" Style="{StaticResource FormLabel}" Margin="12,0,12,10"/>
+			<TextBox Grid.Row="0" Grid.Column="3" Style="{StaticResource Field}"
+					 mah:TextBoxHelper.Watermark="Ort"
+					 Text="{Binding BirthPlace, UpdateSourceTrigger=PropertyChanged}"/>
+
+			<TextBlock Grid.Row="1" Grid.Column="0" Text="Gestorben" Style="{StaticResource FormLabel}"/>
+			<TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource Field}"
+					 mah:TextBoxHelper.Watermark="Datum"
+					 Text="{Binding DeathDate, UpdateSourceTrigger=PropertyChanged}"/>
+			<TextBlock Grid.Row="1" Grid.Column="2" Text="in" Style="{StaticResource FormLabel}" Margin="12,0,12,10"/>
+			<TextBox Grid.Row="1" Grid.Column="3" Style="{StaticResource Field}"
+					 mah:TextBoxHelper.Watermark="Ort"
+					 Text="{Binding DeathPlace, UpdateSourceTrigger=PropertyChanged}"/>
+
+			<TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Style="{StaticResource Hint}"
+					   Text="Freier Text, zum Beispiel 2.3.1854, 1854, um 1854 oder vor 1860."/>
+		</Grid>
+
+		<TextBlock Text="Weitere Angaben" Style="{StaticResource SectionHeader}"/>
+		<Grid>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>
+				<ColumnDefinition Width="*"/>
+			</Grid.ColumnDefinitions>
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+			</Grid.RowDefinitions>
+
+			<TextBlock Grid.Row="0" Grid.Column="0" Text="Zusatz" Style="{StaticResource FormLabel}" VerticalAlignment="Top" Margin="0,6,16,10"/>
+			<TextBox Grid.Row="0" Grid.Column="1" Style="{StaticResource Field}"
+					 TextWrapping="Wrap"
+					 MinLines="2"
+					 MaxLines="4"
+					 VerticalContentAlignment="Top"
+					 mah:TextBoxHelper.Watermark="z. B. Sohn des Joseph Müller *1799"
+					 Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"/>
+
+			<TextBlock Grid.Row="1" Grid.Column="0" Text="Kennung" Style="{StaticResource FormLabel}"/>
+			<TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource Field}" Width="180" HorizontalAlignment="Left"
+					 Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}"/>
+
+			<TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Hint}"
+					   Text="Nummer oder ID der Person in Ihrem Stammbaumprogramm. Sie wird mit dem Bild gespeichert, aber nie gedruckt."/>
+		</Grid>
+
+		<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,28,0,0">
+			<Button Content="Schliessen"
+					Width="110"
+					Height="40"
+					IsDefault="True"
+					IsCancel="True"
+					Click="Close_Click"/>
+		</StackPanel>
+	</StackPanel>
+</mah:MetroWindow>

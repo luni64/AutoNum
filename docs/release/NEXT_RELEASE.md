@@ -9,6 +9,7 @@
 - Names table in the saved JPG: row texts ("Reihe 2:") are now bold, as in the preview and the running text.
 - #15 Lock for the number labels: new toggle (padlock) in the Nummerierung button group. The icon shows the state (open / closed padlock). While it is on, dragging on a number pans the picture instead of moving the number, and right-click neither adds nor deletes a number. Not saved.
 - Alignment for title and description: the format dialog of each (gear icon) has a new "Ausrichtung" choice (left, centred, right). Default as before: title centred, description left. Saved with the image; can be set as default ("Als Standard übernehmen", Settings → Formatierung). Preview and JPG.
+- Details of a person (step 1 of 4, entry and saving only): each row of the names table has a small button at its right edge that opens "Angaben zur Person": born and died (date as free text, place), "Zusatz" (free text, e.g. "Sohn des Joseph Müller *1799") and "Kennung" (ID of the person in the family tree program, never printed). The button is coloured when a person has details and shows them as tooltip; the dialog applies what is typed at once. The details are saved with the image (JPG and PDF) and survive a name change made through the AI interface. They are not printed yet; planned next: print levels (name only / with "(*1839–1901)" / everything) per picture and PDF, template and export option, server.
 
 ## Experimental (branch `feature/ai-interface`, not decided for 2.7)
 

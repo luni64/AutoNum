@@ -208,6 +208,13 @@ AutoNum/
 - A form for people without AutoNumber: `FileManager.BuildNameTemplate` collects the current image as a `NameTemplateImage` (photo with labels from `ToPhotoWithLabelsBitmap`, reduced to 1400 px; groups as in the names list), `NameTemplate.Write` writes one or more of them as `.txt` or, through `WordNameTemplate` (Open XML SDK, Word not needed), as `.docx`. In the Word file the photo is made up to 30 % smaller if the names then fit on the same page (heights are estimated, since only Word knows the real layout); the last three rows of a table always stay together.
 - For reading names back in later (#32), the Word file contains a custom XML part (`urn:autonumber:name-template`, with a `version`): per image the file name, image ID, size and the position of each number. The caption of each table (`AutoNumber <index>`) links it to its image. Templates already sent out must stay readable, so raise the version when changing this.
 
+### Person Details (in progress: entry and saving; not printed yet)
+- Besides the name a person can carry details that identify it in the sources: birth and death (date and place), a free note ("Zusatz") and a reference ("Kennung", the person's ID in the user's family tree program, never printed). Dates are **plain text** on purpose ("um 1854", "vor 1860", only a year). There are no fields for relations; those go into the note, so the app does not turn into a family tree program.
+- `Person` (view model) holds the six strings plus `HasDetails` / `DetailsSummary`; `Model/PersonDetails` is the stored form. `AutoNumPerson.Details` is optional and left out of the JSON for a person without details, so files without details look exactly as before and older files load unchanged. No new metadata version: AutoNum ≤ 2.7 ignores the field and drops it when it saves the file.
+- Entry: a button column in the names table (`NamesView.xaml`, cell not focusable, so Tab/Enter still run down the name column) raises `MainWindow.OpenPersonDetailsCommand`, which opens `PersonDetailsDialog` for that one person. The fields bind to the `Person` itself and apply at once (no OK/Cancel, like the formatting dialogs); the person's marker is highlighted while the dialog is open.
+- `PersonDetails.FullText` builds the one-line text ("*2.3.1854 Ingolstadt, †um 1920 München, Sohn des …") used by the tooltip today and meant for the printed "everything" level later.
+- Changing detail fields does not re-layout the names list yet, because nothing of them is printed.
+
 ## Data Flow
 
 ### Open fresh image (no AutoNum metadata)

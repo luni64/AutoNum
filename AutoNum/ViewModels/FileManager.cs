@@ -183,7 +183,7 @@ namespace AutoNumber.ViewModels
 
         private async Task<bool> ConfirmReplaceImageAsync()
         {
-            if (!_mainVM.PictureVM.Persons.Any(p => !string.IsNullOrEmpty(p.Name.Text)))
+            if (!_mainVM.PictureVM.Persons.Any(p => !string.IsNullOrEmpty(p.Name.Text) || p.HasDetails))
             {
                 return true;
             }

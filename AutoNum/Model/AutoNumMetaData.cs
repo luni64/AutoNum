@@ -60,12 +60,16 @@ namespace AutoNumber.Model
         public int Row { get; set; }
         public Label Label { get; set; } = null!;
         public Name Name { get; set; } = null!;
+        /// <summary>Birth, death, note and reference; left out of the file for a person without any (and in files written before 3.0).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public PersonDetails? Details { get; set; }
 
         public AutoNumPerson(Person person)
         {
             Row = person.Row;
             Label = new(person.Label);
             Name = new(person.Name);
+            Details = PersonDetails.From(person);
         }
 
         public AutoNumPerson() { }
