@@ -8,7 +8,7 @@ using System.Text.Json;
 namespace AutoNumber.Cli;
 
 /// <summary>
-/// The tools an AI assistant sees. All read-only except set_names, set_title_description and restore_backup, which only work when the user
+/// The tools an AI assistant sees. All read-only except set_names, set_person_details, set_title_description and restore_backup, which only work when the user
 /// switched writing on (<see cref="PictureFolders.WriteAllowed"/>).
 /// </summary>
 [McpServerToolType]
@@ -21,12 +21,16 @@ public static class McpTools
     public const string BaseInstructions =
         "AutoNumber is a Windows app that numbers the people in group photos and stores their names in the saved "
         + "JPG or PDF. This server reads those files; the app need not be running. To number a photo, renumber, move "
-        + "numbers or change title and description, the user has to use the AutoNumber app "
+        + "numbers or change how the picture is laid out, the user has to use the AutoNumber app "
         + "(https://autonumber.niggl-schlagbauer.de/). If no folder is given, ask for one. Start with "
         + "list_numbered_images, then use show_numbered_image to show where someone stands.\n"
         + "Reading the data: an empty name means the person is not identified yet. Names are free text; they may "
         + "contain notes, birth names or references to other numbers of the same picture, and the same person can be "
-        + "spelled differently from photo to photo. 'row' is the row of the group as the picture's names list prints "
+        + "spelled differently from photo to photo. A person can carry details that identify it in the sources: "
+        + "birthDate, birthPlace, deathDate, deathPlace, note (free text, e.g. \"Sohn des Joseph Müller *1799\") and "
+        + "reference (the person's ID in the user's family tree program, never printed). Dates are free text as the "
+        + "user typed them (\"2.3.1854\", \"um 1854\", \"vor 1860\"); a field that is not filled in is left out. "
+        + "Two persons with the same name but different details are different people. 'row' is the row of the group as the picture's names list prints "
         + "it; 'rowOrder' says whether row 1 is the back row (topToBottom), the front row (bottomToTop) or a group "
         + "the user defined by hand (groups). Row 0 with rowOrder 'none' means the picture is not divided into rows; "
         + "it says nothing about where the person stands.\n"
@@ -35,10 +39,13 @@ public static class McpTools
 
     /// <summary>The instructions plus the picture folders set up for this run.</summary>
     public static string ServerInstructions => BaseInstructions + "\n" + (PictureFolders.WriteAllowed
-        ? "Names can be changed with set_names, title and description with set_title_description (undo: restore_backup); nothing else can be changed. "
+        ? "Names can be changed with set_names, a person's details (and name) with set_person_details, title and description with "
+            + "set_title_description (undo: restore_backup); nothing else can be changed. "
             + "Always call them first without apply, show the user the old and new texts, and apply only after they agreed. "
-            + "Never change anything on your own initiative, and do not 'correct' spellings unasked: these are the user's family records."
-        : "The server is read-only: names, title and description can only be changed in the app, unless the user switches on "
+            + "Never change anything on your own initiative, and do not 'correct' spellings unasked: these are the user's family records. "
+            + "Enter only details that come from the user or from a source the user gave you (their family tree, a document), "
+            + "never a guess; if a date is uncertain, write it as uncertain (\"um 1854\")."
+        : "The server is read-only: names, details, title and description can only be changed in the app, unless the user switches on "
             + "\"Änderungen erlauben\" in the extension's settings.")
         + folderInstructions;
 
@@ -97,7 +104,7 @@ public static class McpTools
     [McpServerTool(Name = "set_names", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false, Title = "Set names in a numbered image")]
     [Description("Sets or removes the names of numbers in one image saved by AutoNumber and saves the file as the app would: "
         + "the names list in the picture is redrawn and the embedded data updated. Numbers, positions, title and formatting "
-        + "stay (title and description: set_title_description). Like a save in the app it brings the file to the current format: a file without 'photoId' gets one, and "
+        + "stay (title and description: set_title_description; details of a person, also together with the name: set_person_details). Like a save in the app it brings the file to the current format: a file without 'photoId' gets one, and "
         + "the picture of a file from an older version is laid out by today's rules, so its size can change. Without 'apply' it only returns the changes (old and new name per number) and writes nothing: "
         + "always do that first, show the user the changes, and call again with apply=true only after they agreed. "
         + "Give only the numbers to change; an empty name removes the name. The file as it was before is kept as a backup in "
@@ -130,6 +137,48 @@ public static class McpTools
         }
     }
 
+    [McpServerTool(Name = "set_person_details", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false, Title = "Set details of persons in a numbered image")]
+    [Description("Sets the details of persons in one image saved by AutoNumber, so that later generations can find them in "
+        + "the sources: birthDate, birthPlace, deathDate, deathPlace, note (free text, e.g. \"Sohn des Joseph Müller *1799\") "
+        + "and reference (the person's ID in the user's family tree program; never printed). Dates are free text; write "
+        + "them the way the user's records do (\"2.3.1854\", \"1854\", \"um 1854\", \"vor 1860\"). Per number give only the "
+        + "fields to change: a field left out stays as it is, an empty text removes it. 'name' can be given as well, so "
+        + "that a person's name and details go into one save. Works like set_names: the file is saved as the app would "
+        + "(names list redrawn, embedded data updated); without 'apply' it only returns the changes, so always do that "
+        + "first, show the user old and new values, and apply only after they agreed; the earlier state is kept in "
+        + "'AutoNumber-Sicherung' (undo: restore_backup). 'namesList' in the result shows how the changed persons are "
+        + "printed in the picture: how much of the details the names list prints (only the name, the years as in "
+        + "\"Hans Müller (*1854–1920)\", or all details) is the picture's own setting, which this server does not change; "
+        + "the result says so when details are saved but not printed. Give 'old' per number (the values from the preview) "
+        + "when applying: the server then refuses if the file changed in between. A JPG is compressed anew on every "
+        + "save, so collect all changes of one picture into one call. Enter only what the user or their sources say, never "
+        + "a guess. Fails if a number is not in the picture, if the file is open in the AutoNumber app, or if the user "
+        + "has not switched on changes in the server's settings.")]
+    public static async Task<string> SetPersonDetails(
+        [Description("The JPG or PDF to change: the full path as returned by list_numbered_images or find_person, "
+            + "or a path relative to the picture folders set up for the server.")] string file,
+        [Description("The details to set, e.g. [{\"number\": 7, \"birthDate\": \"2.3.1854\", \"birthPlace\": \"Ingolstadt\", "
+            + "\"deathDate\": \"um 1920\", \"note\": \"Sohn des Joseph Müller *1799\", \"reference\": \"I1234\", "
+            + "\"old\": {\"birthDate\": \"\"}}]. Fields: name, birthDate, birthPlace, deathDate, deathPlace, note, reference. "
+            + "'old' is optional: the values as they are now (any of the same fields); if the file says something else, nothing is written.")] DetailEntry[] details,
+        [Description("False (default): preview only, nothing is written. True: write the file.")] bool apply = false)
+    {
+        try
+        {
+            if (apply && !PictureFolders.WriteAllowed)
+            {
+                throw new UnauthorizedAccessException("Changing files is switched off. The user can switch on \"Änderungen erlauben\" "
+                    + "in the settings of the AutoNumber extension (or start the server with --write). Until then details can only be entered in the app.");
+            }
+
+            var result = await HeadlessEditor.SetDetails(PictureFolders.ResolveFile(file), details ?? [], apply);
+            return JsonSerializer.Serialize(result, Catalog.Json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            throw new McpException(ex.Message);
+        }
+    }
 
     [McpServerTool(Name = "set_title_description", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false, Title = "Set title and description of a numbered image")]
     [Description("Sets the title and/or the description of one image saved by AutoNumber and saves the file as the app would: "
@@ -171,7 +220,9 @@ public static class McpTools
     [Description("Reads all group photos in a folder that were numbered and saved with AutoNumber (JPG or PDF) "
         + "and returns, per image, the file path, title, description, image ID and the list of persons "
         + "(number in the picture, row, name). An empty name means the person is not identified yet. Names are free "
-        + "text and may contain notes or references to other numbers. 'row' is the row as the picture's names list "
+        + "text and may contain notes or references to other numbers. A person can also carry details, each only when "
+        + "filled in: birthDate, birthPlace, deathDate, deathPlace (dates are free text such as \"um 1854\"), note and "
+        + "reference (the person's ID in the user's family tree program). 'row' is the row as the picture's names list "
         + "prints it, with 'rowOrder' telling whether row 1 is the back row (topToBottom), the front row (bottomToTop) "
         + "or a hand-made group (groups); row 0 means the picture is not divided into rows. "
         + "Use it to answer questions such as 'who is on which photo', to build name lists or spreadsheets, "
@@ -202,14 +253,15 @@ public static class McpTools
     }
 
     [McpServerTool(Name = "find_person", ReadOnly = true, Title = "Find a person by name")]
-    [Description("Searches the names in all numbered images of a folder and its subfolders and returns only the hits: "
-        + "file, title, number, row and the full name text. Case, umlauts (ä = ae), ß, accents and the order of the words "
-        + "do not matter; every word given has to occur in the name. Much shorter than listing everything. "
+    [Description("Searches the names and the persons' details (places, dates, note, reference) in all numbered images of a folder and its subfolders and returns only the hits: "
+        + "file, title, number, row and the full name text, plus the person's details in one line ('details', e.g. "
+        + "\"*2.3.1854 Ingolstadt, †1920\") and 'reference' (ID in the user's family tree program) where the file has them. Case, umlauts (ä = ae), ß, accents and the order of the words "
+        + "do not matter; every word given has to occur in the name or the details ('matchedIn' names the detail fields a hit needed; without it the name alone matched). Much shorter than listing everything. "
         + "Different people can carry the same name (mother and daughter), and the same person can be named differently "
-        + "from photo to photo: a hit is a name match, not proof of identity. Then use show_numbered_image with "
+        + "from photo to photo: a hit is a name match, not proof of identity; details or the same reference help to tell. Then use show_numbered_image with "
         + "'highlight' to show where the person stands." + readOnlyNote)]
     public static string FindPerson(
-        [Description("Name or part of it, e.g. \"Hans Müller\" or just \"Müller\".")] string name,
+        [Description("Name or part of it, e.g. \"Hans Müller\" or just \"Müller\"; also words from the details, e.g. a place or the reference.")] string name,
         [Description("Folder to search: a full path or a name relative to the picture folders set up for the server. "
             + "Empty = all picture folders.")] string? folder = null,
         [Description("Also search subfolders. Default true.")] bool recursive = true)

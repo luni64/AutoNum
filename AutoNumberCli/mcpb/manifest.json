@@ -31,15 +31,16 @@
     "allow_write": {
       "type": "boolean",
       "title": "Änderungen erlauben",
-      "description": "Aus: Die Erweiterung liest nur. Ein: Der Assistent darf Namen, Titel und Beschreibung der Bilder eintragen oder ändern. Er zeigt die Änderungen vorher an; der alte Stand bleibt im Unterordner AutoNumber-Sicherung erhalten.",
+      "description": "Aus: Die Erweiterung liest nur. Ein: Der Assistent darf Namen, Details zu den Personen (Geburt, Tod, Zusatz), Titel und Beschreibung der Bilder eintragen oder ändern. Er zeigt die Änderungen vorher an; der alte Stand bleibt im Unterordner AutoNumber-Sicherung erhalten.",
       "default": false
     }
   },
   "tools": [
-    { "name": "list_numbered_images", "description": "Nummerierte Bilder eines Ordners mit Titel, Nummern und Namen auflisten" },
+    { "name": "list_numbered_images", "description": "Nummerierte Bilder eines Ordners mit Titel, Nummern, Namen und Details zu den Personen auflisten" },
     { "name": "find_person", "description": "Eine Person über ihren Namen in allen Bildern suchen" },
     { "name": "show_numbered_image", "description": "Ein Bild anzeigen, auf Wunsch mit markierten Nummern" },
     { "name": "set_names", "description": "Namen in einem Bild eintragen oder ändern (nur wenn in den Einstellungen erlaubt)" },
+    { "name": "set_person_details", "description": "Details zu Personen eintragen oder ändern: Geburt, Tod, Zusatz, Kennung (nur wenn in den Einstellungen erlaubt)" },
     { "name": "set_title_description", "description": "Titel und Beschreibung eines Bildes ändern (nur wenn in den Einstellungen erlaubt)" },
     { "name": "restore_backup", "description": "Eine Änderung rückgängig machen (früheren Stand aus AutoNumber-Sicherung zurückholen)" },
     { "name": "list_picture_folders", "description": "Die eingestellten Bilderordner und ihre Unterordner auflisten" }

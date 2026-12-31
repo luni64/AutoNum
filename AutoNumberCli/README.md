@@ -62,14 +62,14 @@ Without picture folders every full path is accepted.
 
 - `find_person` (`autonum find <folder> <name>`) searches the names of all images below a folder and
   returns only the hits. Case, umlauts (ä = ae), ß, accents and word order do not matter; every word
-  given has to occur in the name. A hit is a name match, not proof that it is the same person.
+  given has to occur in the name or in the person's details (`matchedIn` then names the fields). A hit is a name match, not proof that it is the same person.
 - Prompts for the chat app's menu: `namensliste` (table of all names), `unbekannte` (who is still
   missing), `person_suchen` (find a person and show the pictures).
 
-## Changing names, title and description
+## Changing names, details, title and description
 
-Names (`set_names`), title and description (`set_title_description`) are all the server can
-change. Off by default: switch on "Änderungen erlauben" in the
+Names (`set_names`), details of a person (`set_person_details`), title and description
+(`set_title_description`) are all the server can change. Off by default: switch on "Änderungen erlauben" in the
 extension's settings, or start the server with `autonum mcp --write <folder> ...`.
 
 - `set_names(file, names, apply)` / `autonum set-names <file> "7=Anna Huber" "12=" [--apply]`. An
@@ -84,6 +84,16 @@ extension's settings, or start the server with `autonum mcp --write <folder> ...
   "..."] [--description "..."] [--apply]` works the same way: what is left out stays, an empty text
   removes it, `oldTitle` / `oldDescription` guard against a stale preview. Whether the picture
   shows title and description is the picture's own setting and is not changed.
+- `set_person_details(file, details, apply)` / `autonum set-details <file> "7.birthDate=2.3.1854"
+  "7.birthPlace=Ingolstadt" "7.note=" [--apply]` sets the details of persons: `birthDate`,
+  `birthPlace`, `deathDate`, `deathPlace`, `note`, `reference` (dates are free text), and `name` so
+  that name and details of a person go into one save. A field left out stays, an empty text removes
+  it; `old` per number guards against a stale preview. The result's `namesList` shows how the
+  changed persons are printed. How much of the details the names list prints (only the name, the
+  years, everything) is the picture's own setting and is not changed; the result says so when
+  details are saved but not printed.
+- Reading: `list_numbered_images` gives the details per person (only the fields filled in),
+  `find_person` gives them in one line (`details`) plus `reference`, to tell namesakes apart.
 - `oldName` per number (optional) is the name the preview showed; if the file says something else
   by the time of writing, nothing is written.
 - `restore_backup(file, backup, apply)` / `autonum restore <file> [--apply]` lists the earlier
@@ -93,8 +103,6 @@ extension's settings, or start the server with `autonum mcp --write <folder> ...
 - As when saving in the app: a JPG is compressed anew, a file from an older version is brought to
   the current format (and gets a photo ID), and CSV/JSON files next to it are rewritten if that is
   switched on in the app's settings. A file from before 2.2 needs its original photo, as in the app.
-- Title and description cannot be changed yet; nothing in the app stands in the way any more
-  (the height of their band is calculated by the app's core, see `TopTextLayout`).
 
 ## Connect to Claude Desktop by hand
 

@@ -41,6 +41,37 @@ public sealed record NameChangeResult(string File, bool Applied, IReadOnlyList<N
     public string? Warning { get; init; }
 }
 
+/// <summary>
+/// The details to set for one number. A field left out stays as it is, an empty text removes it.
+/// <paramref name="Name"/> is here so that name and details of a person can go into one save.
+/// <paramref name="Old"/>, if given, holds the values the caller saw before (only the fields given
+/// are compared); the change is refused when the file says something else meanwhile.
+/// </summary>
+public sealed record DetailEntry(int Number, string? Name = null, string? BirthDate = null, string? BirthPlace = null,
+    string? DeathDate = null, string? DeathPlace = null, string? Note = null, string? Reference = null, DetailValues? Old = null);
+
+/// <summary>Values of a person as the caller saw them.</summary>
+public sealed record DetailValues(string? Name = null, string? BirthDate = null, string? BirthPlace = null,
+    string? DeathDate = null, string? DeathPlace = null, string? Note = null, string? Reference = null);
+
+/// <summary>One field of a person as it is and as it would be or was set.</summary>
+public sealed record DetailChange(int Number, string Field, string OldText, string NewText);
+
+/// <summary>What the picture's names list says about a person after the change.</summary>
+public sealed record PrintedEntry(int Number, string Printed);
+
+/// <summary>What <see cref="HeadlessEditor.SetDetails"/> did or would do.</summary>
+public sealed record DetailChangeResult(string File, bool Applied, IReadOnlyList<DetailChange> Changes, IReadOnlyList<int> Unchanged)
+{
+    /// <summary>The entries of the changed persons as the picture's names list prints them afterwards.</summary>
+    public IReadOnlyList<PrintedEntry>? NamesList { get; init; }
+    /// <summary>Copy of the file as it was before the change.</summary>
+    public string? Backup { get; init; }
+    public string? Note { get; init; }
+    /// <summary>Something the user has to do before applying.</summary>
+    public string? Warning { get; init; }
+}
+
 /// <summary>One text (title or description) as it is and as it would be or was set.</summary>
 public sealed record TextChange(string Field, string OldText, string NewText);
 
@@ -231,6 +262,151 @@ internal static class HeadlessEditor
         {
             Backup = backup,
             Note = "Written. The picture was redrawn with the new text; its height changes with the number of lines." + hiddenNote
+                + " The file as it was before is kept as backup; restore_backup brings it back.",
+        };
+    }
+
+    public const string FieldName = "name";
+
+    private static (string Field, string? Text)[] fields(string? name, string? birthDate, string? birthPlace, string? deathDate, string? deathPlace, string? note, string? reference) =>
+    [
+        (FieldName, name), ("birthDate", birthDate), ("birthPlace", birthPlace), ("deathDate", deathDate),
+        ("deathPlace", deathPlace), ("note", note), ("reference", reference),
+    ];
+
+    /// <summary>Name and details of every number as the file has them, by field.</summary>
+    private static Dictionary<int, Dictionary<string, string>> currentDetails(NumberedImage image) =>
+        image.ToInfo().Persons.ToDictionary(p => p.Number, p => fields(p.Name, p.BirthDate, p.BirthPlace, p.DeathDate, p.DeathPlace, p.Note, p.Reference)
+            .ToDictionary(f => f.Field, f => cleanName(f.Text)));
+
+    /// <summary>
+    /// Sets details (and, if given, names) of persons. Same route and same safeguards as
+    /// <see cref="SetNames"/>. What the names list prints of the details is the file's own setting
+    /// and stays as it is.
+    /// </summary>
+    public static async Task<DetailChangeResult> SetDetails(string file, IReadOnlyList<DetailEntry> entries, bool apply)
+    {
+        var image = Catalog.Read(file);
+        file = image.Path;
+        var current = currentDetails(image);
+
+        var unknown = entries.Select(e => e.Number).Where(number => !current.ContainsKey(number)).Distinct().Order().ToList();
+        if (unknown.Count > 0)
+        {
+            throw new ArgumentException($"Not in the picture: number {string.Join(", ", unknown)}. The picture has the numbers {describeNumbers(current.Keys)}. Nothing was changed.");
+        }
+
+        var wanted = new Dictionary<(int Number, string Field), string>();
+        var stale = new List<string>();
+        foreach (var e in entries)
+        {
+            foreach (var (field, text) in fields(e.Name, e.BirthDate, e.BirthPlace, e.DeathDate, e.DeathPlace, e.Note, e.Reference))
+            {
+                if (text is not null)
+                {
+                    wanted[(e.Number, field)] = cleanName(text);
+                }
+            }
+
+            // A preview can be out of date by the time the user agrees
+            if (e.Old is { } old)
+            {
+                stale.AddRange(fields(old.Name, old.BirthDate, old.BirthPlace, old.DeathDate, old.DeathPlace, old.Note, old.Reference)
+                    .Where(f => f.Text is not null && current[e.Number][f.Field] != cleanName(f.Text))
+                    .Select(f => $"{e.Number} {f.Field} (now \"{current[e.Number][f.Field]}\", expected \"{cleanName(f.Text)}\")"));
+            }
+        }
+
+        if (wanted.Count == 0)
+        {
+            throw new ArgumentException("Give at least one field to set (birthDate, birthPlace, deathDate, deathPlace, note, reference or name). Nothing was changed.");
+        }
+
+        if (stale.Count > 0)
+        {
+            throw new InvalidOperationException($"The file has changed since the preview: number {string.Join(", ", stale)}. Nothing was changed. Show the user the current values and ask again.");
+        }
+
+        var changes = wanted.Where(w => current[w.Key.Number][w.Key.Field] != w.Value)
+            .Select(w => new DetailChange(w.Key.Number, w.Key.Field, current[w.Key.Number][w.Key.Field], w.Value))
+            .OrderBy(c => c.Number).ToList();
+        var unchanged = entries.Select(e => e.Number).Distinct().Except(changes.Select(c => c.Number)).Order().ToList();
+
+        // The entries as the names list prints them afterwards
+        var level = image.DetailLevel;
+        var namesList = changes.Select(c => c.Number).Distinct().Select(number =>
+        {
+            var after = new Dictionary<string, string>(current[number]);
+            foreach (var c in changes.Where(c => c.Number == number))
+            {
+                after[c.Field] = c.NewText;
+            }
+
+            string suffix = level switch
+            {
+                PersonDetailLevel.LifeDates => PersonDetails.LifeDates(after["birthDate"], after["deathDate"]),
+                PersonDetailLevel.All when PersonDetails.FullText(after["birthDate"], after["birthPlace"], after["deathDate"], after["deathPlace"], after["note"]) is { Length: > 0 } all => $"({all})",
+                _ => string.Empty,
+            };
+            return new PrintedEntry(number, $"{after[FieldName]} {suffix}".Replace('\u00A0', ' ').Trim());
+        }).ToList();
+
+        string levelNote = !image.NamesListShown ? NoListNote : level switch
+        {
+            PersonDetailLevel.NameOnly => " This picture's names list is set to print names only (\"Details: Nur Name\"), so the details are saved in the file but not visible in the picture; "
+                + "the user can change that in AutoNumber (this server does not change settings).",
+            PersonDetailLevel.LifeDates => " This picture's names list is set to print only the years of birth and death after the name (\"Details: Lebensdaten\"); places and note are saved in the file "
+                + "but not printed. The user can choose \"Alle Details\" in AutoNumber (this server does not change settings).",
+            _ => string.Empty,
+        };
+
+        if (!apply || changes.Count == 0)
+        {
+            return new DetailChangeResult(file, false, changes, unchanged)
+            {
+                NamesList = changes.Count == 0 ? null : namesList,
+                Note = changes.Count == 0
+                    ? "Nothing to change: the values are already as given."
+                    : "Preview only, nothing was written. Show these changes to the user and call again with apply=true once they agree." + levelNote,
+                Warning = changes.Count > 0 ? openWarning(file) : null,
+            };
+        }
+
+        string backup = await write(file,
+            mainVM =>
+            {
+                foreach (var change in changes)
+                {
+                    var person = mainVM.PictureVM.Persons.FirstOrDefault(p => p.Label.Number == change.Number)
+                        ?? throw new InvalidDataException($"Number {change.Number} was not found after opening the file.");
+                    switch (change.Field)
+                    {
+                        case FieldName: person.Name.Text = change.NewText; break;
+                        case "birthDate": person.BirthDate = change.NewText; break;
+                        case "birthPlace": person.BirthPlace = change.NewText; break;
+                        case "deathDate": person.DeathDate = change.NewText; break;
+                        case "deathPlace": person.DeathPlace = change.NewText; break;
+                        case "note": person.Note = change.NewText; break;
+                        case "reference": person.Reference = change.NewText; break;
+                    }
+                }
+            },
+            () =>
+            {
+                var saved = currentDetails(NumberedImage.TryRead(file) ?? throw new InvalidDataException("The saved file could not be read back."));
+                var wrong = wanted.Where(w => !saved.TryGetValue(w.Key.Number, out var person) || person[w.Key.Field] != w.Value)
+                    .Select(w => $"{w.Key.Number} {w.Key.Field}").ToList();
+                if (wrong.Count > 0)
+                {
+                    throw new InvalidDataException($"After saving, these values were not as given: {string.Join(", ", wrong)}.");
+                }
+            });
+
+        return new DetailChangeResult(file, true, changes, unchanged)
+        {
+            NamesList = namesList,
+            Backup = backup,
+            Note = "Written." + (image.NamesListShown ? " The picture's names list was redrawn." : string.Empty) + levelNote
                 + " The file as it was before is kept as backup; restore_backup brings it back.",
         };
     }

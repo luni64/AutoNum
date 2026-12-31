@@ -29,12 +29,16 @@ internal static class Program
               An existing file is not overwritten.
 
           autonum find <folder> <name> [--no-recursive]
-              Finds persons by name in the numbered images of a folder; umlauts, case and word order do not matter.
+              Finds persons by name (and details) in the numbered images of a folder; umlauts, case and word order do not matter.
 
           autonum set-names <file> "7=Anna Huber" "12=" [--apply]
               Sets names in a saved file (empty = remove the name). Without --apply it only shows what
               would change. The file is redrawn as the app would save it; the previous state is kept in
               the subfolder AutoNumber-Sicherung.
+
+          autonum set-details <file> "7.birthDate=2.3.1854" "7.birthPlace=Ingolstadt" "7.note=" [--apply]
+              Sets details of persons (empty = remove). Fields: birthDate, birthPlace, deathDate, deathPlace,
+              note, reference, name. Same preview and backup as set-names.
 
           autonum set-text <file> [--title "<text>"] [--description "<text>"] [--apply]
               Sets title and/or description of a saved file (empty = remove). Same preview and backup as set-names.
@@ -45,7 +49,7 @@ internal static class Program
           autonum mcp [--write] [<picture folder> ...]
               Runs as an MCP server on stdin/stdout for AI assistants. With picture folders the assistant
               can name folders relative to them and the server reads nothing outside.
-              --write  allows the assistant to change names, title and description; without it the server only reads.
+              --write  allows the assistant to change names, details, title and description; without it the server only reads.
         """;
 
     private static async Task<int> Main(string[] args)
@@ -78,6 +82,13 @@ internal static class Program
                     // set-names always leaves the previous state in AutoNumber-Sicherung; "autonum restore <file> [--apply]" brings it back
                     var change = await HeadlessEditor.SetNames(Path.GetFullPath(args[1]), entries, hasFlag(args, "--apply"));
                     Console.WriteLine(JsonSerializer.Serialize(change, Catalog.Json));
+                    return 0;
+
+                case "set-details" when args.Length >= 3:
+                    // autonum set-details <file> "7.birthDate=2.3.1854" "7.note=" [--apply]
+                    Console.OutputEncoding = Encoding.UTF8;
+                    var details = await HeadlessEditor.SetDetails(Path.GetFullPath(args[1]), parseDetails(args[2..]), hasFlag(args, "--apply"));
+                    Console.WriteLine(JsonSerializer.Serialize(details, Catalog.Json));
                     return 0;
 
                 case "set-text" when args.Length >= 3:
@@ -120,6 +131,36 @@ internal static class Program
             Console.Error.WriteLine("Error: " + ex.Message);
             return 1;
         }
+    }
+
+    /// <summary>"7.birthDate=2.3.1854" "7.note=" ... as one entry per number.</summary>
+    private static List<DetailEntry> parseDetails(IEnumerable<string> args)
+    {
+        var entries = new Dictionary<int, DetailEntry>();
+        foreach (var parts in args.Where(a => a.Contains('=')).Select(a => a.Split('=', 2)))
+        {
+            var key = parts[0].Split('.', 2);
+            if (key.Length != 2 || !int.TryParse(key[0].Trim(), out int number))
+            {
+                throw new ArgumentException($"\"{parts[0]}\": write <number>.<field>=<text>, e.g. 7.birthDate=1854.");
+            }
+
+            var entry = entries.GetValueOrDefault(number) ?? new DetailEntry(number);
+            string text = parts[1];
+            entries[number] = key[1].Trim().ToLowerInvariant() switch
+            {
+                "name" => entry with { Name = text },
+                "birthdate" => entry with { BirthDate = text },
+                "birthplace" => entry with { BirthPlace = text },
+                "deathdate" => entry with { DeathDate = text },
+                "deathplace" => entry with { DeathPlace = text },
+                "note" => entry with { Note = text },
+                "reference" => entry with { Reference = text },
+                _ => throw new ArgumentException($"Unknown field \"{key[1]}\". Fields: birthDate, birthPlace, deathDate, deathPlace, note, reference, name."),
+            };
+        }
+
+        return [.. entries.Values];
     }
 
     private static async Task<int> show(string[] args)

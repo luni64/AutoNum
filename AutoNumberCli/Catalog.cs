@@ -100,15 +100,23 @@ internal static class Catalog
             hits.AddRange(
                 from image in listing.Images
                 from person in image.Persons
-                where NameSearch.Matches(person.Name, name)
-                select new PersonHit(image.File, image.Title, image.SourcePhoto, person.Number, person.Row, person.Name));
+                let matched = NameSearch.MatchedFields(person.Name,
+                    [("birthDate", person.BirthDate), ("birthPlace", person.BirthPlace), ("deathDate", person.DeathDate),
+                     ("deathPlace", person.DeathPlace), ("note", person.Note), ("reference", person.Reference)], name)
+                where matched is not null
+                select new PersonHit(image.File, image.Title, image.SourcePhoto, person.Number, person.Row, person.Name)
+                {
+                    Details = AutoNumber.Model.PersonDetails.FullText(person.BirthDate, person.BirthPlace, person.DeathDate, person.DeathPlace, person.Note) is { Length: > 0 } details ? details : null,
+                    Reference = person.Reference,
+                    MatchedIn = matched.Count > 0 ? matched : null,
+                });
         }
 
         return new SearchResult(name.Trim(), hits.Count, searched, hits)
         {
             Hint = hits.Count > 0 ? null
                 : searched == 0 ? "No files saved by AutoNumber in the folders searched."
-                : $"No name in {searched} numbered image(s) contains all words of \"{name.Trim()}\". Try fewer words (only the surname), "
+                : $"No name (with details) in {searched} numbered image(s) contains all words of \"{name.Trim()}\". Try fewer words (only the surname), "
                     + "another spelling or the birth name; or list the images and read the names yourself.",
         };
     }

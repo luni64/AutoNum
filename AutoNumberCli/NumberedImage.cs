@@ -13,6 +13,16 @@ public sealed record PersonInfo(int Number, int Row, string Name)
     /// <summary>Centre of the number in pixels of the photo (without title and names list); only on request.</summary>
     public int? X { get; init; }
     public int? Y { get; init; }
+
+    // Details of the person; each one only when it is filled in
+    public string? BirthDate { get; init; }
+    public string? BirthPlace { get; init; }
+    public string? DeathDate { get; init; }
+    public string? DeathPlace { get; init; }
+    /// <summary>Free text ("Zusatz"), e.g. "Sohn des Joseph Müller *1799".</summary>
+    public string? Note { get; init; }
+    /// <summary>The person's ID in the user's family tree program ("Kennung"); never printed.</summary>
+    public string? Reference { get; init; }
 }
 
 /// <summary>What a file saved by AutoNumber says about its picture.</summary>
@@ -145,6 +155,12 @@ internal sealed class NumberedImage
             {
                 X = positions ? (int)Math.Round(p.Label.CenterX + cornerOffset) : null,
                 Y = positions ? (int)Math.Round(p.Label.CenterY + cornerOffset) : null,
+                BirthDate = filled(p.Details?.BirthDate),
+                BirthPlace = filled(p.Details?.BirthPlace),
+                DeathDate = filled(p.Details?.DeathDate),
+                DeathPlace = filled(p.Details?.DeathPlace),
+                Note = filled(p.Details?.Note),
+                Reference = filled(p.Details?.Reference),
             })
             .ToList();
         var v2 = Metadata as AutoNumMetaData_V2;
@@ -172,6 +188,11 @@ internal sealed class NumberedImage
             NamesListShown = NamesListShown ? null : false,
         };
     }
+
+    private static string? filled(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    /// <summary>What the picture's names list prints of a person's details; as NameManager decides on opening.</summary>
+    public PersonDetailLevel DetailLevel => Metadata.NamesDetailLevel ?? AutoNumber.ViewModels.NameManager.StandardDetailLevel;
 
     /// <summary>
     /// The row of a person as the app's names list shows it; keep in step with
