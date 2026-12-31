@@ -45,7 +45,7 @@ internal static class Catalog
         int withoutData = 0;
         int numbered = 0;
 
-        foreach (var file in Directory.EnumerateFiles(folder, "*", options).Where(NumberedImage.IsCandidate).Order(StringComparer.OrdinalIgnoreCase))
+        foreach (var file in Directory.EnumerateFiles(folder, "*", options).Where(NumberedImage.IsCandidate).Where(isNoBackup).Order(StringComparer.OrdinalIgnoreCase))
         {
             try
             {
@@ -112,6 +112,10 @@ internal static class Catalog
                     + "another spelling or the birth name; or list the images and read the names yourself.",
         };
     }
+
+    /// <summary>Backups made before a change are not pictures of their own.</summary>
+    private static bool isNoBackup(string file) =>
+        !string.Equals(Path.GetFileName(Path.GetDirectoryName(file)), HeadlessEditor.BackupFolderName, StringComparison.OrdinalIgnoreCase);
 
     public static NumberedImage Read(string file)
     {

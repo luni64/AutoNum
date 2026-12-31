@@ -10,7 +10,7 @@
 ## Experimental (branch `feature/ai-interface`, not decided for 2.7)
 
 - Hidden photo ID: every saved JPG/PDF now carries a GUID that identifies the photo (created at the first save, kept afterwards), so all versions of one photo can be recognised as such. Not visible in the app; unrelated to the image ID the user types. Older files get one at their next save.
-- `autonum.exe` (`AutoNumberCli/`): read-only MCP server / command-line tool for AI assistants, see its README.
+- `autonum.exe` (`AutoNumberCli/`): MCP server / command-line tool for AI assistants, see its README. Reads the saved files (lists, name search, pictures with marked numbers); changing names is possible when switched on, with preview and backup.
 
 ## Manual
 

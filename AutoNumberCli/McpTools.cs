@@ -7,7 +7,10 @@ using System.Text.Json;
 
 namespace AutoNumber.Cli;
 
-/// <summary>The tools an AI assistant sees. Read-only: nothing here writes or changes a file.</summary>
+/// <summary>
+/// The tools an AI assistant sees. All read-only except set_names, which only works when the user
+/// switched writing on (<see cref="PictureFolders.WriteAllowed"/>).
+/// </summary>
 [McpServerToolType]
 public static class McpTools
 {
@@ -17,8 +20,8 @@ public static class McpTools
     /// </summary>
     public const string BaseInstructions =
         "AutoNumber is a Windows app that numbers the people in group photos and stores their names in the saved "
-        + "JPG or PDF. This server reads those files; the app need not be running. It is read-only: to number a "
-        + "photo, add or change names, or renumber, the user has to use the AutoNumber app "
+        + "JPG or PDF. This server reads those files; the app need not be running. To number a photo, renumber, move "
+        + "numbers or change title and description, the user has to use the AutoNumber app "
         + "(https://autonumber.niggl-schlagbauer.de/). If no folder is given, ask for one. Start with "
         + "list_numbered_images, then use show_numbered_image to show where someone stands.\n"
         + "Reading the data: an empty name means the person is not identified yet. Names are free text; they may "
@@ -31,15 +34,57 @@ public static class McpTools
         + "in older files without photoId the same sourcePhoto, title or list of names points to that. Do not count them as separate photos, and note that their numbers can differ.";
 
     /// <summary>The instructions plus the picture folders set up for this run.</summary>
-    public static string ServerInstructions => PictureFolders.Roots.Count == 0
-        ? BaseInstructions
-        : BaseInstructions + "\nPicture folders set up by the user: " + string.Join("; ", PictureFolders.Roots)
+    public static string ServerInstructions => BaseInstructions + "\n" + (PictureFolders.WriteAllowed
+        ? "Names can be changed with set_names, and nothing else can be changed. Always call it first without apply, show the user "
+            + "the old and new names, and apply only after they agreed. Never change names on your own initiative, and do not "
+            + "'correct' spellings unasked: the names are the user's family records."
+        : "The server is read-only: names can only be changed in the app, unless the user switches on "
+            + "\"Namen ändern erlauben\" in the extension's settings.")
+        + folderInstructions;
+
+    private static string folderInstructions => PictureFolders.Roots.Count == 0
+        ? string.Empty
+        : "\nPicture folders set up by the user: " + string.Join("; ", PictureFolders.Roots)
             + ". Folders and files can be named relative to them (e.g. \"Beck\"); without a folder all of them are meant. "
             + "list_picture_folders shows their subfolders. Nothing outside these folders can be read. "
             + "To find a person by name use find_person.";
 
     private const string readOnlyNote =
-        " Read-only; the AutoNumber app need not be running. Numbering photos or changing names is only possible in the app.";
+        " This tool only reads; the AutoNumber app need not be running.";
+
+    [McpServerTool(Name = "set_names", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false, Title = "Set names in a numbered image")]
+    [Description("Sets or removes the names of numbers in one image saved by AutoNumber and saves the file as the app would: "
+        + "the names list in the picture is redrawn and the embedded data updated. Nothing else changes (numbers, positions, "
+        + "title stay). Without 'apply' it only returns the changes (old and new name per number) and writes nothing: "
+        + "always do that first, show the user the changes, and call again with apply=true only after they agreed. "
+        + "Give only the numbers to change; an empty name removes the name. The file as it was before is kept as a backup in "
+        + "the subfolder 'AutoNumber-Sicherung'. A JPG is compressed anew on every save, so collect the names of one "
+        + "picture into one call. Fails if a number is not in the picture, if the file is open in the AutoNumber app, or "
+        + "if the user has not switched on changing names in the server's settings. Versions of the same photo (JPG and "
+        + "PDF) are separate files: changing one does not change the other, and their numbers can differ.")]
+    public static async Task<string> SetNames(
+        [Description("The JPG or PDF to change: the full path as returned by list_numbered_images or find_person, "
+            + "or a path relative to the picture folders set up for the server.")] string file,
+        [Description("The names to set, e.g. [{\"number\": 7, \"name\": \"Anna Huber\"}, {\"number\": 12, \"name\": \"\"}].")] NameEntry[] names,
+        [Description("False (default): preview only, nothing is written. True: write the file.")] bool apply = false)
+    {
+        try
+        {
+            if (apply && !PictureFolders.WriteAllowed)
+            {
+                throw new UnauthorizedAccessException("Changing names is switched off. The user can switch on \"Namen ändern erlauben\" "
+                    + "in the settings of the AutoNumber extension (or start the server with --write). Until then names can only be changed in the app.");
+            }
+
+            var result = await HeadlessEditor.SetNames(PictureFolders.ResolveFile(file), names ?? [], apply);
+            return JsonSerializer.Serialize(result, Catalog.Json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            throw new McpException(ex.Message);
+        }
+    }
+
 
     [McpServerTool(Name = "list_numbered_images", ReadOnly = true, Title = "List numbered images")]
     [Description("Reads all group photos in a folder that were numbered and saved with AutoNumber (JPG or PDF) "

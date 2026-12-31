@@ -66,6 +66,28 @@ Without picture folders every full path is accepted.
 - Prompts for the chat app's menu: `namensliste` (table of all names), `unbekannte` (who is still
   missing), `person_suchen` (find a person and show the pictures).
 
+## Changing names (`set_names`)
+
+The only thing the server can change. Off by default: switch on "Namen ändern erlauben" in the
+extension's settings, or start the server with `autonum mcp --write <folder> ...`.
+
+- `set_names(file, names, apply)` / `autonum set-names <file> "7=Anna Huber" "12=" [--apply]`. An
+  empty name removes the name. Without `apply` it only lists old and new names; the assistant is
+  told to show that to the user first.
+- The file is opened and saved with the app's own code, without a window (`HeadlessEditor`, the
+  route the batch processing uses), so the names list in the picture is redrawn and picture and
+  data stay consistent. Numbers, positions, title and formatting stay as they are.
+- Before writing, the file is copied to the subfolder `AutoNumber-Sicherung` (name plus date and
+  time). If saving or the check afterwards fails, the file is put back. Listings skip that folder.
+- Refused: a number that is not in the picture (nothing is changed then), a file that is open in
+  the AutoNumber app, a file outside the picture folders.
+- As when saving in the app: a JPG is compressed anew, a file from an older version is brought to
+  the current format (and gets a photo ID), and CSV/JSON files next to it are rewritten if that is
+  switched on in the app's settings. A file from before 2.2 needs its original photo, as in the app.
+- The height of the title band comes from the window's layout in the app. Here it is taken from the
+  file (stored height, or measured in the picture for old files). That is why title and description
+  cannot be changed yet.
+
 ## Connect to Claude Desktop by hand
 
 Settings → Developer → Edit Config opens `claude_desktop_config.json`. Add the server and restart

@@ -16,7 +16,17 @@ internal static class PictureFolders
 
     public static IReadOnlyList<string> Roots { get; private set; } = [];
 
-    public static void Configure(IEnumerable<string> folders) =>
+    /// <summary>Whether the user allowed the server to change files ("--write" or "--write=true").</summary>
+    public static bool WriteAllowed { get; private set; }
+
+    /// <param name="arguments">The arguments after "mcp": picture folders and options.</param>
+    public static void Configure(IReadOnlyList<string> arguments)
+    {
+        WriteAllowed = arguments.Any(a => a.Equals("--write", StringComparison.OrdinalIgnoreCase) || a.Equals("--write=true", StringComparison.OrdinalIgnoreCase));
+        configureRoots(arguments.Where(a => !a.StartsWith("--", StringComparison.Ordinal)));
+    }
+
+    private static void configureRoots(IEnumerable<string> folders) =>
         Roots = folders
             .Where(folder => !string.IsNullOrWhiteSpace(folder))
             .Select(folder => Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder.Trim())))

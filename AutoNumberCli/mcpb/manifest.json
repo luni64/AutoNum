@@ -4,7 +4,7 @@
   "display_name": "AutoNumber",
   "version": "0.1.0",
   "description": "Liest mit AutoNumber nummerierte Gruppenfotos: wer ist auf welchem Bild, und wo steht jemand.",
-  "long_description": "AutoNumber ist ein Windows-Programm, das die Personen auf Gruppenfotos nummeriert und ihre Namen im gespeicherten JPG oder PDF ablegt. Diese Erweiterung liest solche Dateien aus den eingestellten Bilderordnern: Namenslisten, Suche nach Personen, Bilder mit markierter Nummer. Sie ändert keine Dateien. Experimentell.",
+  "long_description": "AutoNumber ist ein Windows-Programm, das die Personen auf Gruppenfotos nummeriert und ihre Namen im gespeicherten JPG oder PDF ablegt. Diese Erweiterung liest solche Dateien aus den eingestellten Bilderordnern: Namenslisten, Suche nach Personen, Bilder mit markierter Nummer. Sie liest nur, solange „Namen ändern erlauben“ nicht eingeschaltet ist. Experimentell.",
   "author": {
     "name": "Lutz Niggl",
     "url": "https://autonumber.niggl-schlagbauer.de/"
@@ -15,7 +15,7 @@
     "entry_point": "server/autonum.exe",
     "mcp_config": {
       "command": "${__dirname}/server/autonum.exe",
-      "args": ["mcp", "${user_config.picture_folders}"],
+      "args": ["mcp", "--write=${user_config.allow_write}", "${user_config.picture_folders}"],
       "env": {}
     }
   },
@@ -27,12 +27,19 @@
       "multiple": true,
       "required": true,
       "default": ["${HOME}/Pictures"]
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Namen ändern erlauben",
+      "description": "Aus: Die Erweiterung liest nur. Ein: Der Assistent darf Namen in den Bildern eintragen oder ändern. Er zeigt die Änderungen vorher an; der alte Stand bleibt im Unterordner AutoNumber-Sicherung erhalten.",
+      "default": false
     }
   },
   "tools": [
     { "name": "list_numbered_images", "description": "Nummerierte Bilder eines Ordners mit Titel, Nummern und Namen auflisten" },
     { "name": "find_person", "description": "Eine Person über ihren Namen in allen Bildern suchen" },
     { "name": "show_numbered_image", "description": "Ein Bild anzeigen, auf Wunsch mit markierten Nummern" },
+    { "name": "set_names", "description": "Namen in einem Bild eintragen oder ändern (nur wenn in den Einstellungen erlaubt)" },
     { "name": "list_picture_folders", "description": "Die eingestellten Bilderordner und ihre Unterordner auflisten" }
   ],
   "compatibility": {
