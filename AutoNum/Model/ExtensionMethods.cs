@@ -178,6 +178,9 @@ namespace AutoNumber.Model
                 Trimming = StringTrimming.Word
             };
 
+            // Row texts are set off in bold, as in the preview and the running text
+            using var dividerFont = new Font(font.FontFamily, font.Size, NameFlowStyle.RowTextStyle(font.FontFamily), font.Unit);
+
             foreach (var divider in rowDividers)
             {
                 var dividerRect = new RectangleF(
@@ -193,7 +196,7 @@ namespace AutoNumber.Model
                     dividerRect.Y,
                     Math.Max(1, dividerRect.Width - 2 * NamesTableLayout.BitmapCellPaddingX),
                     dividerRect.Height);
-                g.DrawString(divider.Text, font, textBrush, paddedDividerRect, nameFormat);
+                g.DrawString(divider.Text, dividerFont, textBrush, paddedDividerRect, nameFormat);
             }
 
             foreach (var name in names)
@@ -312,15 +315,13 @@ namespace AutoNumber.Model
 
             if (hasTopText)
             {
-                var titleBlockHeight = hasTitle ? Analyzer.GetTextBlockHeight(tm.Title, tm.FontFamily, tm.FontSize) : 0;
-                var infoBlockHeight = hasImageInfo ? Analyzer.GetTextBlockHeight(iim.ImageInfo, iim.FontFamily, iim.FontSize) : 0;
-                var totalMeasuredHeight = Math.Max(1, titleBlockHeight + infoBlockHeight);
                 float currentTop = 0;
 
                 if (hasTitle)
                 {
+                    // Each text gets the height its wrapped lines need, as in the preview
                     var blockHeight = hasImageInfo
-                        ? (float)Math.Round(titleHeight * (titleBlockHeight / totalMeasuredHeight))
+                        ? (float)Math.Min(titleHeight, Math.Round(model.TitlePartHeight(nm, tm)))
                         : titleHeight;
                     var titleBounds = new RectangleF(0, currentTop, bmpFinal.Width, blockHeight);
                     drawTopTextBlock(g, tm.Title, tm.FontFamily, tm.FontSize.toGdiFontSize(g), tm.BackgroundColor, tm.FontColor, titleBounds, tm.Alignment);

@@ -155,6 +155,13 @@ namespace AutoNumber.Infrastructure
         }
     }
 
+    /// <summary>True becomes false and back, e.g. to disable a field while a checkbox is ticked.</summary>
+    public class InverseBooleanConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+    }
 
     public class BoolToVisibilityConverter : IValueConverter
     {

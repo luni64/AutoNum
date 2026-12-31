@@ -50,9 +50,11 @@ namespace AutoNumber.Model
             Func<Person, int> groupOf,
             bool includeRowDividers,
             Func<int, string> rowDividerTextFactory,
-            bool includeUnnamed = true)
+            bool includeUnnamed = true,
+            string? unnamedSummaryLabel = null)
         {
             var items = new List<Person>();
+            var leftOut = new List<Person>();
             foreach (var person in persons.OfType<Person>())
             {
                 // Rows are switched on again below, once they have a place
@@ -61,9 +63,20 @@ namespace AutoNumber.Model
                 {
                     items.Add(person);
                 }
+                else
+                {
+                    leftOut.Add(person);
+                }
             }
 
-            if (items.Count == 0)
+            // Closing block: the summary text as its heading, then an empty row per left-out number
+            var summaryText = string.IsNullOrWhiteSpace(unnamedSummaryLabel) || leftOut.Count == 0 ? null : unnamedSummaryLabel.Trim();
+            if (summaryText is null)
+            {
+                leftOut.Clear();
+            }
+
+            if (items.Count == 0 && summaryText is null)
             {
                 return new NamePlacementResult(0, []);
             }
@@ -78,12 +91,15 @@ namespace AutoNumber.Model
                 : 1.0;
 
             using Font font = new Font(TextLabel.Style.FontFamily, (float)fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
+            // Row texts and the summary line are drawn in bold
+            using Font dividerFont = new Font(TextLabel.Style.FontFamily, (float)fontSize, NameFlowStyle.RowTextStyle(TextLabel.Style.FontFamily), GraphicsUnit.Pixel);
 
             // The number column follows the font: a fixed width clipped numbers of two or more
             // digits once the names font grew large (high-resolution photos, raised font scale).
-            var widestNumberTextWidth = items
+            var widestNumberTextWidth = items.Concat(leftOut)
                 .Select(person => person.Label.Number.ToString().Length)
                 .Distinct()
+                .DefaultIfEmpty(1)
                 .Max(digits => MeasureTextWidth(new string('8', digits), font));
 
             var options = NameTableLayoutOptions.Default(width, startY, fontSize, widestNumberTextWidth, Math.Clamp(columnCount, 1, 4));
@@ -109,7 +125,7 @@ namespace AutoNumber.Model
                 if (includeRowDividers)
                 {
                     var dividerText = rowDividerTextFactory(rowGroup.Key);
-                    var dividerHeight = MeasureWrappedTextHeight(dividerText, font, (float)Math.Max(1, options.TotalWidth - 2 * options.CellPaddingX));
+                    var dividerHeight = MeasureWrappedTextHeight(dividerText, dividerFont, (float)Math.Max(1, options.TotalWidth - 2 * options.CellPaddingX));
 
                     entries.Add(new NameTableLayoutEntry(dividerText, dividerHeight));
                     entryPersons.Add(null);
@@ -153,6 +169,36 @@ namespace AutoNumber.Model
                 dividerRowsByEntry.Add(0);
             }
 
+            if (summaryText is not null)
+            {
+                // On a table row of its own, like a row divider
+                while (entries.Count % options.ColumnCount > 0)
+                {
+                    entries.Add(new NameTableLayoutEntry(string.Empty, 0));
+                    entryPersons.Add(null);
+                    dividerRowsByEntry.Add(0);
+                }
+
+                var summaryHeight = MeasureWrappedTextHeight(summaryText, dividerFont, (float)Math.Max(1, options.TotalWidth - 2 * options.CellPaddingX));
+                entries.Add(new NameTableLayoutEntry(summaryText, summaryHeight));
+                entryPersons.Add(null);
+                dividerRowsByEntry.Add(summaryRow);
+
+                for (var filler = 1; filler < options.ColumnCount; filler++)
+                {
+                    entries.Add(new NameTableLayoutEntry(string.Empty, 0));
+                    entryPersons.Add(null);
+                    dividerRowsByEntry.Add(0);
+                }
+
+                foreach (var person in leftOut.OrderBy(person => person.Label.Number))
+                {
+                    entries.Add(new NameTableLayoutEntry(string.Empty, MeasureWrappedTextHeight(string.Empty, font, (float)contentWidth)));
+                    entryPersons.Add(person);
+                    dividerRowsByEntry.Add(0);
+                }
+            }
+
             var layout = NameTableLayoutEngine.BuildLayout(entries, options);
             var dividerItems = new List<NameListDividerRenderItem>();
 
@@ -173,11 +219,11 @@ namespace AutoNumber.Model
                 }
 
                 var row = dividerRowsByEntry[index];
-                if (row > 0)
+                if (row > 0 || row == summaryRow)
                 {
                     dividerItems.Add(new NameListDividerRenderItem(
                         Row: row,
-                        Text: rowDividerTextFactory(row),
+                        Text: row == summaryRow ? summaryText! : rowDividerTextFactory(row),
                         X: startX,
                         Y: cell.Y,
                         Width: options.TotalWidth,
@@ -207,9 +253,11 @@ namespace AutoNumber.Model
             Func<int, string> rowTextFactory,
             Func<int, string> numberTextFactory,
             NamesFlowAlignment alignment,
-            bool includeUnnamed = true)
+            bool includeUnnamed = true,
+            string? unnamedSummaryLabel = null)
         {
             var items = new List<Person>();
+            var leftOut = new List<int>();
             foreach (var person in persons.OfType<Person>())
             {
                 person.Name.Visible = false;
@@ -217,9 +265,14 @@ namespace AutoNumber.Model
                 {
                     items.Add(person);
                 }
+                else
+                {
+                    leftOut.Add(person.Label.Number);
+                }
             }
 
-            if (items.Count == 0)
+            bool hasSummary = UnnamedSummary(unnamedSummaryLabel, leftOut) is not null;
+            if (items.Count == 0 && !hasSummary)
             {
                 return NameFlowResult.Empty;
             }
@@ -307,6 +360,19 @@ namespace AutoNumber.Model
                 }
             }
 
+            if (hasSummary)
+            {
+                // A paragraph of its own: the text set off like a row text, then the numbers
+                var label = unnamedSummaryLabel!.Trim();
+                runs.Add(new NameFlowRun(label, true, Measure(label, boldFont), groupGap, StartsParagraph: runs.Count > 0, KeepWithNext: true));
+                var numbers = leftOut.Order().ToList();
+                for (var index = 0; index < numbers.Count; index++)
+                {
+                    var text = numbers[index] + (index < numbers.Count - 1 ? "," : string.Empty);
+                    runs.Add(new NameFlowRun(text, false, Measure(text, font), spaceWidth));
+                }
+            }
+
             var lineHeight = Math.Max(font.GetHeight(g), boldFont.GetHeight(g));
             return NameFlowLayoutEngine.BuildLayout(runs, new NameFlowLayoutOptions(
                 StartX: startX,
@@ -317,6 +383,25 @@ namespace AutoNumber.Model
                 PaddingY: NameFlowStyle.PaddingY(fontSize),
                 ParagraphSpacing: lineHeight * NameFlowStyle.ParagraphSpacingInLines,
                 Alignment: alignment));
+        }
+
+        /// <summary>Marks the summary line among the table's divider rows.</summary>
+        private const int summaryRow = -1;
+
+        /// <summary>
+        /// The line that names the numbers left out of the list because they have no name
+        /// ("Nicht identifiziert: 1, 7, 9"), or null without a text or without such numbers.
+        /// The running text uses it; the table and the PDF show a block with a row per number instead.
+        /// </summary>
+        public static string? UnnamedSummary(string? label, IEnumerable<int> leftOutNumbers)
+        {
+            if (string.IsNullOrWhiteSpace(label))
+            {
+                return null;
+            }
+
+            var numbers = leftOutNumbers.Order().ToList();
+            return numbers.Count == 0 ? null : $"{label.Trim()} {string.Join(", ", numbers)}";
         }
 
         private static bool HasName(Person person) => !string.IsNullOrWhiteSpace(person.Name.Text);
@@ -335,7 +420,8 @@ namespace AutoNumber.Model
             using var g = Graphics.FromImage(bmp);
             g.PageUnit = GraphicsUnit.Pixel;
 
-            var value = string.IsNullOrWhiteSpace(text) ? "______________" : text;
+            // An empty name is one line high (a long placeholder wrapped in narrow columns and doubled the row)
+            var value = string.IsNullOrWhiteSpace(text) ? "Ag" : text;
             var measured = g.MeasureString(value, font, new SizeF(maxWidth, float.MaxValue));
             return Math.Max(1, measured.Height);
         }

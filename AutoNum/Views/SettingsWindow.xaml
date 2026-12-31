@@ -19,6 +19,7 @@
     <mah:MetroWindow.Resources>
         <Infrastructure:ColorConverter x:Key="ColorConverter"/>
         <Infrastructure:EnumBooleanConverter x:Key="EnumBooleanConverter"/>
+        <Infrastructure:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
     </mah:MetroWindow.Resources>
     <Grid Margin="16" >
         <Grid.RowDefinitions>
@@ -104,7 +105,34 @@
 							BackgroundColor="{Binding Names.BackgroundColor, Mode=TwoWay, Converter={StaticResource ColorConverter}}"
 							Margin="0,0,0,14"/>
 
-                        <TextBlock Text="Position der Namensliste" Margin="0,0,0,4" FontWeight="SemiBold"/>
+                        <Button
+							Content="Auf das aktuelle Bild Anwenden"
+							ToolTip="Übernimmt die Standardwerte für das aktuelle Bild"
+							Click="Apply_Click"
+							Style="{StaticResource MahApps.Styles.Button.Square.Accent}"
+							FontSize="13"
+							mah:ControlsHelper.ContentCharacterCasing="Upper"
+							Padding="10"
+							Margin="0,10,0,0"
+							HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Namensliste">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,12,0">
+                    <StackPanel Margin="12,0">
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,14" FontSize="14">
+							<Run FontWeight="SemiBold" FontSize="16" Foreground="{DynamicResource MahApps.Brushes.Accent}">
+								Standardwerte für neue Bilder
+							</Run>
+							<LineBreak/>
+							<Run>
+								Wo die Namensliste steht und wie sie aufgebaut ist. Schriftgröße und Farben der Liste finden Sie unter „Formatierung“.
+							</Run>
+                        </TextBlock>
+
+                        <TextBlock Text="Position" Margin="0,0,0,4" FontWeight="SemiBold"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <RadioButton GroupName="NamesPlacement" Content="Unter dem Bild" Margin="0,0,20,0"
                                          IsChecked="{Binding NamesPlacement, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Below}"/>
@@ -122,7 +150,7 @@
                             <TextBlock Grid.Column="2" Text="{Binding NamesSideWidthScale, StringFormat={}{0:P0}, Mode=OneWay}" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="40" TextAlignment="Right"/>
                         </Grid>
 
-                        <TextBlock Text="Aufbau der Namensliste" Margin="0,0,0,4" FontWeight="SemiBold"/>
+                        <TextBlock Text="Aufbau" Margin="0,0,0,4" FontWeight="SemiBold"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <RadioButton GroupName="NamesLayout" Content="Tabelle" Margin="0,0,20,0"
                                          IsChecked="{Binding NamesLayout, Converter={StaticResource EnumBooleanConverter}, ConverterParameter=Table}"/>
@@ -152,8 +180,12 @@
                             </ComboBox>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <CheckBox Content="Nummern ohne Namen anzeigen" IsChecked="{Binding NamesShowUnnamed, Mode=TwoWay}"
+                            <CheckBox Content="Nummern ohne Namen anzeigen" IsChecked="{Binding NamesShowUnnamed, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,20,0"
                                       ToolTip="Aus: Nummern ohne Namen fehlen in der Liste. Ein: In der Tabelle bleibt das Namensfeld leer, im Fließtext steht ein kurzer Strich."/>
+                            <TextBlock Text="sonst Sammelzeile:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBox Width="160" Text="{Binding NamesUnnamedSummaryText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding NamesShowUnnamed, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
+                                     ToolTip="Text einer Schlusszeile, die die weggelassenen Nummern aufzählt, z. B. „Nicht identifiziert:“. Leer = keine Zeile. In der Tabelle wird der Text zur Überschrift eines Blocks mit leeren Zeilen für diese Nummern."/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                             <CheckBox Content="Reihentrenner anzeigen" IsChecked="{Binding NamesRowDividersEnabled, Mode=TwoWay}" Margin="0,0,20,0"/>

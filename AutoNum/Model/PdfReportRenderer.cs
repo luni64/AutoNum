@@ -21,8 +21,15 @@ internal static class PdfReportRenderer
         int namesColumnCount,
         bool showRowDividers,
         Func<int, string> formatRowDividerText,
-        bool includeUnnamed = true)
+        bool includeUnnamed = true,
+        string? unnamedSummaryLabel = null)
     {
+        // Closing block for the numbers that were left out: the summary text as heading, then an
+        // empty row per number (as Analyzer.PlacePersonNames does for the JPG)
+        var leftOutPersons = includeUnnamed || string.IsNullOrWhiteSpace(unnamedSummaryLabel)
+            ? []
+            : exportData.Persons.Where(person => string.IsNullOrWhiteSpace(person.Name)).OrderBy(person => person.Number).ToList();
+
         var heading = string.IsNullOrWhiteSpace(exportData.Title) ? "Ohne Titel" : exportData.Title;
         var hasId = !string.IsNullOrWhiteSpace(exportData.Id);
         var hasDescription = !string.IsNullOrWhiteSpace(exportData.Description);
@@ -157,6 +164,19 @@ internal static class PdfReportRenderer
                         if (unassignedPersons.Count > 0)
                         {
                             RenderPersonRows(unassignedPersons);
+                        }
+
+                        if (leftOutPersons.Count > 0)
+                        {
+                            table.Cell()
+                                .ColumnSpan((uint)(columnCount * 2))
+                                .Border(NamesTableLayout.PdfBorderWidth)
+                                .BorderColor(Colors.Grey.Lighten2)
+                                .Padding(NamesTableLayout.CellPadding)
+                                .Text(unnamedSummaryLabel!.Trim())
+                                .SemiBold();
+
+                            RenderPersonRows(leftOutPersons);
                         }
                     });
                 });

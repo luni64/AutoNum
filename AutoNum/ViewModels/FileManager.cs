@@ -564,7 +564,8 @@ namespace AutoNumber.ViewModels
                 _mainVM.NameManager.NameTableColumnCount,
                 _mainVM.NameManager.ShowRowDividers && _mainVM.NameManager.HasGroups,
                 _mainVM.NameManager.FormatRowDividerText,
-                _mainVM.NameManager.ShowUnnamedNumbers);
+                _mainVM.NameManager.ShowUnnamedNumbers,
+                _mainVM.NameManager.UnnamedSummaryLabel);
 
             // Update existing metadata with latest runtime values, then use it
             _mainVM.PictureVM.UpdateMetadataBeforeSave(_mainVM.LabelManager, _mainVM.NameManager, _mainVM.TitleManager, _mainVM.ImageInfoManager, _mainVM.ImageIdManager);

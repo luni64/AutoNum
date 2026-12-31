@@ -34,7 +34,7 @@ Oben im Fenster befindet sich die Menüleiste mit den Menüs **Datei** und **Hil
 
 Jeder Block rechts hat ein Augen-Symbol zum Ein-/Ausblenden und ein Zahnrad-Symbol zum Formatieren.
 
-Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportieren (siehe [Kapitel 4](#4-bild-öffnen) und [Kapitel 9](#9-speichern--export)) sowie den Zugang zu den **Einstellungen** (siehe [Kapitel 10](#10-einstellungen)). Das Menü **Hilfe** verlinkt auf dieses Handbuch und öffnet die Protokolldatei (siehe [10.6](#106-protokoll)).
+Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportieren (siehe [Kapitel 4](#4-bild-öffnen) und [Kapitel 9](#9-speichern--export)) sowie den Zugang zu den **Einstellungen** (siehe [Kapitel 10](#10-einstellungen)). Das Menü **Hilfe** verlinkt auf dieses Handbuch und öffnet die Protokolldatei (siehe [10.7](#107-protokoll)).
 
 ![Hauptfenster – Gesamtansicht](Pictures/02_oberflaeche_gesamt.png)
 <!-- Zeigt: Hauptfenster mit dem Klassenfoto von 1910, Namensliste als Tabelle mit 4 Spalten, Beschriftung der Bedienelemente (Quelle: GUI.svg). Screenshot für V2.7 aufgenommen. -->
@@ -66,12 +66,12 @@ Die wichtigsten Schritte zeigen auch die [Kurzvideos auf YouTube](https://www.yo
 - Sie können ein Bild auch **auf das Programmsymbol** auf dem Desktop ziehen. AutoNumber startet dann mit diesem Bild. Läuft das Programm bereits, öffnet sich ein zweites Fenster.
 - Im Windows-Explorer geht es auch mit einem Rechtsklick auf das Bild:
     - **Öffnen mit → AutoNumber** steht zur Verfügung, wenn Sie AutoNumber mit dem Installationsprogramm installiert haben. Ihre Standardprogramme bleiben unverändert.
-    - **Senden an → AutoNumber** schalten Sie in den Einstellungen ein (siehe [10.7](#107-explorer)).
+    - **Senden an → AutoNumber** schalten Sie in den Einstellungen ein (siehe [10.8](#108-explorer)).
 - Mehrere Bilder oder ein ganzer Ordner werden in einem eigenen Fenster in einem Durchgang nummeriert (siehe [9.6](#96-mehrere-bilder-nummerieren)). Bei nicht unterstützten Formaten zeigt der Mauszeiger beim Ziehen „nicht erlaubt" an.
 - Sind im aktuellen Bild schon Namen eingetragen, fragt AutoNumber nach, bevor es durch ein anderes ersetzt wird.
 - Unterstützte Formate: JPG, PDF, PNG, TIFF, BMP, GIF.
 - Nach dem Öffnen startet die Gesichtserkennung automatisch (sofern in den Einstellungen aktiviert).
-- Sehr große Fotos und Scans werden beim Öffnen auf die in den Einstellungen festgelegte Größe gebracht (Standard: 24 Megapixel, siehe [10.4](#104-bildgröße)). Ihre Originaldatei bleibt dabei unverändert.
+- Sehr große Fotos und Scans werden beim Öffnen auf die in den Einstellungen festgelegte Größe gebracht (Standard: 24 Megapixel, siehe [10.5](#105-bildgröße)). Ihre Originaldatei bleibt dabei unverändert.
 - Bereits mit AutoNumber bearbeitete JPG- oder PDF-Dateien können ebenfalls hier geöffnet werden – Layout, Sichtbarkeit und Schriftgrößen werden dabei wiederhergestellt (siehe [Kapitel 9](#9-speichern--export)).
 
 ![Datei-Menü mit Öffnen](Pictures/04_bild_oeffnen.png)
@@ -133,7 +133,7 @@ Direkt in der Bildvorschau können Sie die Nummern-Label mit der Maus bearbeiten
     - **Von links nach rechts:** über das ganze Bild, ohne Reihen. Auch hier wird beim Hinzufügen, Löschen und Verschieben neu sortiert. Der Reihenmodus ist nicht verfügbar, und die Namensliste enthält keine Reihentrenner.
     - **Manuelle Nummerierung:** Vorhandene Nummern ändern sich nicht. Eine neue Person erhält die nächste freie Nummer; wird eine Person gelöscht, bleibt ihre Nummer frei, bis Sie die nächste hinzufügen. Wählen Sie diese Art, wenn Sie das nummerierte Bild schon weitergegeben haben. Der Reihenmodus ist nicht verfügbar, „Gesichter neu erkennen" nur, solange das Bild noch keine Nummern hat. Die Namensliste wird nach Nummern statt nach Reihen unterteilt (siehe [Kapitel 7](#7-namensliste)).
 
-    Die Auswahl gilt für das aktuelle Bild und wird mit ihm gespeichert. Wenn Sie die manuelle Nummerierung verlassen, werden die Nummern neu vergeben; würden dabei von Hand festgelegte Nummern oder Trennungen verloren gehen, fragt AutoNumber vorher nach. Die Namen bleiben den Personen zugeordnet. Den Standard für neue Bilder legen Sie in den Einstellungen fest (siehe [10.3](#103-erkennung)).
+    Die Auswahl gilt für das aktuelle Bild und wird mit ihm gespeichert. Wenn Sie die manuelle Nummerierung verlassen, werden die Nummern neu vergeben; würden dabei von Hand festgelegte Nummern oder Trennungen verloren gehen, fragt AutoNumber vorher nach. Die Namen bleiben den Personen zugeordnet. Den Standard für neue Bilder legen Sie in den Einstellungen fest (siehe [10.4](#104-erkennung)).
 
     ![Auswahlliste Nummerierung](Pictures/06e_nummerierung.png)
     <!-- Zeigt: aufgeklappte Auswahlliste "Nummerierung" mit den drei Arten. Screenshot für V2.6 aufgenommen. -->
@@ -157,7 +157,7 @@ So können Sie auch bei schwierigen Fotos (unscharf, seitlich, teilweise verdeck
 
 Der **Reihenmodus** (Icon mit Reihenlinien) ersetzt das manuelle Sortieren der Nummern nach Reihen: Sie fügen Reihengrenzen ein oder entfernen sie, und AutoNumber nummeriert automatisch reihenweise (erste Reihe von links nach rechts, dann die nächste usw.).
 
-**Reihenfolge der Reihen:** Standardmäßig beginnt die Zählung bei der **obersten** Reihe. Auf vielen alten Gruppenfotos – Schulklassen, Vereinen, Hochzeitsgesellschaften – sind die Namen jedoch von der vordersten Reihe aus überliefert. Deshalb lässt sich die Richtung umstellen, sodass mit der **untersten** Reihe begonnen wird. Innerhalb einer Reihe wird in beiden Fällen von links nach rechts gezählt. Sie stellen die Richtung als Standard für neu geöffnete Bilder in den Einstellungen ein (siehe [10.3](#103-erkennung)) oder nur für das aktuell geöffnete Bild im Formatierungsdialog der Nummern (siehe [6.4](#64-formatieren)).
+**Reihenfolge der Reihen:** Standardmäßig beginnt die Zählung bei der **obersten** Reihe. Auf vielen alten Gruppenfotos – Schulklassen, Vereinen, Hochzeitsgesellschaften – sind die Namen jedoch von der vordersten Reihe aus überliefert. Deshalb lässt sich die Richtung umstellen, sodass mit der **untersten** Reihe begonnen wird. Innerhalb einer Reihe wird in beiden Fällen von links nach rechts gezählt. Sie stellen die Richtung als Standard für neu geöffnete Bilder in den Einstellungen ein (siehe [10.4](#104-erkennung)) oder nur für das aktuell geöffnete Bild im Formatierungsdialog der Nummern (siehe [6.4](#64-formatieren)).
 
 So funktioniert es:
 
@@ -236,7 +236,7 @@ Rechts im Bereich **Namensliste**:
 Über das Augen-Symbol blenden Sie die Namensliste ein/aus, über das Zahnrad-Symbol öffnen Sie die Formatierung (Schrift/Farben/Größe). Dort legen Sie auch die **Zahl der Spalten** (1–4) fest, in die die Namensliste in der Bildvorschau und im Export (JPG/PDF) aufgeteilt wird. Die Eingabetabelle im Text-/Listenbereich bleibt davon unverändert und zeigt weiterhin nur die zwei Spalten *Nr.* und *Name*.
 
 ![Formatierungsdialog der Namensliste](Pictures/07c_namensliste_formatieren.png)
-<!-- Zeigt: Formatierungsdialog der Namensliste mit Schrift/Farben, Aufbau (Darstellung, Spalten, Ausrichtung, Nummerntext, Reihentrenner, Reihentext, Ohne Namen), Position und Breite. Screenshot für V2.7 aufgenommen. -->
+<!-- Zeigt: Formatierungsdialog der Namensliste mit Schrift/Farben, Aufbau (Darstellung, Spalten, Ausrichtung, Nummerntext, Reihentrenner, Reihentext, Ohne Namen mit Sammelzeile), Position und Breite. Screenshot für V2.7 aufgenommen. -->
 
 **Tabelle oder Fließtext:** Unter **Darstellung** wählen Sie, wie die Namen im Bild stehen. Die *Tabelle* zeigt eine Zeile je Person. Der *Fließtext* schreibt alle Namen fortlaufend hintereinander, zum Beispiel „(1) Anna Huber, (2) Josef Maier, …", und braucht deutlich weniger Platz. Für den Fließtext gibt es drei weitere Einstellungen:
 
@@ -244,7 +244,7 @@ Rechts im Bereich **Namensliste**:
 - **Nummerntext:** wie die Nummer vor dem Namen steht. Das „n" steht für die Nummer: „(n)" ergibt „(1)", „n:" ergibt „1:".
 - **Jede Reihe in neuer Zeile:** Normalerweise läuft der Text über alle Reihen durch, und der Reihentext (z. B. „Reihe 2:") steht mitten im Text. Mit dieser Einstellung beginnt jede Reihe in einer neuen Zeile.
 
-**Nummern ohne Namen:** Mit **Nummern ohne Namen anzeigen** legen Sie fest, ob Nummern, zu denen noch kein Name eingetragen ist, in der Liste stehen. Eingeschaltet bleibt in der Tabelle das Namensfeld leer, im Fließtext steht ein kurzer Strich zum Ausfüllen (z. B. „(7) _____“). Ausgeschaltet fehlen diese Nummern in der Liste, auch im PDF; eine Reihe ganz ohne Namen entfällt dann mitsamt ihrem Reihentext.
+**Nummern ohne Namen:** Mit **Nummern ohne Namen anzeigen** legen Sie fest, ob Nummern, zu denen noch kein Name eingetragen ist, in der Liste stehen. Eingeschaltet bleibt in der Tabelle das Namensfeld leer, im Fließtext steht ein kurzer Strich zum Ausfüllen (z. B. „(7) _____“). Ausgeschaltet fehlen diese Nummern in der Liste, auch im PDF; eine Reihe ganz ohne Namen entfällt dann mitsamt ihrem Reihentext. Im Feld **sonst Sammelzeile** daneben können Sie für diesen Fall einen Text eintragen, z. B. „Nicht identifiziert:“. Die Liste endet dann mit einem eigenen Block für diese Nummern – praktisch, wenn Sie ein Foto verschicken, um nach den fehlenden Namen zu fragen: Im Fließtext ist es eine Zeile, die die Nummern aufzählt („Nicht identifiziert: 1, 7, 9“), in der Tabelle und im PDF steht der Text als Überschrift über je einer leeren Zeile pro Nummer. Leer gelassen entfällt der Block. Das Feld ist nur aktiv, solange **Nummern ohne Namen anzeigen** ausgeschaltet ist.
 
 Ein Name wird nur zwischen seinen Wörtern umbrochen; die Nummer bleibt immer beim ersten Wort des Namens. Der Fließtext erscheint in der Bildvorschau und im gespeicherten JPG, auch rechts neben dem Bild. Das PDF zeigt die Namen weiterhin als Tabelle.
 
@@ -297,7 +297,7 @@ Das Menü **Datei** bietet zwei Speichern-Befehle, die sich wie in den meisten a
 ### 9.2 Speichern unter...
 
 - Öffnet den Standard-Speichern-Dialog von Windows. Sie wählen Ort und Dateinamen frei; das Format ergibt sich aus der gewählten Dateiendung (`.jpg` oder `.pdf`).
-- Welches Format im Dialog vorausgewählt ist, legen Sie in den Einstellungen fest (siehe [10.5](#105-export), „Standardformat“).
+- Welches Format im Dialog vorausgewählt ist, legen Sie in den Einstellungen fest (siehe [10.6](#106-export), „Standardformat“).
 - Die Original-Bilddatei wird unter keinen Umständen verändert oder überschrieben – ein Speichern unter dem Originalnamen wird von AutoNumber verweigert.
 - In beiden Formaten (JPG und PDF) werden zusätzlich unsichtbar Bearbeitungsdaten eingebettet, sodass sich die gespeicherte Datei später in AutoNumber erneut öffnen und weiterbearbeiten lässt (siehe [9.5](#95-wieder-öffnen-zur-bearbeitung)).
 
@@ -333,7 +333,7 @@ So öffnen Sie das Fenster:
 
 - **Datei → Mehrere Bilder nummerieren...**
 - mehrere Bilder oder einen Ordner in das Programmfenster oder auf das Programmsymbol ziehen
-- im Windows-Explorer mehrere Bilder oder einen Ordner markieren und **Senden an → AutoNumber** wählen (siehe [10.7](#107-explorer))
+- im Windows-Explorer mehrere Bilder oder einen Ordner markieren und **Senden an → AutoNumber** wählen (siehe [10.8](#108-explorer))
 
 Ein bereits geöffnetes Bild bleibt davon unberührt, und Sie können währenddessen daran weiterarbeiten.
 
@@ -405,14 +405,28 @@ Für jeden der folgenden Blöcke lassen sich Schriftgröße, Schriftfarbe und Hi
 
 Für Titel und Beschreibung legen Sie hier auch die **Ausrichtung** (linksbündig, zentriert, rechtsbündig) als Standard für neue Bilder fest.
 
-Unter der Namensliste legen Sie außerdem die **Position der Namensliste** (unter dem Bild oder rechts daneben) und die Breite der seitlichen Liste sowie die **Darstellung** (Tabelle oder Fließtext, mit Ausrichtung, Nummerntext und Zeilenumbruch je Reihe), die Anzeige von **Nummern ohne Namen**, **Spaltenzahl**, **Reihentrenner** und **Reihentext** als Standard für neue Bilder fest (siehe [Kapitel 7](#7-namensliste)).
+Position und Aufbau der Namensliste stehen auf einem eigenen Tab (siehe [10.2](#102-namensliste)).
 
 Der Button **„Auf das aktuelle Bild anwenden"** überträgt alle hier eingestellten Standardwerte sofort auf das gerade geöffnete Bild.
 
 ![Einstellungen – Tab Formatierung](Pictures/10a_einstellungen_formatierung.png)
-<!-- Zeigt: Formatierung-Tab mit Schriftgrößen/Farben, Ausrichtung von Titel und Beschreibung, Position und Aufbau der Namensliste (Fenster vergrößert). Screenshot für V2.7 aufgenommen. -->
+<!-- Zeigt: Formatierung-Tab mit Schriftgrößen/Farben und der Ausrichtung von Titel und Beschreibung. Screenshot für V2.7 aufgenommen. -->
 
-### 10.2 Sichtbarkeit
+### 10.2 Namensliste
+
+Hier legen Sie fest, wo die Namensliste bei neuen Bildern steht und wie sie aufgebaut ist (siehe [Kapitel 7](#7-namensliste)):
+
+- **Position:** unter dem Bild oder rechts daneben, mit der Breite der seitlichen Liste
+- **Aufbau:** Tabelle oder Fließtext, mit Ausrichtung, Nummerntext und Zeilenumbruch je Reihe; die **Spaltenzahl** der Tabelle
+- **Nummern ohne Namen:** ob sie angezeigt werden, und sonst der Text der **Sammelzeile**
+- **Reihentrenner** und **Reihentext**
+
+Schriftgröße und Farben der Namensliste stellen Sie im Tab *Formatierung* ein. Der Button **„Auf das aktuelle Bild anwenden"** wirkt wie dort.
+
+![Einstellungen – Tab Namensliste](Pictures/10h_einstellungen_namensliste.png)
+<!-- Zeigt: Namensliste-Tab mit Position, Breite der seitlichen Liste und Aufbau (Darstellung, Ausrichtung, Nummerntext, Spalten, Nummern ohne Namen mit Sammelzeile, Reihentrenner, Reihentext). Screenshot für V2.7 aufgenommen. -->
+
+### 10.3 Sichtbarkeit
 
 Legt fest, welche Elemente bei neu geöffneten Bildern standardmäßig sichtbar sind:
 
@@ -426,7 +440,7 @@ Diese Einstellungen wirken sich nur auf neue Bilder aus; die Sichtbarkeit lässt
 ![Einstellungen – Tab Sichtbarkeit](Pictures/10b_einstellungen_sichtbarkeit.png)
 <!-- Zeigt: Sichtbarkeit-Tab mit den vier Schaltern. Screenshot für V2.6 aufgenommen. -->
 
-### 10.3 Erkennung
+### 10.4 Erkennung
 
 Dieser Tab steuert die automatische Gesichtserkennung für neu geöffnete Bilder:
 
@@ -443,7 +457,7 @@ Für Nutzer mit technischem Interesse: eine ausführliche Erklärung des Verfahr
 ![Einstellungen – Tab Erkennung](Pictures/10c_einstellungen_erkennung.png)
 <!-- Zeigt: Erkennung-Tab mit automatischer Erkennung, 3x3-Raster und den drei Nummerierungsarten. Screenshot für V2.6 aufgenommen. -->
 
-### 10.4 Bildgröße
+### 10.5 Bildgröße
 
 Hier legen Sie fest, wie groß das Foto im nummerierten Bild (JPG oder PDF) höchstens wird.
 
@@ -460,7 +474,7 @@ Die Einstellung gilt für neu geöffnete Fotos. Bereits mit AutoNumber gespeiche
 ![Einstellungen – Tab Bildgröße](Pictures/10f_einstellungen_bildgroesse.png)
 <!-- Zeigt: Bildgröße-Tab mit dem Zahlenfeld "Maximale Größe" (24 Megapixel) und dem Warnhinweis. Screenshot für V2.6 aufgenommen. -->
 
-### 10.5 Export
+### 10.6 Export
 
 - **Standardformat für „Speichern unter“:** JPG oder PDF – legt fest, welches Format im Speichern-unter-Dialog vorausgewählt ist (siehe [9.2](#92-speichern-unter)).
 - **Suffix für gespeicherte Dateien:** wird beim Speichern automatisch an den Dateinamen angehängt (Standard: `_num`), z. B. auch `revision_01` oder leer für kein Suffix.
@@ -470,7 +484,7 @@ Die Einstellung gilt für neu geöffnete Fotos. Bereits mit AutoNumber gespeiche
 ![Einstellungen – Tab Export](Pictures/10d_einstellungen_export.png)
 <!-- Zeigt: Export-Tab mit Standardformat, Suffix, Ausgabeordner und den CSV/JSON-Schaltern. Screenshot für V2.6 aufgenommen. -->
 
-### 10.6 Protokoll
+### 10.7 Protokoll
 
 AutoNumber hält die wichtigsten Schritte – geöffnete und gespeicherte Dateien, gefundene AutoNum-Daten, erkannte Gesichter, Warnungen und Fehler – in einer Protokolldatei fest. Sie enthält keine Bildinhalte oder Namen, nur Dateinamen und technische Angaben. Wenn etwas nicht wie erwartet funktioniert, hilft diese Datei bei der Fehlersuche: Bitte fügen Sie sie einer Fehlermeldung bei. Über **Hilfe → Protokolldatei öffnen** wird die aktuelle Datei im Standard-Texteditor geöffnet.
 
@@ -482,7 +496,7 @@ AutoNumber hält die wichtigsten Schritte – geöffnete und gespeicherte Dateie
 ![Einstellungen – Tab Protokoll](Pictures/10e_einstellungen_protokoll.png)
 <!-- Zeigt: Protokoll-Tab mit dem Schalter "Protokoll schreiben" und dem Speicherort (Beispielpfad). Screenshot für V2.6 aufgenommen. -->
 
-### 10.7 Explorer
+### 10.8 Explorer
 
 - **AutoNumber im Menü „Senden an" anzeigen:** fügt AutoNumber dem Menü **Senden an** des Windows-Explorers hinzu (Standard: aus). Klicken Sie dann mit der rechten Maustaste auf ein Bild und wählen Sie **Senden an → AutoNumber**. Mit mehreren Bildern oder einem Ordner öffnet sich das Fenster **Mehrere Bilder nummerieren** (siehe [9.6](#96-mehrere-bilder-nummerieren)). Unter Windows 11 finden Sie **Senden an** unter **Weitere Optionen anzeigen**.
 
@@ -549,7 +563,7 @@ Hinweis:
 
 **Die Nummerierungsreihenfolge passt nicht zu den Reihen im Foto?**
 - Nutzen Sie den Reihenmodus (siehe [6.3](#63-reihenmodus)), um Reihengrenzen direkt im Bild festzulegen.
-- Soll die Zählung bei der vordersten statt bei der obersten Reihe beginnen, aktivieren Sie „Mit der untersten Reihe beginnen" – für das aktuelle Bild im Formatierungsdialog der Nummern (siehe [6.4](#64-formatieren)), als Standard für neue Bilder in den Einstellungen (siehe [10.3](#103-erkennung)).
+- Soll die Zählung bei der vordersten statt bei der obersten Reihe beginnen, aktivieren Sie „Mit der untersten Reihe beginnen" – für das aktuelle Bild im Formatierungsdialog der Nummern (siehe [6.4](#64-formatieren)), als Standard für neue Bilder in den Einstellungen (siehe [10.4](#104-erkennung)).
 
 **Namensliste wirkt zu klein/groß?**
 - Öffnen Sie den Formatierungsdialog der Namensliste (Zahnrad-Symbol) und passen Sie die Größe an.

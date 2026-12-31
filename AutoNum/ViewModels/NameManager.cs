@@ -103,7 +103,8 @@ namespace AutoNumber.ViewModels
                         FormatRowDividerText,
                         FormatNumberText,
                         FlowAlignment,
-                        ShowUnnamedNumbers);
+                        ShowUnnamedNumbers,
+                        UnnamedSummaryLabel);
 
                     contentHeight = flow.TotalHeight;
                     RowDividers = [];
@@ -120,7 +121,8 @@ namespace AutoNumber.ViewModels
                         GroupOf,
                         ShowRowDividers,
                         FormatRowDividerText,
-                        ShowUnnamedNumbers);
+                        ShowUnnamedNumbers,
+                        UnnamedSummaryLabel);
 
                     contentHeight = placement.TotalHeight;
                     RowDividers = placement.Dividers;
@@ -281,6 +283,30 @@ namespace AutoNumber.ViewModels
                 }
             }
         }
+
+        /// <summary>
+        /// Text of a closing line that lists the numbers left out because they have no name
+        /// ("Nicht identifiziert: 1, 7, 9"), for photos sent out to ask for names. Kept as typed;
+        /// empty = no such line. Only has an effect while <see cref="ShowUnnamedNumbers"/> is off.
+        /// </summary>
+        public string UnnamedSummaryText
+        {
+            get => _unnamedSummaryText;
+            set
+            {
+                var text = value ?? string.Empty;
+                if (!string.Equals(_unnamedSummaryText, text, StringComparison.Ordinal))
+                {
+                    _unnamedSummaryText = text;
+                    ShowNames();
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        /// <summary>The summary line's text if the line is in use, otherwise null.</summary>
+        public string? UnnamedSummaryLabel =>
+            !ShowUnnamedNumbers && !string.IsNullOrWhiteSpace(UnnamedSummaryText) ? UnnamedSummaryText.ReplaceLineEndings(" ").Trim() : null;
 
         /// <summary>Where the names table sits relative to the photo. Per image, seeded from the settings default.</summary>
         public NamesPlacement Placement
@@ -477,6 +503,7 @@ namespace AutoNumber.ViewModels
                     NumberTextTemplate = md.NamesNumberTemplate ?? AppSettings.StandardNumberTemplate;
                     FlowRowsAsParagraphs = md.NamesFlowRowParagraphs ?? false;
                     ShowUnnamedNumbers = md.NamesShowUnnamed ?? true;
+                    UnnamedSummaryText = md.NamesUnnamedSummaryText ?? string.Empty;
                     IsEnabled = _imageVM.Persons.Count > 0 && (md.NamesEnabled ?? true);
                     ShowNames();
                 }
@@ -637,6 +664,7 @@ namespace AutoNumber.ViewModels
         private string _numberTextTemplate = AppSettings.StandardNumberTemplate;
         private bool _flowRowsAsParagraphs;
         private bool _showUnnamedNumbers = true;
+        private string _unnamedSummaryText = string.Empty;
     }
 }
 

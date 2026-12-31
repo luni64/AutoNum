@@ -26,8 +26,12 @@ public static class TopTextLayout
         bool titleEnabled, string? title, string titleFontFamily, double titleFontSize,
         bool infoEnabled, string? info, string infoFontFamily, double infoFontSize,
         double width) =>
-        blockHeight(titleEnabled, title, titleFontFamily, titleFontSize, width)
+        TitleHeight(titleEnabled, title, titleFontFamily, titleFontSize, width)
         + blockHeight(infoEnabled, info, infoFontFamily, infoFontSize, width);
+
+    /// <summary>The title's part of the band; the description takes the rest.</summary>
+    public static double TitleHeight(bool titleEnabled, string? title, string titleFontFamily, double titleFontSize, double width) =>
+        blockHeight(titleEnabled, title, titleFontFamily, titleFontSize, width);
 
     private static double blockHeight(bool enabled, string? text, string fontFamily, double fontSize, double width)
     {

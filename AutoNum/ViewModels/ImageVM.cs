@@ -87,14 +87,25 @@ namespace AutoNumber.ViewModels
         /// </summary>
         public int TitleBandPixelHeight(NameManager nm, TitleManager tm, ImageInfoManager iim)
         {
-            // The band spans the composite: the photo plus a names list beside it
-            bool hasNames = nm.IsEnabled && Persons.Count > 0;
-            double width = ImageWidth + (hasNames && NamesRegion.Beside ? NamesRegion.Width : 0);
+            double width = titleBandWidth(nm);
             double height = TopTextLayout.Height(
                 tm.IsEnabled, tm.Title, tm.FontFamily.Name, tm.FontSize,
                 iim.IsEnabled, iim.ImageInfo, iim.FontFamily.Name, iim.FontSize,
                 width);
             return Math.Max(0, (int)height);
+        }
+
+        /// <summary>
+        /// The title's part of <see cref="TitleBandPixelHeight"/>; the description takes the rest.
+        /// </summary>
+        public double TitlePartHeight(NameManager nm, TitleManager tm) =>
+            TopTextLayout.TitleHeight(tm.IsEnabled, tm.Title, tm.FontFamily.Name, tm.FontSize, titleBandWidth(nm));
+
+        // The band spans the composite: the photo plus a names list beside it
+        private double titleBandWidth(NameManager nm)
+        {
+            bool hasNames = nm.IsEnabled && Persons.Count > 0;
+            return ImageWidth + (hasNames && NamesRegion.Beside ? NamesRegion.Width : 0);
         }
 
         /// <summary><see cref="TitleRegionHeight"/> in whole pixels.</summary>
@@ -375,6 +386,7 @@ namespace AutoNumber.ViewModels
             CurrentMetadata.NamesNumberTemplate = nm.NumberTextTemplate;
             CurrentMetadata.NamesFlowRowParagraphs = nm.FlowRowsAsParagraphs;
             CurrentMetadata.NamesShowUnnamed = nm.ShowUnnamedNumbers;
+            CurrentMetadata.NamesUnnamedSummaryText = nm.UnnamedSummaryText;
             CurrentMetadata.TitleAlignment = tm.Alignment;
             CurrentMetadata.ImageInfoAlignment = iim.Alignment;
             CurrentMetadata.ImageId = idm.ImageId;

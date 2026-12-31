@@ -116,6 +116,8 @@ namespace AutoNumber.Model
         public bool? NamesFlowRowParagraphs { get; set; }
         /// <summary>Whether numbers without a name appear in the names list; null in files written before 2.7 (shown).</summary>
         public bool? NamesShowUnnamed { get; set; }
+        /// <summary>Text of the line that lists the left-out numbers without a name ("Nicht identifiziert: 1, 7"); empty or null = no such line.</summary>
+        public string? NamesUnnamedSummaryText { get; set; }
         /// <summary>Alignment of the title; null in files written before 2.7 (centred).</summary>
         public TextBlockAlignment? TitleAlignment { get; set; }
         /// <summary>Alignment of the description; null in files written before 2.7 (left).</summary>
@@ -163,6 +165,7 @@ namespace AutoNumber.Model
             NamesNumberTemplate = nm.NumberTextTemplate;
             NamesFlowRowParagraphs = nm.FlowRowsAsParagraphs;
             NamesShowUnnamed = nm.ShowUnnamedNumbers;
+            NamesUnnamedSummaryText = nm.UnnamedSummaryText;
             TitleAlignment = tm.Alignment;
             ImageInfoAlignment = iim.Alignment;
             ImageId = idm.ImageId;

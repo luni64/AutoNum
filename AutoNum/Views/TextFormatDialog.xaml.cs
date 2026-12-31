@@ -179,6 +179,25 @@ public partial class TextFormatDialog : MetroWindow
                     Mode = BindingMode.TwoWay
                 });
 
+            BindingOperations.SetBinding(
+                UnnamedSummaryTextBox,
+                TextBox.TextProperty,
+                new Binding(nameof(NameManager.UnnamedSummaryText))
+                {
+                    Mode = BindingMode.TwoWay,
+                    UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
+                });
+
+            // The summary only exists while the numbers themselves are left out
+            BindingOperations.SetBinding(
+                UnnamedSummaryTextBox,
+                IsEnabledProperty,
+                new Binding(nameof(NameManager.ShowUnnamedNumbers))
+                {
+                    Mode = BindingMode.OneWay,
+                    Converter = new InverseBooleanConverter()
+                });
+
             // Only manual numbering divides by number, otherwise the rows decide
             var dividerNumbersVisibility = nameManager.UsesDividerNumbers ? Visibility.Visible : Visibility.Collapsed;
             DividerNumbersLabel.Visibility = dividerNumbersVisibility;
@@ -346,6 +365,7 @@ public partial class TextFormatDialog : MetroWindow
                 mainVM.SettingsManager.NamesNumberTemplate = nameManager.NumberTextTemplate;
                 mainVM.SettingsManager.NamesFlowRowParagraphs = nameManager.FlowRowsAsParagraphs;
                 mainVM.SettingsManager.NamesShowUnnamed = nameManager.ShowUnnamedNumbers;
+                mainVM.SettingsManager.NamesUnnamedSummaryText = nameManager.UnnamedSummaryText;
             }
 
             // Setters no longer persist automatically — this button is one of the explicit

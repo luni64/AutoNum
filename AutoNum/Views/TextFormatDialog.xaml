@@ -166,12 +166,18 @@
 				</StackPanel>
 
 				<TextBlock Grid.Row="7" Grid.Column="0" Text="Ohne Namen" Style="{StaticResource FormLabel}"/>
-				<CheckBox x:Name="ShowUnnamedNumbersCheckBox"
-						  Grid.Row="7" Grid.Column="1"
-						  Content="Nummern ohne Namen anzeigen"
-						  VerticalAlignment="Center"
-						  Margin="0,0,0,10"
-						  ToolTip="Aus: Nummern ohne Namen fehlen in der Liste. Ein: In der Tabelle bleibt das Namensfeld leer, im Fließtext steht ein kurzer Strich."/>
+				<StackPanel Grid.Row="7" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,10">
+					<CheckBox x:Name="ShowUnnamedNumbersCheckBox"
+							  Content="Nummern ohne Namen anzeigen"
+							  VerticalAlignment="Center"
+							  Margin="0,0,24,0"
+							  ToolTip="Aus: Nummern ohne Namen fehlen in der Liste. Ein: In der Tabelle bleibt das Namensfeld leer, im Fließtext steht ein kurzer Strich."/>
+					<TextBlock Text="sonst Sammelzeile" VerticalAlignment="Center" Margin="0,0,10,0"/>
+					<TextBox x:Name="UnnamedSummaryTextBox"
+							 Width="125"
+							 VerticalContentAlignment="Center"
+							 ToolTip="Text einer Schlusszeile, die die weggelassenen Nummern aufzählt, z. B. „Nicht identifiziert:“. Leer = keine Zeile. In der Tabelle wird der Text zur Überschrift eines Blocks mit leeren Zeilen für diese Nummern."/>
+				</StackPanel>
 			</Grid>
 
 			<TextBlock Text="Position" Style="{StaticResource SectionHeader}"/>

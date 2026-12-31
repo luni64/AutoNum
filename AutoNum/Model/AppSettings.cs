@@ -86,6 +86,9 @@ public class AppSettings
     /// <summary>Whether numbers without a name appear in the names list by default.</summary>
     public bool DefaultNamesShowUnnamed { get; set; } = true;
 
+    /// <summary>Default text of the line listing the left-out numbers without a name; empty = no such line.</summary>
+    public string DefaultNamesUnnamedSummaryText { get; set; } = string.Empty;
+
     public const string StandardNumberTemplate = "(n)";
 
     /// <summary>Default alignment of the title.</summary>

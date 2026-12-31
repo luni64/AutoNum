@@ -35,7 +35,7 @@ At the top of the window is the menu bar with the **File** and **Help** menus. B
 
 Every block on the right has an eye icon to show/hide it and a gear icon to format it.
 
-The **File** menu holds all actions for opening, saving, and exporting (see [Chapter 4](#4-opening-an-image) and [Chapter 9](#9-saving--export)) as well as access to **Settings** (see [Chapter 10](#10-settings)). The **Help** menu links to this manual and opens the log file (see [10.6](#106-log)).
+The **File** menu holds all actions for opening, saving, and exporting (see [Chapter 4](#4-opening-an-image) and [Chapter 9](#9-saving--export)) as well as access to **Settings** (see [Chapter 10](#10-settings)). The **Help** menu links to this manual and opens the log file (see [10.7](#107-log)).
 
 ![Main window – overview](Pictures/02_oberflaeche_gesamt.png)
 
@@ -66,12 +66,12 @@ The most important steps are also shown in [short videos on YouTube](https://www
 - You can also drag an image **onto the program icon** on the desktop. AutoNumber then starts with that image. If the program is already running, a second window opens.
 - In Windows Explorer you can also right-click the image:
     - **Open with → AutoNumber** is available if you installed AutoNumber with the installer. Your default programs stay as they are.
-    - **Send to → AutoNumber** is switched on in Settings (see [10.7](#107-explorer)).
+    - **Send to → AutoNumber** is switched on in Settings (see [10.8](#108-explorer)).
 - Several images or a whole folder are numbered in one go in a window of their own (see [9.6](#96-numbering-several-images)). For unsupported formats, the mouse pointer shows "not allowed" while dragging.
 - If names have already been entered in the current image, AutoNumber asks before replacing it with another one.
 - Supported formats: JPG, PDF, PNG, TIFF, BMP, GIF.
 - Face detection starts automatically after opening (if enabled in Settings).
-- Very large photos and scans are brought down to the size set in Settings when they are opened (default: 24 megapixels, see [10.4](#104-image-size)). Your original file is never changed.
+- Very large photos and scans are brought down to the size set in Settings when they are opened (default: 24 megapixels, see [10.5](#105-image-size)). Your original file is never changed.
 - JPG or PDF files previously saved with AutoNumber can also be opened here – layout, visibility, and font sizes are restored (see [Chapter 9](#9-saving--export)).
 
 ![File menu with Open](Pictures/04_bild_oeffnen.png)
@@ -132,7 +132,7 @@ You can edit number labels directly in the image preview with the mouse:
     - **Left to right ("Von links nach rechts"):** across the whole image, without rows. This also re-sorts when you add, delete or move a label. Row mode is not available, and the name list has no row dividers.
     - **Manual numbering ("Manuelle Nummerierung"):** existing numbers don't change. A new person gets the next free number; if you delete a person, their number stays free until you add the next one. Choose this once you have passed on the numbered image. Row mode is not available, and "Redetect faces" only while the image has no numbers yet. The name list is divided by number instead of by row (see [Chapter 7](#7-name-list)).
 
-    The choice applies to the current image and is saved with it. Leaving manual numbering reassigns the numbers; if numbers or dividers you set by hand would be lost, AutoNumber asks first. Names stay with their people. The default for new images is in Settings (see [10.3](#103-detection)).
+    The choice applies to the current image and is saved with it. Leaving manual numbering reassigns the numbers; if numbers or dividers you set by hand would be lost, AutoNumber asks first. Names stay with their people. The default for new images is in Settings (see [10.4](#104-detection)).
 
     ![Numbering dropdown](Pictures/06e_nummerierung.png)
 
@@ -155,7 +155,7 @@ This lets you build a clean numbering even on difficult photos (blurry, angled, 
 
 **Row mode** (icon with row lines) replaces manually sorting numbers by row: you add or remove row boundaries, and AutoNumber numbers people automatically row by row (first row left to right, then the next, and so on).
 
-**Row order:** By default, counting starts with the **top** row. On many old group photos – school classes, clubs, wedding parties – the names have been handed down starting from the front row instead. You can therefore reverse the direction so counting starts with the **bottom** row. Within a row, counting always runs left to right either way. Set the direction as the default for newly opened images in Settings (see [10.3](#103-detection)), or for the currently open image only in the number formatting dialog (see [6.4](#64-formatting)).
+**Row order:** By default, counting starts with the **top** row. On many old group photos – school classes, clubs, wedding parties – the names have been handed down starting from the front row instead. You can therefore reverse the direction so counting starts with the **bottom** row. Within a row, counting always runs left to right either way. Set the direction as the default for newly opened images in Settings (see [10.4](#104-detection)), or for the currently open image only in the number formatting dialog (see [6.4](#64-formatting)).
 
 Here's how it works:
 
@@ -239,7 +239,7 @@ Use the eye icon to show/hide the name list, and the gear icon to open formattin
 - **Nummerntext** ("number text"): how the number is written in front of the name. The "n" stands for the number: "(n)" gives "(1)", "n:" gives "1:".
 - **Jede Reihe in neuer Zeile** ("each row on a new line"): normally the text runs on across all rows, with the row text (e.g. "Reihe 2:") inside the text. With this setting each row starts on a new line.
 
-**Numbers without a name:** **Nummern ohne Namen anzeigen** ("show numbers without a name") decides whether numbers that have no name yet appear in the list. Switched on, the table keeps the name cell empty, and the running text shows a short line to write on (e.g. "(7) _____"). Switched off, these numbers are left out of the list, in the PDF as well; a row without any name then disappears together with its row text.
+**Numbers without a name:** **Nummern ohne Namen anzeigen** ("show numbers without a name") decides whether numbers that have no name yet appear in the list. Switched on, the table keeps the name cell empty, and the running text shows a short line to write on (e.g. "(7) _____"). Switched off, these numbers are left out of the list, in the PDF as well; a row without any name then disappears together with its row text. For that case the field **sonst Sammelzeile** ("otherwise summary line") next to it takes a text such as "Nicht identifiziert:" ("not identified:"). The list then ends with a block of its own for these numbers, which is handy when you send a photo around to ask for the missing names: in the running text it is a line naming the numbers ("Nicht identifiziert: 1, 7, 9"); in the table and in the PDF the text is the heading above one empty row per number. Left empty, there is no such block. The field is only active while **Nummern ohne Namen anzeigen** is switched off.
 
 A name only breaks between its words; the number always stays with the first word of the name. Running text appears in the image preview and in the saved JPG, also to the right of the image. The PDF still shows the names as a table.
 
@@ -288,7 +288,7 @@ The **File** menu offers two save commands that behave like in most other applic
 ### 9.2 Save As...
 
 - Opens the standard Windows Save dialog. You choose the location and file name freely; the format follows the extension you pick (`.jpg` or `.pdf`).
-- Which format is preselected in the dialog is set in Settings (see [10.5](#105-export), "Default format").
+- Which format is preselected in the dialog is set in Settings (see [10.6](#106-export), "Default format").
 - The original image file is never modified or overwritten — AutoNumber refuses to save under the original name.
 - Both formats (JPG and PDF) additionally contain invisibly embedded editing data, so the saved file can later be reopened and edited again in AutoNumber (see [9.5](#95-reopening-for-editing)).
 
@@ -323,7 +323,7 @@ To open the window:
 
 - **File → Number several images...** ("Mehrere Bilder nummerieren...")
 - drag several images or a folder into the program window or onto the program icon
-- select several images or a folder in Windows Explorer and choose **Send to → AutoNumber** (see [10.7](#107-explorer))
+- select several images or a folder in Windows Explorer and choose **Send to → AutoNumber** (see [10.8](#108-explorer))
 
 An image that is already open is not affected, and you can keep working on it in the meantime.
 
@@ -393,13 +393,26 @@ For each of the following blocks you can set font size, font color, and backgrou
 
 For title and description you also set the **alignment** (left-aligned, centred, right-aligned) here, as the default for new images.
 
-Below the name list you also set the **name list position** (below the image or to its right) and the width of the side list, as well as the **layout** (table or running text, with alignment, number text and line break per row), whether **numbers without a name** are shown, the **number of columns**, the **row dividers** and the **row text**, as the default for new images (see [Chapter 7](#7-name-list)).
+Position and layout of the name list have a tab of their own (see [10.2](#102-name-list)).
 
 The **"Apply to current image"** button immediately applies all default values set here to the currently open image.
 
 ![Settings – Formatting tab](Pictures/10a_einstellungen_formatierung.png)
 
-### 10.2 Visibility
+### 10.2 Name List
+
+Here you set where the name list of new images sits and how it is laid out (see [Chapter 7](#7-name-list)):
+
+- **Position:** below the image or to its right, with the width of the side list
+- **Layout:** table or running text, with alignment, number text and line break per row; the **number of columns** of the table
+- **Numbers without a name:** whether they are shown, and otherwise the text of the **summary line** ("Sammelzeile")
+- **Row dividers** and **row text**
+
+Font size and colours of the name list are set on the *Formatting* tab. The **"Apply to current image"** button works as it does there.
+
+![Settings – Name list tab](Pictures/10h_einstellungen_namensliste.png)
+
+### 10.3 Visibility
 
 Sets which elements are visible by default on newly opened images:
 
@@ -412,7 +425,7 @@ These settings only affect new images; visibility can be adjusted per image at a
 
 ![Settings – Visibility tab](Pictures/10b_einstellungen_sichtbarkeit.png)
 
-### 10.3 Detection
+### 10.4 Detection
 
 This tab controls automatic face detection for newly opened images:
 
@@ -428,7 +441,7 @@ For technically interested users: a detailed explanation of the method is availa
 
 ![Settings – Detection tab](Pictures/10c_einstellungen_erkennung.png)
 
-### 10.4 Image Size
+### 10.5 Image Size
 
 This tab ("Bildgröße") sets how large the photo in the numbered picture (JPG or PDF) may become.
 
@@ -444,7 +457,7 @@ The setting applies to newly opened photos. JPG or PDF files already saved with 
 
 ![Settings – Image Size tab](Pictures/10f_einstellungen_bildgroesse.png)
 
-### 10.5 Export
+### 10.6 Export
 
 - **Default format for "Save As":** JPG or PDF — sets which format is preselected in the Save As dialog (see [9.2](#92-save-as)).
 - **Suffix for saved files:** automatically appended to the file name when saving (default: `_num`), e.g. also `revision_01` or empty for no suffix.
@@ -453,7 +466,7 @@ The setting applies to newly opened photos. JPG or PDF files already saved with 
 
 ![Settings – Export tab](Pictures/10d_einstellungen_export.png)
 
-### 10.6 Log
+### 10.7 Log
 
 AutoNumber records its main steps — files opened and saved, AutoNum data found, faces detected, warnings and errors — in a log file. It contains no image content or names, only file names and technical details. If something doesn't work as expected, this file helps with troubleshooting: please attach it to your bug report. **Help → Open log file** opens the current file in your default text editor.
 
@@ -464,7 +477,7 @@ AutoNumber records its main steps — files opened and saved, AutoNum data found
 
 ![Settings – Log tab](Pictures/10e_einstellungen_protokoll.png)
 
-### 10.7 Explorer
+### 10.8 Explorer
 
 - **Show AutoNumber in the "Send to" menu:** adds AutoNumber to the **Send to** menu of Windows Explorer (default: off). Then right-click an image and choose **Send to → AutoNumber**. With several images or a folder, the window for numbering several images opens (see [9.6](#96-numbering-several-images)). On Windows 11, **Send to** is under **Show more options**.
 
@@ -528,7 +541,7 @@ Note:
 
 **The numbering order doesn't match the rows in the photo?**
 - Use row mode (see [6.3](#63-row-mode)) to set row boundaries directly in the image.
-- If counting should start with the front row instead of the top one, enable "Start with the bottom row" – for the current image in the number formatting dialog (see [6.4](#64-formatting)), or as the default for new images in Settings (see [10.3](#103-detection)).
+- If counting should start with the front row instead of the top one, enable "Start with the bottom row" – for the current image in the number formatting dialog (see [6.4](#64-formatting)), or as the default for new images in Settings (see [10.4](#104-detection)).
 
 **The name list looks too small/large?**
 - Open the name list's formatting dialog (gear icon) and adjust the size.
