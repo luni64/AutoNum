@@ -183,7 +183,7 @@
 				<TextBlock Grid.Row="8" Grid.Column="0" Text="Details" Style="{StaticResource FormLabel}"/>
 				<StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,10">
 					<ComboBox x:Name="DetailLevelComboBox" Width="130" SelectedValuePath="Tag" Margin="0,0,20,0"
-							  ToolTip="Was hinter dem Namen steht. Lebensdaten: „Hans Müller (*1839–1901)“. Alle Details: Geburt, Tod und Zusatz, z. B. „Hans Müller (*2.3.1854 Ingolstadt, †1920 München, Sohn des …)“. Die Kennung wird nie gedruckt.">
+							  ToolTip="Was hinter dem Namen steht. Lebensdaten: „Hans Müller (1839–1901)“. Alle Details: Geburt, Tod und Zusatz, z. B. „Hans Müller (*2.3.1854 Ingolstadt, †1920 München, Sohn des …)“. Die Kennung wird nie gedruckt.">
 						<ComboBoxItem Content="Nur Name" Tag="{x:Static model:PersonDetailLevel.NameOnly}"/>
 						<ComboBoxItem Content="Lebensdaten" Tag="{x:Static model:PersonDetailLevel.LifeDates}"/>
 						<ComboBoxItem Content="Alle Details" Tag="{x:Static model:PersonDetailLevel.All}"/>

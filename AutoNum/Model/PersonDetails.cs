@@ -8,7 +8,7 @@ public enum PersonDetailLevel
 {
     /// <summary>Only the name.</summary>
     NameOnly,
-    /// <summary>The name followed by the years: "Hans Müller (*1839–1901)".</summary>
+    /// <summary>The name followed by the years: "Hans Müller (1839–1901)".</summary>
     LifeDates,
     /// <summary>The name followed by everything that may be printed: "Hans Müller (*2.3.1854 Ingolstadt, †um 1920 München, Sohn des …)".</summary>
     All
@@ -66,8 +66,9 @@ public class PersonDetails
     }
 
     /// <summary>
-    /// The years in short: "(*1839)", "(*1839–1901)" or "(†1901)", depending on what is known;
-    /// empty without any date. A word in front of the year is kept, so that an uncertain date
+    /// The years in short: "(*1839)", "(1839–1901)" or "(†1901)", depending on what is known;
+    /// empty without any date. Star and cross only mark a date that stands alone; with both
+    /// dates the dash says it. A word in front of the year is kept, so that an uncertain date
     /// does not turn into an exact one: "(*um 1854)".
     /// </summary>
     public static string LifeDates(string? birthDate, string? deathDate)
@@ -77,7 +78,7 @@ public class PersonDetails
 
         var text = (birth.Length > 0, death.Length > 0) switch
         {
-            (true, true) => $"(*{birth}–{death})",
+            (true, true) => $"({birth}–{death})",
             (true, false) => $"(*{birth})",
             (false, true) => $"(†{death})",
             _ => string.Empty

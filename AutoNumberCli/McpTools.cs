@@ -148,7 +148,7 @@ public static class McpTools
         + "first, show the user old and new values, and apply only after they agreed; the earlier state is kept in "
         + "'AutoNumber-Sicherung' (undo: restore_backup). 'namesList' in the result shows how the changed persons are "
         + "printed in the picture: how much of the details the names list prints (only the name, the years as in "
-        + "\"Hans Müller (*1854–1920)\", or all details) is the picture's own setting, which this server does not change; "
+        + "\"Hans Müller (1854–1920)\", or all details) is the picture's own setting, which this server does not change; "
         + "the result says so when details are saved but not printed. Give 'old' per number (the values from the preview) "
         + "when applying: the server then refuses if the file changed in between. A JPG is compressed anew on every "
         + "save, so collect all changes of one picture into one call. Enter only what the user or their sources say, never "
