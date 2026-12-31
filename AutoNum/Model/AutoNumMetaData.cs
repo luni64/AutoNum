@@ -122,6 +122,8 @@ namespace AutoNumber.Model
         public bool? NamesShowUnnamed { get; set; }
         /// <summary>Text of the line that lists the left-out numbers without a name ("Nicht identifiziert: 1, 7"); empty or null = no such line.</summary>
         public string? NamesUnnamedSummaryText { get; set; }
+        /// <summary>How much of the persons' details the names list shows (picture and PDF); null in files written before 3.0.</summary>
+        public PersonDetailLevel? NamesDetailLevel { get; set; }
         /// <summary>Alignment of the title; null in files written before 2.7 (centred).</summary>
         public TextBlockAlignment? TitleAlignment { get; set; }
         /// <summary>Alignment of the description; null in files written before 2.7 (left).</summary>
@@ -170,6 +172,7 @@ namespace AutoNumber.Model
             NamesFlowRowParagraphs = nm.FlowRowsAsParagraphs;
             NamesShowUnnamed = nm.ShowUnnamedNumbers;
             NamesUnnamedSummaryText = nm.UnnamedSummaryText;
+            NamesDetailLevel = nm.DetailLevel;
             TitleAlignment = tm.Alignment;
             ImageInfoAlignment = iim.Alignment;
             ImageId = idm.ImageId;

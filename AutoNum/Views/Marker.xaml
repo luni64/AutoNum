@@ -106,7 +106,7 @@
 
                         <TextBlock
                             Grid.Column="1"
-                            Text="{Binding Person.Name.Text}"
+                            Text="{Binding DisplayText}"
                             FontFamily="{Binding FontFamily, Converter={StaticResource DrawingFontFamilyToMediaFontFamily}, Mode=OneWay}"
                             Foreground="{Binding FontColor, Converter={StaticResource Col2Brush}}"
                             FontSize="{Binding FontSize}"

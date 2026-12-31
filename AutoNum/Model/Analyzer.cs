@@ -51,7 +51,8 @@ namespace AutoNumber.Model
             bool includeRowDividers,
             Func<int, string> rowDividerTextFactory,
             bool includeUnnamed = true,
-            string? unnamedSummaryLabel = null)
+            string? unnamedSummaryLabel = null,
+            PersonDetailLevel detailLevel = PersonDetailLevel.NameOnly)
         {
             var items = new List<Person>();
             var leftOut = new List<Person>();
@@ -111,6 +112,17 @@ namespace AutoNumber.Model
             var entryPersons = new List<Person?>();
             var dividerRowsByEntry = new List<int>();
 
+            // A person's cell: the name, followed in the same font by the details the level asks for
+            void AddPerson(Person person)
+            {
+                var nameLine = PersonDetails.NameLine(person, detailLevel);
+                person.Name.DisplayText = nameLine;
+
+                entries.Add(new NameTableLayoutEntry(nameLine, MeasureWrappedTextHeight(nameLine, font, (float)contentWidth)));
+                entryPersons.Add(person);
+                dividerRowsByEntry.Add(0);
+            }
+
             // Row groups are ordered by their lowest label number, not by row index, so the list
             // always reads 1..n. Identical to ordering by row index for top-down numbering, and
             // correct for bottom-up numbering without the renderer having to know the direction.
@@ -141,11 +153,7 @@ namespace AutoNumber.Model
 
                 foreach (var person in rowGroup.OrderBy(person => person.Label.Number))
                 {
-                    var nameText = person.Name.Text ?? string.Empty;
-                    var nameHeight = MeasureWrappedTextHeight(nameText, font, (float)contentWidth);
-                    entries.Add(new NameTableLayoutEntry(nameText, nameHeight));
-                    entryPersons.Add(person);
-                    dividerRowsByEntry.Add(0);
+                    AddPerson(person);
                 }
 
                 var remainder = entries.Count % options.ColumnCount;
@@ -162,11 +170,7 @@ namespace AutoNumber.Model
 
             foreach (var person in orderedItems.Where(person => groupOf(person) <= 0))
             {
-                var nameText = person.Name.Text ?? string.Empty;
-                var nameHeight = MeasureWrappedTextHeight(nameText, font, (float)contentWidth);
-                entries.Add(new NameTableLayoutEntry(nameText, nameHeight));
-                entryPersons.Add(person);
-                dividerRowsByEntry.Add(0);
+                AddPerson(person);
             }
 
             if (summaryText is not null)
@@ -193,9 +197,7 @@ namespace AutoNumber.Model
 
                 foreach (var person in leftOut.OrderBy(person => person.Label.Number))
                 {
-                    entries.Add(new NameTableLayoutEntry(string.Empty, MeasureWrappedTextHeight(string.Empty, font, (float)contentWidth)));
-                    entryPersons.Add(person);
-                    dividerRowsByEntry.Add(0);
+                    AddPerson(person);
                 }
             }
 
@@ -254,7 +256,8 @@ namespace AutoNumber.Model
             Func<int, string> numberTextFactory,
             NamesFlowAlignment alignment,
             bool includeUnnamed = true,
-            string? unnamedSummaryLabel = null)
+            string? unnamedSummaryLabel = null,
+            PersonDetailLevel detailLevel = PersonDetailLevel.NameOnly)
         {
             var items = new List<Person>();
             var leftOut = new List<int>();
@@ -343,6 +346,8 @@ namespace AutoNumber.Model
                     }
                     var pieces = new List<string> { $"{numberTextFactory(person.Label.Number)} {words.FirstOrDefault()}".Trim() };
                     pieces.AddRange(words.Skip(1));
+                    // The details follow the name in brackets and break between their words as well
+                    pieces.AddRange(PersonDetails.NameSuffix(person, detailLevel).Split(' ', StringSplitOptions.RemoveEmptyEntries));
                     if (commaFollows)
                     {
                         pieces[^1] += ",";

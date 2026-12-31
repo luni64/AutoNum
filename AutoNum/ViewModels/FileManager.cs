@@ -448,7 +448,8 @@ namespace AutoNumber.ViewModels
                 {
                     Row = _mainVM.NameManager.HasGroups ? _mainVM.NameManager.GroupOf(p) : 1,
                     Number = p.Label.Number,
-                    Name = string.IsNullOrWhiteSpace(p.Name.Text) ? string.Empty : p.Name.Text
+                    Name = string.IsNullOrWhiteSpace(p.Name.Text) ? string.Empty : p.Name.Text,
+                    PrintedName = PersonDetails.NameLine(p, _mainVM.NameManager.DetailLevel)
                 })
                 .ToList();
 

@@ -393,6 +393,7 @@ namespace AutoNumber.ViewModels
             CurrentMetadata.NamesFlowRowParagraphs = nm.FlowRowsAsParagraphs;
             CurrentMetadata.NamesShowUnnamed = nm.ShowUnnamedNumbers;
             CurrentMetadata.NamesUnnamedSummaryText = nm.UnnamedSummaryText;
+            CurrentMetadata.NamesDetailLevel = nm.DetailLevel;
             CurrentMetadata.TitleAlignment = tm.Alignment;
             CurrentMetadata.ImageInfoAlignment = iim.Alignment;
             CurrentMetadata.ImageId = idm.ImageId;

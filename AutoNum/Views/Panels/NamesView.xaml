@@ -78,7 +78,8 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="Name" Binding="{Binding Name.Text }" Width="*" MinWidth="120"/>
+                        <!-- The details of the person as a small second line under the name -->
+                        <is:NameWithDetailsColumn Header="Name" Binding="{Binding Name.Text }" DetailsBinding="{Binding DetailsSummary}" Width="*" MinWidth="120"/>
                         <!--
                             Details of the person (birth, death, note, reference). The cell takes no
                             keyboard focus, so Tab and Enter still run down the name column.

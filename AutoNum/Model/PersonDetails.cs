@@ -1,6 +1,18 @@
 using AutoNumber.ViewModels;
+using System.Text.RegularExpressions;
 
 namespace AutoNumber.Model;
+
+/// <summary>How much of a person's details is printed in a names list.</summary>
+public enum PersonDetailLevel
+{
+    /// <summary>Only the name.</summary>
+    NameOnly,
+    /// <summary>The name followed by the years: "Hans Müller (*1839–1901)".</summary>
+    LifeDates,
+    /// <summary>The name followed by everything that may be printed: "Hans Müller (*2.3.1854 Ingolstadt, †um 1920 München, Sohn des …)".</summary>
+    All
+}
 
 /// <summary>
 /// What is known about a person besides the name, so that the person can be found in the sources
@@ -51,5 +63,81 @@ public class PersonDetails
 
         static string join(string? date, string? place) =>
             string.Join(" ", new[] { date, place }.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
+    }
+
+    /// <summary>
+    /// The years in short: "(*1839)", "(*1839–1901)" or "(†1901)", depending on what is known;
+    /// empty without any date. A word in front of the year is kept, so that an uncertain date
+    /// does not turn into an exact one: "(*um 1854)".
+    /// </summary>
+    public static string LifeDates(string? birthDate, string? deathDate)
+    {
+        var birth = ShortDate(birthDate);
+        var death = ShortDate(deathDate);
+
+        var text = (birth.Length > 0, death.Length > 0) switch
+        {
+            (true, true) => $"(*{birth}–{death})",
+            (true, false) => $"(*{birth})",
+            (false, true) => $"(†{death})",
+            _ => string.Empty
+        };
+
+        // Kept together: a line never breaks inside the brackets ("(*um" / "1854)")
+        return text.Replace(' ', '\u00A0');
+    }
+
+    /// <summary>
+    /// The year of a date typed as free text, with the words in front of it ("um", "vor", "ca.")
+    /// but without day and month: "2.3.1854" and "März 1854" give "1854", "um 1854" stays.
+    /// A text without a year is returned as it is.
+    /// </summary>
+    internal static string ShortDate(string? date)
+    {
+        var text = (date ?? string.Empty).ReplaceLineEndings(" ").Trim();
+        var year = YearPattern.Match(text);
+        if (!year.Success)
+        {
+            return text;
+        }
+
+        var firstDigit = text.IndexOfAny("0123456789".ToCharArray());
+        var words = text[..firstDigit]
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(word => word.Any(char.IsLetter) && !MonthPattern.IsMatch(word));
+        var prefix = string.Join(" ", words);
+
+        return prefix.Length > 0 ? $"{prefix} {year.Value}" : year.Value;
+    }
+
+    private static readonly Regex YearPattern = new(@"(?<!\d)\d{4}(?!\d)", RegexOptions.Compiled);
+    private static readonly Regex MonthPattern = new(
+        @"^(jan|feb|mär|maer|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec)\w*\.?$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// What follows the name at the given level, always in brackets and in the same font:
+    /// the years, or all details; empty if there is nothing to show.
+    /// </summary>
+    public static string NameSuffix(Person person, PersonDetailLevel level)
+    {
+        switch (level)
+        {
+            case PersonDetailLevel.LifeDates:
+                return LifeDates(person.BirthDate, person.DeathDate);
+            case PersonDetailLevel.All:
+                var all = FullText(person.BirthDate, person.BirthPlace, person.DeathDate, person.DeathPlace, person.Note);
+                return all.Length > 0 ? $"({all})" : string.Empty;
+            default:
+                return string.Empty;
+        }
+    }
+
+    /// <summary>The name with what follows it at the given level, as one text.</summary>
+    public static string NameLine(Person person, PersonDetailLevel level)
+    {
+        var name = (person.Name.Text ?? string.Empty).Trim();
+        var suffix = NameSuffix(person, level);
+        return suffix.Length == 0 ? name : name.Length == 0 ? suffix : $"{name} {suffix}";
     }
 }

@@ -34,4 +34,8 @@ public sealed class SidecarPerson
 
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>PDF only: the name as the names list shows it, with the details the picture's level asks for.</summary>
+    [JsonIgnore]
+    public string PrintedName { get; set; } = string.Empty;
 }

@@ -104,7 +104,8 @@ namespace AutoNumber.ViewModels
                         FormatNumberText,
                         FlowAlignment,
                         ShowUnnamedNumbers,
-                        UnnamedSummaryLabel);
+                        UnnamedSummaryLabel,
+                        DetailLevel);
 
                     contentHeight = flow.TotalHeight;
                     RowDividers = [];
@@ -122,7 +123,8 @@ namespace AutoNumber.ViewModels
                         ShowRowDividers,
                         FormatRowDividerText,
                         ShowUnnamedNumbers,
-                        UnnamedSummaryLabel);
+                        UnnamedSummaryLabel,
+                        DetailLevel);
 
                     contentHeight = placement.TotalHeight;
                     RowDividers = placement.Dividers;
@@ -303,6 +305,25 @@ namespace AutoNumber.ViewModels
                 }
             }
         }
+
+        /// <summary>How much of the persons' details the names list shows (preview, JPG and PDF).</summary>
+        public PersonDetailLevel DetailLevel
+        {
+            get => _detailLevel;
+            set
+            {
+                if (_detailLevel != value)
+                {
+                    _detailLevel = value;
+                    ShowNames();
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public const PersonDetailLevel StandardDetailLevel = PersonDetailLevel.LifeDates;
+
+        private PersonDetailLevel _detailLevel = StandardDetailLevel;
 
         /// <summary>The summary line's text if the line is in use, otherwise null.</summary>
         public string? UnnamedSummaryLabel =>
@@ -504,6 +525,7 @@ namespace AutoNumber.ViewModels
                     FlowRowsAsParagraphs = md.NamesFlowRowParagraphs ?? false;
                     ShowUnnamedNumbers = md.NamesShowUnnamed ?? true;
                     UnnamedSummaryText = md.NamesUnnamedSummaryText ?? string.Empty;
+                    DetailLevel = md.NamesDetailLevel ?? StandardDetailLevel;
                     IsEnabled = _imageVM.Persons.Count > 0 && (md.NamesEnabled ?? true);
                     ShowNames();
                 }
@@ -559,6 +581,11 @@ namespace AutoNumber.ViewModels
                 || e.PropertyName is nameof(Person.Row) or nameof(Person.FullName))
             {
                 Refresh();
+                ShowNames();
+            }
+            else if (e.PropertyName is nameof(Person.DetailsSummary) && DetailLevel != PersonDetailLevel.NameOnly)
+            {
+                // Details do not change the order of the list, only what a row shows
                 ShowNames();
             }
         }

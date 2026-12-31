@@ -188,6 +188,11 @@ public partial class TextFormatDialog : MetroWindow
                     UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
                 });
 
+            BindingOperations.SetBinding(
+                DetailLevelComboBox,
+                ComboBox.SelectedValueProperty,
+                new Binding(nameof(NameManager.DetailLevel)) { Mode = BindingMode.TwoWay });
+
             // The summary only exists while the numbers themselves are left out
             BindingOperations.SetBinding(
                 UnnamedSummaryTextBox,
@@ -366,6 +371,7 @@ public partial class TextFormatDialog : MetroWindow
                 mainVM.SettingsManager.NamesFlowRowParagraphs = nameManager.FlowRowsAsParagraphs;
                 mainVM.SettingsManager.NamesShowUnnamed = nameManager.ShowUnnamedNumbers;
                 mainVM.SettingsManager.NamesUnnamedSummaryText = nameManager.UnnamedSummaryText;
+                mainVM.SettingsManager.NamesDetailLevel = nameManager.DetailLevel;
             }
 
             // Setters no longer persist automatically — this button is one of the explicit

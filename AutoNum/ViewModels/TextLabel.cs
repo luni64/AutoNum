@@ -32,6 +32,17 @@ namespace AutoNumber.ViewModels
             get => _numberColumnWidth;
             set => SetProperty(ref _numberColumnWidth, value);
         }
+
+        /// <summary>
+        /// What the names table shows for this person: the name, followed by the details the
+        /// picture's level asks for. Set together with the row bounds by Analyzer.PlacePersonNames;
+        /// preview and JPG export both read it.
+        /// </summary>
+        public string DisplayText
+        {
+            get => _displayText;
+            set => SetProperty(ref _displayText, value);
+        }
         #endregion
 
         public override string ToString() => $"TL {Text}";
@@ -50,6 +61,7 @@ namespace AutoNumber.ViewModels
         #region private fields -----------------------------------------------
         private string? _text;
         private double _numberColumnWidth;
+        private string _displayText = string.Empty;
         #endregion
     }
 }

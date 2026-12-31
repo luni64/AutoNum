@@ -216,7 +216,7 @@ namespace AutoNumber.Model
                     nameRect.Y,
                     Math.Max(1, nameRect.Width - 2 * NamesTableLayout.BitmapCellPaddingX),
                     nameRect.Height);
-                g.DrawString(name.Person.Name.Text ?? string.Empty, font, textBrush, paddedNameRect, nameFormat);
+                g.DrawString(name.DisplayText, font, textBrush, paddedNameRect, nameFormat);
             }
         }
 

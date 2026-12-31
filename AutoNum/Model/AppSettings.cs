@@ -89,6 +89,9 @@ public class AppSettings
     /// <summary>Default text of the line listing the left-out numbers without a name; empty = no such line.</summary>
     public string DefaultNamesUnnamedSummaryText { get; set; } = string.Empty;
 
+    /// <summary>How much of the persons' details the names list shows by default.</summary>
+    public PersonDetailLevel DefaultNamesDetailLevel { get; set; } = PersonDetailLevel.LifeDates;
+
     public const string StandardNumberTemplate = "(n)";
 
     /// <summary>Default alignment of the title.</summary>

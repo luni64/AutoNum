@@ -187,6 +187,15 @@
                                      IsEnabled="{Binding NamesShowUnnamed, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
                                      ToolTip="Text einer Schlusszeile, die die weggelassenen Nummern aufzählt, z. B. „Nicht identifiziert:“. Leer = keine Zeile. In der Tabelle wird der Text zur Überschrift eines Blocks mit leeren Zeilen für diese Nummern."/>
                         </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="Angaben zur Person:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="130" SelectedValuePath="Tag" SelectedValue="{Binding NamesDetailLevel, Mode=TwoWay}" Margin="0,0,20,0"
+                                      ToolTip="Was hinter dem Namen steht. Lebensdaten: „Hans Müller (*1839–1901)“. Alle Angaben: Geburt, Tod und Zusatz, z. B. „Hans Müller (*2.3.1854 Ingolstadt, †1920 München, Sohn des …)“. Die Kennung wird nie gedruckt.">
+                                <ComboBoxItem Content="Nur Name" Tag="{x:Static model:PersonDetailLevel.NameOnly}"/>
+                                <ComboBoxItem Content="Lebensdaten" Tag="{x:Static model:PersonDetailLevel.LifeDates}"/>
+                                <ComboBoxItem Content="Alle Angaben" Tag="{x:Static model:PersonDetailLevel.All}"/>
+                            </ComboBox>
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                             <CheckBox Content="Reihentrenner anzeigen" IsChecked="{Binding NamesRowDividersEnabled, Mode=TwoWay}" Margin="0,0,20,0"/>
                             <TextBlock Text="Reihentext:" VerticalAlignment="Center" Margin="0,0,10,0"/>

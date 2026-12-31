@@ -79,6 +79,7 @@ public class SettingsManager : BaseViewModel
         _namesFlowRowParagraphs = _settings.DefaultNamesFlowRowParagraphs;
         _namesShowUnnamed = _settings.DefaultNamesShowUnnamed;
         _namesUnnamedSummaryText = _settings.DefaultNamesUnnamedSummaryText ?? string.Empty;
+        _namesDetailLevel = _settings.DefaultNamesDetailLevel;
         _maxImageMegapixels = AppSettings.ClampMaxImageMegapixels(_settings.MaxImageMegapixels);
 
         // The log file can only be opened once the settings are known — this is that moment.
@@ -245,6 +246,13 @@ public class SettingsManager : BaseViewModel
         set => SetProperty(ref _namesUnnamedSummaryText, value ?? string.Empty);
     }
 
+    /// <summary>Default for how much of the persons' details the names list shows.</summary>
+    public PersonDetailLevel NamesDetailLevel
+    {
+        get => _namesDetailLevel;
+        set => SetProperty(ref _namesDetailLevel, value);
+    }
+
     /// <summary>
     /// Size limit for freshly opened photos in megapixels; larger ones are reduced to it on
     /// open (see <see cref="AppSettings.MaxImageMegapixels"/>).
@@ -348,6 +356,7 @@ public class SettingsManager : BaseViewModel
         NamesFlowRowParagraphs = snapshot.NamesFlowRowParagraphs;
         NamesShowUnnamed = snapshot.NamesShowUnnamed;
         NamesUnnamedSummaryText = snapshot.NamesUnnamedSummaryText;
+        NamesDetailLevel = snapshot.NamesDetailLevel;
         MaxImageMegapixels = snapshot.MaxImageMegapixels;
     }
 
@@ -359,7 +368,8 @@ public class SettingsManager : BaseViewModel
         LoggingEnabled, LogFilePath,
         NamesPlacement, NamesSideWidthScale,
         NamesColumnCount, NamesRowDividersEnabled, NamesRowDividerTemplate,
-        NamesLayout, NamesFlowAlignment, NamesNumberTemplate, NamesFlowRowParagraphs, NamesShowUnnamed, NamesUnnamedSummaryText, MaxImageMegapixels);
+        NamesLayout, NamesFlowAlignment, NamesNumberTemplate, NamesFlowRowParagraphs, NamesShowUnnamed, NamesUnnamedSummaryText,
+        NamesDetailLevel, MaxImageMegapixels);
 
     private sealed record SettingsSnapshot(
         ElementDefaults.Snapshot Labels,
@@ -390,6 +400,7 @@ public class SettingsManager : BaseViewModel
         bool NamesFlowRowParagraphs,
         bool NamesShowUnnamed,
         string NamesUnnamedSummaryText,
+        PersonDetailLevel NamesDetailLevel,
         int MaxImageMegapixels);
 
     #endregion
@@ -450,6 +461,7 @@ public class SettingsManager : BaseViewModel
         _settings.DefaultNamesFlowRowParagraphs = NamesFlowRowParagraphs;
         _settings.DefaultNamesShowUnnamed = NamesShowUnnamed;
         _settings.DefaultNamesUnnamedSummaryText = NamesUnnamedSummaryText;
+        _settings.DefaultNamesDetailLevel = NamesDetailLevel;
         _settings.MaxImageMegapixels = MaxImageMegapixels;
 
         AppSettingsStore.Save(_settings);
@@ -517,6 +529,7 @@ public class SettingsManager : BaseViewModel
         nameManager.FlowRowsAsParagraphs = NamesFlowRowParagraphs;
         nameManager.ShowUnnamedNumbers = NamesShowUnnamed;
         nameManager.UnnamedSummaryText = NamesUnnamedSummaryText;
+        nameManager.DetailLevel = NamesDetailLevel;
 
         titleManager.FontScale = Title.Scale;
         titleManager.FontColor = Title.FontColor;
@@ -566,5 +579,6 @@ public class SettingsManager : BaseViewModel
     private bool _namesFlowRowParagraphs;
     private bool _namesShowUnnamed = true;
     private string _namesUnnamedSummaryText = string.Empty;
+    private PersonDetailLevel _namesDetailLevel = PersonDetailLevel.LifeDates;
     private int _maxImageMegapixels = AppSettings.DefaultMaxImageMegapixels;
 }
