@@ -38,7 +38,7 @@ internal static class WordNameTemplate
     private const double MinPhotoShrink = 0.7;
 
     private const string Instruction = "Bitte tragen Sie die Namen zu den Nummern im Bild ein. Unbekannte Personen lassen Sie einfach frei. "
-        + "Unter „Bemerkung“ ist Platz für alles Weitere, zum Beispiel Verwandtschaft oder Geburtsname.";
+        + "Unter „Bemerkung“ ist Platz für alles Weitere, zum Beispiel Geburts- und Sterbedaten, Verwandtschaft oder Geburtsname.";
 
     public static byte[] Create(IReadOnlyList<NameTemplateImage> images)
     {

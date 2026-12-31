@@ -51,6 +51,8 @@
                 <Separator/>
                 <MenuItem Header="_Speichern" Command="{Binding FileManager.SaveCommand}" InputGestureText="Strg+S"/>
                 <MenuItem Header="Speichern _unter..." Command="{Binding FileManager.SaveAsCommand}"/>
+                <MenuItem Header="_Kopie ohne Details speichern..." Command="{Binding FileManager.SaveCopyWithoutDetailsCommand}"
+                          ToolTip="Eine Kopie zum Weitergeben: mit den Namen, aber ohne Geburts- und Sterbedaten, Zusatz und Kennung, weder im Bild noch unsichtbar in der Datei. Das geöffnete Bild behält seine Details."/>
                 <Separator/>
                 <MenuItem Header="_Namensvorlage exportieren..." Command="{Binding FileManager.ExportNameTemplateCommand}"/>
                 <MenuItem Header="_Metadaten exportieren..." Click="ExportMetadata_Click"/>

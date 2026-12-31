@@ -105,7 +105,7 @@
                                         BorderThickness="0"
                                         Cursor="Hand"
                                         Foreground="#FFB0B0B0"
-                                        ToolTip="Angaben zur Person eingeben (Geburt, Tod, Zusatz)"
+                                        ToolTip="Details zur Person eingeben (Geburt, Tod, Zusatz)"
                                         Command="{x:Static local:MainWindow.OpenPersonDetailsCommand}"
                                         CommandParameter="{Binding}">
                                         <iconPacks:PackIconMaterial x:Name="DetailsIcon" Kind="CardAccountDetailsOutline" Width="15" Height="15"/>

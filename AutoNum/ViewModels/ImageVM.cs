@@ -350,6 +350,13 @@ namespace AutoNumber.ViewModels
             CurrentMetadata.RowCount = boundaries.Count + 1;
         }
 
+        /// <summary>
+        /// While set, the persons' details are left out of the metadata that is written, for a
+        /// copy to pass on (see FileManager.SaveCopyWithoutDetailsCommand). Never set for an
+        /// ordinary save: the saved file is the only place the details are kept.
+        /// </summary>
+        internal bool OmitPersonDetails { get; set; }
+
         public void UpdateMetadataBeforeSave(LabelManager lm, NameManager nm, TitleManager tm, ImageInfoManager iim, ImageIdManager idm)
         {
             if (CurrentMetadata == null)
@@ -415,7 +422,12 @@ namespace AutoNumber.ViewModels
             CurrentMetadata.Persons.Clear();
             foreach (var person in Persons)
             {
-                CurrentMetadata.Persons.Add(new AutoNumPerson(person));
+                var saved = new AutoNumPerson(person);
+                if (OmitPersonDetails)
+                {
+                    saved.Details = null;
+                }
+                CurrentMetadata.Persons.Add(saved);
             }
 
             // Sync row boundaries from session if active

@@ -3,7 +3,7 @@
 				 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 				 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
 				 xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-				 Title="Angaben zur Person"
+				 Title="Details zur Person"
 				 Width="520"
 				 SizeToContent="Height"
 				 ShowInTaskbar="False"
@@ -87,7 +87,7 @@
 					   Text="Freier Text, zum Beispiel 2.3.1854, 1854, um 1854 oder vor 1860."/>
 		</Grid>
 
-		<TextBlock Text="Weitere Angaben" Style="{StaticResource SectionHeader}"/>
+		<TextBlock Text="Weitere Details" Style="{StaticResource SectionHeader}"/>
 		<Grid>
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="Auto" SharedSizeGroup="Labels"/>

@@ -35,6 +35,35 @@ public sealed class SidecarPerson
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
 
+    // The person's details (see PersonDetails); each is left out of the JSON while it is empty
+
+    [JsonPropertyName("birthDate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BirthDate { get; set; }
+
+    [JsonPropertyName("birthPlace")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BirthPlace { get; set; }
+
+    [JsonPropertyName("deathDate")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DeathDate { get; set; }
+
+    [JsonPropertyName("deathPlace")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DeathPlace { get; set; }
+
+    [JsonPropertyName("note")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Note { get; set; }
+
+    [JsonPropertyName("reference")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Reference { get; set; }
+
+    [JsonIgnore]
+    public bool HasDetails => new[] { BirthDate, BirthPlace, DeathDate, DeathPlace, Note, Reference }.Any(text => text is not null);
+
     /// <summary>PDF only: the name as the names list shows it, with the details the picture's level asks for.</summary>
     [JsonIgnore]
     public string PrintedName { get; set; } = string.Empty;

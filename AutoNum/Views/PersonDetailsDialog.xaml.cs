@@ -10,7 +10,7 @@ public partial class PersonDetailsDialog : MetroWindow
     {
         InitializeComponent();
         DataContext = person;
-        Title = $"Angaben zu Nr. {person.Label.Number}";
+        Title = $"Details zu Nr. {person.Label.Number}";
 
         // The number of the person being edited is highlighted in the picture
         person.IsSelected = true;

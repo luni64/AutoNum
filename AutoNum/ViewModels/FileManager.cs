@@ -262,6 +262,70 @@ namespace AutoNumber.ViewModels
             }
         }
 
+        /// <summary>
+        /// Saves a copy to pass on: with the names, but without the persons' details, neither
+        /// printed nor in the metadata. The image that is open keeps its details and its file.
+        /// </summary>
+        public RelayCommand SaveCopyWithoutDetailsCommand => _saveCopyWithoutDetailsCommand ??=
+            new(ExecuteSaveCopyWithoutDetails, _ => _mainVM.PictureVM.Persons.Any(person => person.HasDetails));
+
+        private RelayCommand? _saveCopyWithoutDetailsCommand;
+
+        /// <summary>Appended to the suggested file name of a copy without details.</summary>
+        private const string CopyWithoutDetailsSuffix = "_ohne_Details";
+
+        private void ExecuteSaveCopyWithoutDetails(object? o)
+        {
+            var current = GetCurrentSaveFilename();
+            var isPdf = string.Equals(Path.GetExtension(current), ".pdf", StringComparison.OrdinalIgnoreCase)
+                || _mainVM.SettingsManager.DefaultSaveFormat == SaveFormat.Pdf;
+            var info = CreateSaveFileInfo(current, string.Empty, SaveAsFilter, isPdf ? 2 : 1);
+            info.Filename += CopyWithoutDetailsSuffix + (isPdf ? ".pdf" : ".jpg");
+
+            if (_mainVM.DialogService.ShowSaveFileDialog(info) is not string filename || string.IsNullOrEmpty(filename))
+            {
+                return;
+            }
+
+            if (IsProtectedOriginalPath(filename, _mainVM.PictureVM.OriginalImageFilename))
+            {
+                _mainVM.DialogService.ShowError("Das Originalbild darf nicht überschrieben werden");
+                return;
+            }
+
+            if (string.Equals(Path.GetFullPath(filename), Path.GetFullPath(_mainVM.PictureVM.CurrentImageFilename ?? "."), StringComparison.OrdinalIgnoreCase))
+            {
+                _mainVM.DialogService.ShowError("Die Kopie ohne Details braucht einen eigenen Dateinamen. In der geöffneten Datei würden sonst die Details zu den Personen verloren gehen.");
+                return;
+            }
+
+            WriteCopyWithoutDetails(filename);
+        }
+
+        /// <summary>Writes <paramref name="filename"/> without the persons' details and leaves the open image as it was.</summary>
+        internal void WriteCopyWithoutDetails(string filename)
+        {
+            var pvm = _mainVM.PictureVM;
+            var names = _mainVM.NameManager;
+            var openFile = pvm.CurrentImageFilename;
+            var level = names.DetailLevel;
+
+            try
+            {
+                names.DetailLevel = PersonDetailLevel.NameOnly;
+                pvm.OmitPersonDetails = true;
+                WriteJpgOrPdf(filename);
+            }
+            finally
+            {
+                pvm.OmitPersonDetails = false;
+                names.DetailLevel = level;
+                // The copy is not what is open: Save keeps writing the file with the details
+                pvm.CurrentImageFilename = openFile;
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
         /// <summary>Saves the current image; problems are reported through the <see cref="IDialogService"/>.</summary>
         internal void WriteJpgOrPdf(string filename)
         {
@@ -419,7 +483,7 @@ namespace AutoNumber.ViewModels
                 .Select(group => new NameTemplateGroup(
                     group.Key > 0 ? names.FormatRowDividerText(group.Key) : null,
                     [.. group.OrderBy(person => person.Label.Number)
-                        .Select(person => new NameTemplatePerson(person.Label.Number, person.Name.Text ?? string.Empty, person.Label.CenterX, person.Label.CenterY))]))
+                        .Select(person => new NameTemplatePerson(person.Label.Number, PersonDetails.NameLine(person, names.DetailLevel), person.Label.CenterX, person.Label.CenterY))]))
                 .ToList();
 
             var photo = pvm.ToPhotoWithLabelsBitmap() ?? throw new InvalidOperationException("Es ist kein Bild geladen.");
@@ -442,6 +506,10 @@ namespace AutoNumber.ViewModels
 
         private SidecarExportData BuildExportData()
         {
+            // Empty details are left out, and all of them in a copy made to pass on
+            bool omitDetails = _mainVM.PictureVM.OmitPersonDetails;
+            string? Detail(string text) => omitDetails || string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
             var persons = _mainVM.PictureVM.Persons
                 .OrderBy(p => p.Label.Number)
                 .Select(p => new SidecarPerson
@@ -449,7 +517,13 @@ namespace AutoNumber.ViewModels
                     Row = _mainVM.NameManager.HasGroups ? _mainVM.NameManager.GroupOf(p) : 1,
                     Number = p.Label.Number,
                     Name = string.IsNullOrWhiteSpace(p.Name.Text) ? string.Empty : p.Name.Text,
-                    PrintedName = PersonDetails.NameLine(p, _mainVM.NameManager.DetailLevel)
+                    PrintedName = PersonDetails.NameLine(p, _mainVM.NameManager.DetailLevel),
+                    BirthDate = Detail(p.BirthDate),
+                    BirthPlace = Detail(p.BirthPlace),
+                    DeathDate = Detail(p.DeathDate),
+                    DeathPlace = Detail(p.DeathPlace),
+                    Note = Detail(p.Note),
+                    Reference = Detail(p.Reference)
                 })
                 .ToList();
 
@@ -491,11 +565,20 @@ namespace AutoNumber.ViewModels
             builder.AppendLine($"Description;{EscapeCsv(exportData.Description)}");
             builder.AppendLine($"ID;{EscapeCsv(exportData.Id)}");
             builder.AppendLine();
-            builder.AppendLine("Row;Number;Name");
+            // The details columns are only there if a person has details, so files without stay as they were
+            var withDetails = exportData.Persons.Any(person => person.HasDetails);
+            builder.AppendLine(withDetails
+                ? "Row;Number;Name;BirthDate;BirthPlace;DeathDate;DeathPlace;Note;Reference"
+                : "Row;Number;Name");
 
             foreach (var person in exportData.Persons)
             {
-                builder.AppendLine($"{person.Row};{person.Number};{EscapeCsv(person.Name)}");
+                builder.Append($"{person.Row};{person.Number};{EscapeCsv(person.Name)}");
+                if (withDetails)
+                {
+                    builder.Append($";{EscapeCsv(person.BirthDate ?? string.Empty)};{EscapeCsv(person.BirthPlace ?? string.Empty)};{EscapeCsv(person.DeathDate ?? string.Empty)};{EscapeCsv(person.DeathPlace ?? string.Empty)};{EscapeCsv(person.Note ?? string.Empty)};{EscapeCsv(person.Reference ?? string.Empty)}");
+                }
+                builder.AppendLine();
             }
 
             File.WriteAllText(filename, builder.ToString(), new UTF8Encoding(true));
