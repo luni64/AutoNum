@@ -1,7 +1,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Drawing.Text;
 using System.IO;
 
 namespace AutoNumber.Cli;
@@ -9,18 +8,17 @@ namespace AutoNumber.Cli;
 /// <summary>What <see cref="PictureRenderer"/> produced.</summary>
 internal sealed record RenderedPicture(byte[] JpegBytes, int Width, int Height, IReadOnlyList<int> Highlighted, IReadOnlyList<int> NotFound)
 {
-    /// <summary>Size of the picture in the file (for a PDF: of the photo inside).</summary>
+    /// <summary>Size of the whole picture as the app draws it (title, photo, names list).</summary>
     public required Size Original { get; init; }
 
-    /// <summary>The part of the original that is shown.</summary>
+    /// <summary>The part of it that is shown.</summary>
     public required Rectangle Region { get; init; }
+
+    /// <summary>Where the photo sits in it.</summary>
+    public required Rectangle Photo { get; init; }
 
     /// <summary>Returned pixels per original pixel; 1 = full resolution.</summary>
     public required double Scale { get; init; }
-
-    /// <summary>Where the photo sits in the original, and how that is known.</summary>
-    public required Rectangle Photo { get; init; }
-    public required PhotoLocator.Certainty PhotoCertainty { get; init; }
 
     /// <summary>The picture was made smaller or more compressed than asked for to stay under the size limit.</summary>
     public required bool ReducedToFit { get; init; }
@@ -42,8 +40,15 @@ internal sealed record RenderOptions
 }
 
 /// <summary>
-/// Produces a view of a numbered picture for a chat: the saved picture, optionally with some
-/// numbers marked by a ring and cropped to them, scaled down to a size a chat can show.
+/// The picture of a saved file as the app draws it, for <see cref="PictureRenderer"/>: the app
+/// opened the file and rendered it (<see cref="HeadlessEditor.Show"/>), so nothing about the
+/// file's layout has to be worked out here.
+/// </summary>
+internal sealed record AppPicture(Bitmap Picture, Rectangle Photo, IReadOnlyDictionary<int, PointF> LabelCentres, float LabelDiameter);
+
+/// <summary>
+/// Produces a view of a numbered picture for a chat: optionally with some numbers marked by a ring
+/// and cropped to them, scaled down to a size a chat can show.
 /// </summary>
 internal static class PictureRenderer
 {
@@ -61,51 +66,33 @@ internal static class PictureRenderer
     private const double cropMaxEnlargement = 3.0;
     private static readonly Color ringColor = Color.FromArgb(255, 230, 30, 30);
 
-    public static RenderedPicture Render(NumberedImage image, IReadOnlyCollection<int> highlight, bool crop, int maxSide) =>
-        Render(image, new RenderOptions { Highlight = highlight, Crop = crop, MaxSide = maxSide });
-
-    public static RenderedPicture Render(NumberedImage image, RenderOptions options)
+    public static RenderedPicture Render(AppPicture source, RenderOptions options)
     {
-        var highlight = options.Highlight;
-        int maxSide = options.MaxSide;
-        using var source = new Bitmap(new MemoryStream(image.PictureBytes));
-        // A fresh 24-bit copy: indexed and CMYK JPEGs cannot be drawn on
-        using var canvas = new Bitmap(source.Width, source.Height, PixelFormat.Format24bppRgb);
-        var (photo, certainty) = image.PhotoRegion(source);
-        float labelDiameter = image.LabelDiameter(canvas.Size);
-        var labelCentres = image.LabelCentres(photo);
+        // A fresh 24-bit copy to draw on
+        using var canvas = new Bitmap(source.Picture.Width, source.Picture.Height, PixelFormat.Format24bppRgb);
+        var found = options.Highlight.Where(source.LabelCentres.ContainsKey).Distinct().ToList();
+        var notFound = options.Highlight.Except(found).Distinct().ToList();
+
         using (var g = Graphics.FromImage(canvas))
         {
-            g.DrawImage(source, 0, 0, source.Width, source.Height);
+            g.DrawImage(source.Picture, 0, 0, canvas.Width, canvas.Height);
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAlias;
-
-            float diameter = labelDiameter;
-            var centres = labelCentres;
-
-            if (image.IsPdf)
+            foreach (var number in found)
             {
-                // The PDF holds the clean photo; the numbers are drawn here
-                drawLabels(g, image, centres, diameter);
-            }
-
-            foreach (var number in highlight.Where(centres.ContainsKey))
-            {
-                drawRing(g, centres[number], diameter);
+                drawRing(g, source.LabelCentres[number], source.LabelDiameter);
             }
         }
 
-        var found = highlight.Where(labelCentres.ContainsKey).Distinct().ToList();
-        var notFound = highlight.Except(found).Distinct().ToList();
-
-        var frame = options.PhotoOnly ? photo : new Rectangle(Point.Empty, canvas.Size);
+        var whole = new Rectangle(Point.Empty, canvas.Size);
+        var frame = options.PhotoOnly ? Rectangle.Intersect(whole, source.Photo) : whole;
         var region = frame;
         bool cropped = options.Crop && found.Count > 0;
         if (cropped)
         {
-            region = cropRegion(labelCentres, labelDiameter, frame, found, Math.Clamp(options.CropMargin, 1, 40));
+            region = cropRegion(source.LabelCentres, source.LabelDiameter, frame, found, Math.Clamp(options.CropMargin, 1, 40));
         }
 
+        int maxSide = options.MaxSide;
         int longSide = Math.Max(region.Width, region.Height);
         double scale = Math.Min(1.0, maxSide / (double)longSide);
         if (cropped && longSide < cropMinSide)
@@ -128,8 +115,7 @@ internal static class PictureRenderer
                 {
                     Original = canvas.Size,
                     Region = region,
-                    Photo = photo,
-                    PhotoCertainty = certainty,
+                    Photo = source.Photo,
                     Scale = scale,
                     ReducedToFit = reduced,
                 };
@@ -158,7 +144,12 @@ internal static class PictureRenderer
             g.DrawImage(canvas, new Rectangle(0, 0, width, height), region, GraphicsUnit.Pixel);
         }
 
-        return encodeJpeg(output, quality);
+        var codec = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
+        using var parameters = new EncoderParameters(1);
+        parameters.Param[0] = new EncoderParameter(Encoder.Quality, quality);
+        using var stream = new MemoryStream();
+        output.Save(stream, codec, parameters);
+        return stream.ToArray();
     }
 
     private static void drawRing(Graphics g, PointF centre, float diameter)
@@ -174,35 +165,7 @@ internal static class PictureRenderer
         g.DrawEllipse(ring, bounds);
     }
 
-    private static void drawLabels(Graphics g, NumberedImage image, IReadOnlyDictionary<int, PointF> centres, float diameter)
-    {
-        var fill = Color.FromArgb(image.Metadata.LabelsFont.Background);
-        var ink = Color.FromArgb(image.Metadata.LabelsFont.Foreground);
-        if (fill.A == 0) fill = Color.White;
-        if (ink.A == 0) ink = Color.Black;
-
-        using var fillBrush = new SolidBrush(fill);
-        using var inkBrush = new SolidBrush(ink);
-        using var edge = new Pen(ink, Math.Max(2f, diameter / 25f));
-        using var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-
-        foreach (var (number, centre) in centres)
-        {
-            var bounds = new RectangleF(centre.X - diameter / 2, centre.Y - diameter / 2, diameter, diameter);
-            g.FillEllipse(fillBrush, bounds);
-            g.DrawEllipse(edge, bounds);
-
-            var text = number.ToString();
-            float fontSize = diameter * (text.Length >= 3 ? 0.40f : 0.52f);
-            using var font = new Font("Segoe UI", fontSize, FontStyle.Regular, GraphicsUnit.Pixel);
-            g.DrawString(text, font, inkBrush, bounds, format);
-        }
-    }
-
-    /// <summary>
-    /// The highlighted numbers with room around them, so the people are recognisable. A number
-    /// usually sits on the chest or above the head, so the room is the same on all sides.
-    /// </summary>
+    /// <summary>The highlighted numbers with room around them, so the people are recognisable.</summary>
     private static Rectangle cropRegion(IReadOnlyDictionary<int, PointF> centres, float diameter, Rectangle frame, IReadOnlyList<int> numbers, double marginInDiameters)
     {
         float margin = (float)(diameter * marginInDiameters);
@@ -215,15 +178,5 @@ internal static class PictureRenderer
         var wanted = Rectangle.FromLTRB((int)left, (int)top, (int)right, (int)bottom);
         var region = Rectangle.Intersect(frame, wanted);
         return region.Width > 0 && region.Height > 0 ? region : frame;
-    }
-
-    private static byte[] encodeJpeg(Bitmap bitmap, long quality)
-    {
-        var codec = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Jpeg.Guid);
-        using var parameters = new EncoderParameters(1);
-        parameters.Param[0] = new EncoderParameter(Encoder.Quality, quality);
-        using var stream = new MemoryStream();
-        bitmap.Save(stream, codec, parameters);
-        return stream.ToArray();
     }
 }

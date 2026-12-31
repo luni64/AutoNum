@@ -10,6 +10,7 @@
 ## Experimental (branch `feature/ai-interface`, not decided for 2.7)
 
 - Hidden photo ID: every saved JPG/PDF now carries a GUID that identifies the photo (created at the first save, kept afterwards), so all versions of one photo can be recognised as such. Not visible in the app; unrelated to the image ID the user types. Older files get one at their next save.
+- Saving no longer depends on the window: the height of the band with title and description is calculated by the app's core (`TopTextLayout`) instead of being read from the preview. No visible change; it is what allows saving without a window.
 - `autonum.exe` (`AutoNumberCli/`): MCP server / command-line tool for AI assistants, see its README. Reads the saved files (lists, name search, pictures with marked numbers); changing names is possible when switched on, with preview and backup.
 
 ## Manual
@@ -21,3 +22,4 @@
 - The description was left-aligned in the preview but centred in the saved JPG. The JPG now shows it left-aligned as well.
 - Ctrl+drag (move all numbers together) could push numbers across a row boundary, which renumbered them. The row boundaries now move along with the numbers.
 - Settings → Formatierung: the label of "Jede Reihe in neuer Zeile" was cut off at the default window width.
+- Files saved by AutoNumber 2.2 or older opened with far too large texts (names list, title, description, image ID; up to several times the saved size), because their font sizes were applied to a base size calculated from the image instead of the one they were saved with. They now open with the font sizes they were saved with. Files from 2.3 on are not affected.

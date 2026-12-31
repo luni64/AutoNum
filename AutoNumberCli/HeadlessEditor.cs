@@ -8,8 +8,25 @@ using System.Windows.Threading;
 
 namespace AutoNumber.Cli;
 
-/// <summary>One name to set.</summary>
-public sealed record NameEntry(int Number, string Name);
+/// <summary>
+/// One name to set. <paramref name="OldName"/>, if given, is the name the caller saw before; the
+/// change is refused when the file says something else meanwhile.
+/// </summary>
+public sealed record NameEntry(int Number, string Name, string? OldName = null);
+
+/// <summary>One kept earlier state of a file.</summary>
+public sealed record BackupInfo(string Backup, string SavedAt, int NamedCount);
+
+/// <summary>What <see cref="HeadlessEditor.RestoreBackup"/> found or did.</summary>
+public sealed record RestoreResult(string File, bool Applied, IReadOnlyList<BackupInfo> Backups)
+{
+    public string? Restored { get; init; }
+    /// <summary>Copy of the file as it was before restoring.</summary>
+    public string? Backup { get; init; }
+    public string? Note { get; init; }
+    /// <summary>Something the user has to do before applying.</summary>
+    public string? Warning { get; init; }
+}
 
 /// <summary>One name as it is and as it would be or was set.</summary>
 public sealed record NameChange(int Number, string OldName, string NewName);
@@ -20,6 +37,8 @@ public sealed record NameChangeResult(string File, bool Applied, IReadOnlyList<N
     /// <summary>Copy of the file as it was before the change.</summary>
     public string? Backup { get; init; }
     public string? Note { get; init; }
+    /// <summary>Something the user has to do before applying.</summary>
+    public string? Warning { get; init; }
 }
 
 /// <summary>
@@ -55,6 +74,14 @@ internal static class HeadlessEditor
             throw new ArgumentException($"Not in the picture: number {string.Join(", ", unknown)}. The picture has the numbers {describeNumbers(current.Keys)}. Nothing was changed.");
         }
 
+        // A preview can be out of date by the time the user agrees
+        var stale = names.Where(e => e.OldName is not null && current[e.Number] != cleanName(e.OldName))
+            .Select(e => $"{e.Number} (now \"{current[e.Number]}\", expected \"{cleanName(e.OldName)}\")").ToList();
+        if (stale.Count > 0)
+        {
+            throw new InvalidOperationException($"The file has changed since the preview: number {string.Join(", ", stale)}. Nothing was changed. Show the user the current names and ask again.");
+        }
+
         var changes = wanted.Where(w => current[w.Key] != w.Value).OrderBy(w => w.Key)
             .Select(w => new NameChange(w.Key, current[w.Key], w.Value)).ToList();
         var unchanged = wanted.Keys.Except(changes.Select(c => c.Number)).Order().ToList();
@@ -65,7 +92,9 @@ internal static class HeadlessEditor
             {
                 Note = changes.Count == 0
                     ? "Nothing to change: the names are already as given."
-                    : "Preview only, nothing was written. Show these changes to the user and call again with apply=true once they agree.",
+                    : "Preview only, nothing was written. Show these changes to the user and call again with apply=true once they agree."
+                        + (image.NamesListShown ? string.Empty : NoListNote),
+                Warning = changes.Count > 0 ? openWarning(file) : null,
             };
         }
 
@@ -77,12 +106,11 @@ internal static class HeadlessEditor
         await oneAtATime.WaitAsync();
         try
         {
-            int titleHeightInPicture = locateTitleHeight(image);
             string backup = makeBackup(file);
             try
             {
                 worker ??= await startWorker();
-                await await worker.InvokeAsync(() => applyNames(file, changes, titleHeightInPicture));
+                await await worker.InvokeAsync(() => applyNames(file, changes));
                 verify(file, wanted);
             }
             catch
@@ -95,7 +123,10 @@ internal static class HeadlessEditor
             return new NameChangeResult(file, true, changes, unchanged)
             {
                 Backup = backup,
-                Note = "Written. The picture's names list was redrawn. The file as it was before is kept as backup.",
+                Note = (image.NamesListShown
+                        ? "Written. The picture's names list was redrawn."
+                        : "Written: the names are saved in the file." + NoListNote)
+                    + " The file as it was before is kept as backup; restore_backup brings it back.",
             };
         }
         finally
@@ -104,35 +135,75 @@ internal static class HeadlessEditor
         }
     }
 
-    /// <summary>Height of the title band as it is in a saved JPG whose data does not state it; 0 otherwise.</summary>
-    private static int locateTitleHeight(NumberedImage image)
+    /// <summary>
+    /// Opens the file with the app's code and draws it as the app would save it, then hands the
+    /// picture to <paramref name="use"/> (on the worker thread; the picture is gone afterwards).
+    /// </summary>
+    public static async Task<T> Show<T>(string file, Func<AppPicture, T> use)
     {
-        if (image.IsPdf || image.Metadata is AutoNumMetaData_V2 { TitleHeight: > 0 })
+        await oneAtATime.WaitAsync();
+        try
         {
-            return 0;
+            worker ??= await startWorker();
+            return await await worker.InvokeAsync(async () =>
+            {
+                var mainVM = await open(file);
+                try
+                {
+                    using var drawn = mainVM.PictureVM.ToNumberedBitmap(mainVM.LabelManager, mainVM.NameManager, mainVM.TitleManager, mainVM.ImageInfoManager, mainVM.ImageIdManager)
+                        ?? throw new InvalidDataException("The picture could not be drawn.");
+                    var photo = mainVM.PictureVM.Bitmap!;
+                    int photoTop = (mainVM.PictureVM.CurrentMetadata as AutoNumMetaData_V2)?.TitleHeight ?? 0;
+                    var centres = mainVM.PictureVM.Persons.ToDictionary(
+                        p => p.Label.Number,
+                        p => new System.Drawing.PointF((float)p.Label.CenterX, (float)p.Label.CenterY + photoTop));
+                    return use(new AppPicture(drawn.Bitmap, new System.Drawing.Rectangle(0, photoTop, photo.Width, photo.Height), centres, MarkerLabel.Style.Diameter));
+                }
+                finally
+                {
+                    mainVM.PictureVM.Bitmap = null;
+                }
+            });
         }
-
-        using var picture = new System.Drawing.Bitmap(new MemoryStream(image.PictureBytes));
-        var (photo, certainty) = image.PhotoRegion(picture);
-        return certainty is PhotoLocator.Certainty.Matched or PhotoLocator.Certainty.Estimated ? photo.Top : 0;
+        finally
+        {
+            oneAtATime.Release();
+        }
     }
 
-    private static async Task applyNames(string file, IReadOnlyList<NameChange> changes, int titleHeightInPicture)
+    /// <summary>The file opened in view models of its own, as the batch processing does it.</summary>
+    private static async Task<MainVM> open(string file)
     {
-        // As in the batch processing: view models of an earlier run must not react any more
+        // View models of an earlier run must not react any more
         WeakReferenceMessenger.Default.Reset();
         global::QuestPDF.Settings.License = global::QuestPDF.Infrastructure.LicenseType.Community;
         var mainVM = new MainVM(new SilentDialogService());
+        bool isNew;
         try
         {
-            bool isNew = await mainVM.FileManager.LoadAsync(file, detectFaces: false, mayAsk: false);
-            if (isNew)
-            {
-                throw new InvalidDataException("The file carries no AutoNumber data.");
-            }
+            isNew = await mainVM.FileManager.LoadAsync(file, detectFaces: false, mayAsk: false);
+        }
+        catch (FileNotFoundException ex)
+        {
+            // A file from before AutoNumber 2.2 does not contain the photo; the app needs the original as well
+            throw new FileNotFoundException("This file was saved by an old AutoNumber version and can only be opened together with its original photo, "
+                + $"which is missing ({ex.Message}). The user can open the file in the AutoNumber app, point it to the original and save it again.");
+        }
 
-            restoreTitleHeight(mainVM, titleHeightInPicture);
+        if (isNew)
+        {
+            mainVM.PictureVM.Bitmap = null;
+            throw new InvalidDataException("The file carries no AutoNumber data.");
+        }
 
+        return mainVM;
+    }
+
+    private static async Task applyNames(string file, IReadOnlyList<NameChange> changes)
+    {
+        var mainVM = await open(file);
+        try
+        {
             foreach (var change in changes)
             {
                 var person = mainVM.PictureVM.Persons.FirstOrDefault(p => p.Label.Number == change.Number)
@@ -148,30 +219,6 @@ internal static class HeadlessEditor
         }
     }
 
-    /// <summary>
-    /// The height of the band with title and description above the photo is measured by the
-    /// window's layout, which does not exist here. A file saved by 2.2 or later states it, and it
-    /// stays valid as long as neither these texts nor the picture's width change. For older files
-    /// the band is measured in the saved picture; failing that, the height of the text is taken.
-    /// </summary>
-    private static void restoreTitleHeight(MainVM mainVM, int titleHeightInPicture)
-    {
-        var tm = mainVM.TitleManager;
-        var iim = mainVM.ImageInfoManager;
-        bool hasTitle = tm.IsEnabled && !string.IsNullOrEmpty(tm.Title);
-        bool hasInfo = iim.IsEnabled && !string.IsNullOrEmpty(iim.ImageInfo);
-        if (!hasTitle && !hasInfo)
-        {
-            return;
-        }
-
-        int stored = mainVM.PictureVM.CurrentMetadata?.TitleHeight ?? 0;
-        mainVM.PictureVM.TitleRegionHeight = stored > 0 ? stored
-            : titleHeightInPicture > 0 ? titleHeightInPicture
-            : Math.Ceiling((hasTitle ? Analyzer.GetTextBlockHeight(tm.Title, tm.FontFamily, tm.FontSize) : 0)
-                + (hasInfo ? Analyzer.GetTextBlockHeight(iim.ImageInfo, iim.FontFamily, iim.FontSize) : 0));
-    }
-
     private static void verify(string file, IReadOnlyDictionary<int, string> wanted)
     {
         var saved = (NumberedImage.TryRead(file) ?? throw new InvalidDataException("The saved file could not be read back."))
@@ -183,16 +230,100 @@ internal static class HeadlessEditor
         }
     }
 
+    /// <summary>
+    /// Lists the kept earlier states of a file, newest first, and with <paramref name="apply"/> puts
+    /// one back (the newest unless <paramref name="backup"/> names another). The current state is
+    /// kept as a backup first, so restoring can be undone as well.
+    /// </summary>
+    public static async Task<RestoreResult> RestoreBackup(string file, string? backup, bool apply)
+    {
+        file = Path.GetFullPath(file);
+        var folder = Path.Combine(Path.GetDirectoryName(file)!, BackupFolderName);
+        var prefix = Path.GetFileNameWithoutExtension(file) + " ";
+        var extension = Path.GetExtension(file);
+        var found = Directory.Exists(folder)
+            ? Directory.EnumerateFiles(folder, "*" + extension)
+                .Where(path => Path.GetFileName(path).StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    && Path.GetFileNameWithoutExtension(path).Length == prefix.Length + backupStamp.Length)
+                .OrderByDescending(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase)
+                .ToList()
+            : [];
+        var backups = found.Select(path => new BackupInfo(
+            path,
+            Path.GetFileNameWithoutExtension(path)[prefix.Length..],
+            NumberedImage.TryRead(path)?.ToInfo().NamedCount ?? 0)).ToList();
+
+        if (backups.Count == 0)
+        {
+            return new RestoreResult(file, false, backups) { Note = "No backup of this file exists. Backups are only made when this server changes a file." };
+        }
+
+        if (!apply)
+        {
+            return new RestoreResult(file, false, backups)
+            {
+                Note = "Nothing was restored. Tell the user which earlier state would come back (savedAt is when it was replaced) and call again with apply=true once they agree.",
+                Warning = File.Exists(file) ? openWarning(file) : null,
+            };
+        }
+
+        var chosen = string.IsNullOrWhiteSpace(backup)
+            ? found[0]
+            : found.FirstOrDefault(path => string.Equals(path, Path.GetFullPath(backup.Trim().Trim('"')), StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(Path.GetFileName(path), Path.GetFileName(backup.Trim().Trim('"')), StringComparison.OrdinalIgnoreCase))
+                ?? throw new FileNotFoundException($"\"{backup}\" is not a backup of this file. Use one of the listed backups.");
+
+        if (File.Exists(file) && openInApp(file) is string window)
+        {
+            throw new IOException($"The file is open in AutoNumber (\"{window}\"). Ask the user to close it there first.");
+        }
+
+        await oneAtATime.WaitAsync();
+        try
+        {
+            string? kept = File.Exists(file) ? makeBackup(file) : null;
+            File.Copy(chosen, file, overwrite: true);
+            return new RestoreResult(file, true, backups)
+            {
+                Restored = chosen,
+                Backup = kept,
+                Note = "Restored. The state from before restoring is kept as a backup too.",
+            };
+        }
+        finally
+        {
+            oneAtATime.Release();
+        }
+    }
+
+    private const string backupStamp = "yyyy-MM-dd HH.mm.ss";
+
     private static string makeBackup(string file)
     {
         var folder = Path.Combine(Path.GetDirectoryName(file)!, BackupFolderName);
         Directory.CreateDirectory(folder);
-        var backup = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(file)} {DateTime.Now:yyyy-MM-dd HH.mm.ss}{Path.GetExtension(file)}");
-        File.Copy(file, backup, overwrite: false);
-        return backup;
+        // Two backups within the same second: wait for the next one, never overwrite
+        while (true)
+        {
+            var backup = Path.Combine(folder, $"{Path.GetFileNameWithoutExtension(file)} {DateTime.Now.ToString(backupStamp)}{Path.GetExtension(file)}");
+            if (!File.Exists(backup))
+            {
+                File.Copy(file, backup, overwrite: false);
+                return backup;
+            }
+
+            Thread.Sleep(250);
+        }
     }
 
     /// <summary>The title of an AutoNumber window that shows this file, if any. The app names the file in its title.</summary>
+    private const string NoListNote = " This picture is set to show no names list, so the names are not visible in the picture; "
+        + "the user can switch the list on in AutoNumber (this server does not change settings).";
+
+    private static string? openWarning(string file) => openInApp(file) is string window
+        ? $"The file is open in AutoNumber (\"{window}\"). Tell the user now: it has to be closed there before the change can be applied."
+        : null;
+
     private static string? openInApp(string file)
     {
         var name = Path.GetFileName(file);

@@ -698,9 +698,25 @@ namespace AutoNumber.ViewModels
                     }
                     else
                     {
-                        // Pre-dates BaseTextFontSize persistence (or legacy metadata) — recompute
-                        // fresh from the restored image's dimensions.
-                        RecalculateBaseTextFontSize();
+                        // Saved before the texts got a base of their own (BaseTextFontSize, 2.3).
+                        // The scales of names, title, description and image ID in such a file are
+                        // relative to the label font: V3 stores them against BaseLabelFontSize
+                        // (see the AutoNumMetaData_V3 constructor), for V1/V2 they are derived as
+                        // stored text font size / stored label font size. Taking that same label
+                        // font size as the base gives back the font sizes the file was saved
+                        // with. A base recomputed from the image size made these texts up to
+                        // several times too large.
+                        var scaleBase = v3 is not null && double.IsFinite(v3.BaseLabelFontSize) && v3.BaseLabelFontSize > 0
+                            ? v3.BaseLabelFontSize
+                            : md.LabelsFont.Size;
+                        if (double.IsFinite(scaleBase) && scaleBase > 0)
+                        {
+                            BaseTextFontSize = scaleBase;
+                        }
+                        else
+                        {
+                            RecalculateBaseTextFontSize();
+                        }
                     }
 
                     WeakReferenceMessenger.Default.Send(new LabelsChangedMessage());

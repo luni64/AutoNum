@@ -79,14 +79,17 @@ extension's settings, or start the server with `autonum mcp --write <folder> ...
   data stay consistent. Numbers, positions, title and formatting stay as they are.
 - Before writing, the file is copied to the subfolder `AutoNumber-Sicherung` (name plus date and
   time). If saving or the check afterwards fails, the file is put back. Listings skip that folder.
+- `oldName` per number (optional) is the name the preview showed; if the file says something else
+  by the time of writing, nothing is written.
+- `restore_backup(file, backup, apply)` / `autonum restore <file> [--apply]` lists the earlier
+  states and puts one back (the newest by default). The state before restoring is kept as well.
 - Refused: a number that is not in the picture (nothing is changed then), a file that is open in
   the AutoNumber app, a file outside the picture folders.
 - As when saving in the app: a JPG is compressed anew, a file from an older version is brought to
   the current format (and gets a photo ID), and CSV/JSON files next to it are rewritten if that is
   switched on in the app's settings. A file from before 2.2 needs its original photo, as in the app.
-- The height of the title band comes from the window's layout in the app. Here it is taken from the
-  file (stored height, or measured in the picture for old files). That is why title and description
-  cannot be changed yet.
+- Title and description cannot be changed yet; nothing in the app stands in the way any more
+  (the height of their band is calculated by the app's core, see `TopTextLayout`).
 
 ## Connect to Claude Desktop by hand
 
@@ -132,17 +135,15 @@ Not every client passes them on, so the essentials are repeated in the tool desc
 ## Notes and limits
 
 - Files without AutoNumber data are skipped; `list` reports how many.
-- A PDF holds the clean photo, so `show` draws the numbers itself there. They sit at the saved
-  positions but look slightly different from the app's.
 - `show` scales the picture down (default 1600 px on the longest side). As an MCP tool it also keeps
   the picture below 600 kB, because chat apps refuse tool results above about 1 MB; it first
   compresses more, then shrinks, and says so (`reducedToFitSizeLimit`). The text part of the result
   gives the original size, the part shown and the scale.
-- Files from AutoNumber before 2.2 do not say where the photo sits in the saved picture or how large
-  the numbers are. The tool then takes the number size from the font, as the app does, and finds the
-  photo by comparing with the original photo if that file still exists where the data says
-  (`PhotoLocator`); otherwise it estimates the height of the title band. The result names which it
-  was (`numberPositions`). `autonum diag <folder>` prints the technical fields of each file.
+- `show` lets the app's own code open and draw the file (`HeadlessEditor.Show`), so the picture is
+  what the app would show and save today. For a file from an older version this can differ from
+  the picture on disk (the names list is laid out by today's rules). A file from before 2.2 needs
+  its original photo, as in the app; without it `show` reports that.
+- `autonum diag <folder>` prints technical fields of each file (format version, sizes), no names.
 - `photoOnly` cuts the title and the names list of a saved JPG away. A small crop is enlarged (up to
   3×) so faces are easier to see.
 - **Privacy:** `list` sends only texts (file paths, titles, names) to the assistant. `show` sends the

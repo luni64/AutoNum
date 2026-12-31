@@ -80,11 +80,31 @@ namespace AutoNumber.ViewModels
         /// <summary>Width of the composite: the photo plus a names table beside it, if any.</summary>
         public double CompositeWidth => ImageWidth + (NamesRegion.Beside ? NamesRegion.Width : 0);
         /// <summary>
-        /// <see cref="TitleRegionHeight"/> in whole pixels. The export and the metadata must use the
-        /// same value: it tells <see cref="BitmapExtensions.RestoreFromPatches"/> where the photo starts.
+        /// Height of the band with title and description in whole pixels, as the export and the
+        /// metadata use it (it tells <see cref="BitmapExtensions.RestoreFromPatches"/> where the
+        /// photo starts). Calculated by <see cref="TopTextLayout"/>, so saving needs no window;
+        /// <see cref="TitleRegionHeight"/> is only what the preview measured.
         /// </summary>
+        public int TitleBandPixelHeight(NameManager nm, TitleManager tm, ImageInfoManager iim)
+        {
+            // The band spans the composite: the photo plus a names list beside it
+            bool hasNames = nm.IsEnabled && Persons.Count > 0;
+            double width = ImageWidth + (hasNames && NamesRegion.Beside ? NamesRegion.Width : 0);
+            double height = TopTextLayout.Height(
+                tm.IsEnabled, tm.Title, tm.FontFamily.Name, tm.FontSize,
+                iim.IsEnabled, iim.ImageInfo, iim.FontFamily.Name, iim.FontSize,
+                width);
+            return Math.Max(0, (int)height);
+        }
+
+        /// <summary><see cref="TitleRegionHeight"/> in whole pixels.</summary>
         public int TitleRegionPixelHeight => Math.Max(0, (int)TitleRegionHeight);
 
+        /// <summary>
+        /// Height of the title band as the preview laid it out; set by the view and used for the
+        /// view's own purposes (first zoom-to-fit). Saving does not depend on it, see
+        /// <see cref="TitleBandPixelHeight"/>.
+        /// </summary>
         public double TitleRegionHeight
         {
             get => _titleRegionHeight;
@@ -365,7 +385,7 @@ namespace AutoNumber.ViewModels
             CurrentMetadata.ImageInfoFont = new AutoNumFont(iim.FontColor, iim.BackgroundColor, iim.FontFamily.Name, iim.FontSize);
             CurrentMetadata.ImageInfoEnabled = iim.IsEnabled;
 
-            SyncReconstructionMetadata(tm, iim);
+            SyncReconstructionMetadata(nm, tm, iim);
 
             if (CurrentMetadata is AutoNumMetaData_V3 v3)
             {
@@ -383,7 +403,7 @@ namespace AutoNumber.ViewModels
             SyncRowDefinitionToMetadata();
         }
 
-        private void SyncReconstructionMetadata(TitleManager tm, ImageInfoManager iim)
+        private void SyncReconstructionMetadata(NameManager nm, TitleManager tm, ImageInfoManager iim)
         {
             if (CurrentMetadata is not AutoNumMetaData_V2 v2)
             {
@@ -395,7 +415,7 @@ namespace AutoNumber.ViewModels
 
             bool hasTopText = (tm.IsEnabled && !string.IsNullOrEmpty(tm.Title))
                 || (iim.IsEnabled && !string.IsNullOrEmpty(iim.ImageInfo));
-            v2.TitleHeight = hasTopText ? TitleRegionPixelHeight : 0;
+            v2.TitleHeight = hasTopText ? TitleBandPixelHeight(nm, tm, iim) : 0;
         }
 
         private static void SyncSizingMetadata(AutoNumMetaData_V3 v3, LabelManager lm, TitleManager tm, ImageInfoManager iim, ImageIdManager idm)

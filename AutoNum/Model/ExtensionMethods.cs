@@ -292,7 +292,7 @@ namespace AutoNumber.Model
             var oldHeight = model.Bitmap.Height;
             var namesRegion = hasNames ? model.NamesRegion : NamesRegion.None;
             bool namesBeside = hasNames && namesRegion.Beside;
-            int titleHeight = hasTopText ? model.TitleRegionPixelHeight : 0;
+            int titleHeight = hasTopText ? model.TitleBandPixelHeight(nm, tm, iim) : 0;
             int imageIdHeight = hasImageId ? (int)Math.Ceiling(idm.LineHeight) : 0;
             int namesHeight = hasNames ? (int)Math.Ceiling(namesRegion.Height) : 0;
             int namesWidth = namesBeside ? (int)Math.Ceiling(namesRegion.Width) : 0;

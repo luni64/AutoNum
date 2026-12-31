@@ -36,6 +36,9 @@ internal static class Program
               would change. The file is redrawn as the app would save it; the previous state is kept in
               the subfolder AutoNumber-Sicherung.
 
+          autonum restore <file> [--backup <name>] [--apply]
+              Lists the kept earlier states of a file; with --apply puts the newest (or the named one) back.
+
           autonum mcp [--write] [<picture folder> ...]
               Runs as an MCP server on stdin/stdout for AI assistants. With picture folders the assistant
               can name folders relative to them and the server reads nothing outside.
@@ -69,8 +72,15 @@ internal static class Program
                     Console.OutputEncoding = Encoding.UTF8;
                     var entries = args[2..].Where(a => a.Contains('=')).Select(a => a.Split('=', 2))
                         .Select(parts => new NameEntry(int.Parse(parts[0].Trim()), parts[1])).ToList();
+                    // set-names always leaves the previous state in AutoNumber-Sicherung; "autonum restore <file> [--apply]" brings it back
                     var change = await HeadlessEditor.SetNames(Path.GetFullPath(args[1]), entries, hasFlag(args, "--apply"));
                     Console.WriteLine(JsonSerializer.Serialize(change, Catalog.Json));
+                    return 0;
+
+                case "restore" when args.Length >= 2:
+                    Console.OutputEncoding = Encoding.UTF8;
+                    var restored = await HeadlessEditor.RestoreBackup(Path.GetFullPath(args[1]), option(args, "--backup"), hasFlag(args, "--apply"));
+                    Console.WriteLine(JsonSerializer.Serialize(restored, Catalog.Json));
                     return 0;
 
                 case "diag" when args.Length >= 2:
@@ -88,7 +98,7 @@ internal static class Program
 
                 case "show" when args.Length >= 2:
                     Console.OutputEncoding = Encoding.UTF8;
-                    return show(args);
+                    return await show(args);
 
                 default:
                     Console.WriteLine(usage);
@@ -102,7 +112,7 @@ internal static class Program
         }
     }
 
-    private static int show(string[] args)
+    private static async Task<int> show(string[] args)
     {
         var output = option(args, "--out") ?? throw new ArgumentException("show needs --out <picture.jpg>");
         output = Path.GetFullPath(output);
@@ -117,14 +127,15 @@ internal static class Program
             .ToArray();
         int maxSide = option(args, "--max-size") is string size ? Math.Clamp(int.Parse(size), 400, 12000) : PictureRenderer.DefaultMaxSide;
 
-        var picture = PictureRenderer.Render(Catalog.Read(args[1]), new RenderOptions
+        var options = new RenderOptions
         {
             Highlight = highlight,
             Crop = hasFlag(args, "--crop"),
             PhotoOnly = hasFlag(args, "--photo-only"),
             MaxSide = maxSide,
             CropMargin = option(args, "--margin") is string margin ? double.Parse(margin, System.Globalization.CultureInfo.InvariantCulture) : PictureRenderer.DefaultCropMargin,
-        });
+        };
+        var picture = await HeadlessEditor.Show(Catalog.Read(args[1]).Path, source => PictureRenderer.Render(source, options));
         File.WriteAllBytes(output, picture.JpegBytes);
 
         Console.WriteLine($"{output}  {picture.Width}x{picture.Height}");

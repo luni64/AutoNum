@@ -35,7 +35,7 @@ public static class McpTools
 
     /// <summary>The instructions plus the picture folders set up for this run.</summary>
     public static string ServerInstructions => BaseInstructions + "\n" + (PictureFolders.WriteAllowed
-        ? "Names can be changed with set_names, and nothing else can be changed. Always call it first without apply, show the user "
+        ? "Names can be changed with set_names (undo: restore_backup), and nothing else can be changed. Always call it first without apply, show the user "
             + "the old and new names, and apply only after they agreed. Never change names on your own initiative, and do not "
             + "'correct' spellings unasked: the names are the user's family records."
         : "The server is read-only: names can only be changed in the app, unless the user switches on "
@@ -52,20 +52,65 @@ public static class McpTools
     private const string readOnlyNote =
         " This tool only reads; the AutoNumber app need not be running.";
 
+    /// <summary>A long page (photo plus a long names list) leaves little of the picture for the photo.</summary>
+    private static string? smallPhotoHint(RenderedPicture picture, RenderOptions options)
+    {
+        if (options.PhotoOnly || options.Crop || picture.Photo.Width <= 0)
+        {
+            return null;
+        }
+
+        // Compared with what photoOnly would give at the same size
+        double alone = Math.Min(1.0, (double)options.MaxSide / Math.Max(picture.Photo.Width, picture.Photo.Height));
+        return picture.Scale < alone * 0.6
+            ? $"Title and names list take up much of this picture, so the photo is only about {(int)(picture.Photo.Width * picture.Scale)} pixels wide here. To look at faces use photoOnly=true or crop."
+            : null;
+    }
+
+    [McpServerTool(Name = "restore_backup", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false, Title = "Undo a change to a numbered image")]
+    [Description("Undoes a change this server made to a file: lists the earlier states kept in 'AutoNumber-Sicherung' (newest "
+        + "first, with the time they were replaced and how many persons are named in them) and, with apply=true, puts one "
+        + "back in place of the file. Without 'backup' that is the newest one, i.e. the state before the last change. The "
+        + "current state is kept as a backup first, so this can be undone too. Call it without apply first and tell the "
+        + "user what would come back. Only works if the user switched on changing names in the server's settings.")]
+    public static async Task<string> RestoreBackup(
+        [Description("The JPG or PDF to bring back to an earlier state: full path or relative to the picture folders.")] string file,
+        [Description("Optional: which backup to restore, as listed ('backup'). Default: the newest.")] string? backup = null,
+        [Description("False (default): only list the backups. True: restore.")] bool apply = false)
+    {
+        try
+        {
+            if (apply && !PictureFolders.WriteAllowed)
+            {
+                throw new UnauthorizedAccessException("Changing files is switched off. The user can switch on \"Namen ändern erlauben\" in the settings of the AutoNumber extension.");
+            }
+
+            var result = await HeadlessEditor.RestoreBackup(PictureFolders.ResolveFile(file), backup, apply);
+            return JsonSerializer.Serialize(result, Catalog.Json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or InvalidOperationException)
+        {
+            throw new McpException(ex.Message);
+        }
+    }
+
     [McpServerTool(Name = "set_names", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false, Title = "Set names in a numbered image")]
     [Description("Sets or removes the names of numbers in one image saved by AutoNumber and saves the file as the app would: "
-        + "the names list in the picture is redrawn and the embedded data updated. Nothing else changes (numbers, positions, "
-        + "title stay). Without 'apply' it only returns the changes (old and new name per number) and writes nothing: "
+        + "the names list in the picture is redrawn and the embedded data updated. Numbers, positions, title and formatting "
+        + "stay. Like a save in the app it brings the file to the current format: a file without 'photoId' gets one, and "
+        + "the picture of a file from an older version is laid out by today's rules, so its size can change. Without 'apply' it only returns the changes (old and new name per number) and writes nothing: "
         + "always do that first, show the user the changes, and call again with apply=true only after they agreed. "
         + "Give only the numbers to change; an empty name removes the name. The file as it was before is kept as a backup in "
-        + "the subfolder 'AutoNumber-Sicherung'. A JPG is compressed anew on every save, so collect the names of one "
+        + "the subfolder 'AutoNumber-Sicherung' and can be brought back with restore_backup. Give 'oldName' per number "
+        + "(the name from the preview) when applying: the server then refuses if the file changed in between. A JPG is compressed anew on every save, so collect the names of one "
         + "picture into one call. Fails if a number is not in the picture, if the file is open in the AutoNumber app, or "
         + "if the user has not switched on changing names in the server's settings. Versions of the same photo (JPG and "
         + "PDF) are separate files: changing one does not change the other, and their numbers can differ.")]
     public static async Task<string> SetNames(
         [Description("The JPG or PDF to change: the full path as returned by list_numbered_images or find_person, "
             + "or a path relative to the picture folders set up for the server.")] string file,
-        [Description("The names to set, e.g. [{\"number\": 7, \"name\": \"Anna Huber\"}, {\"number\": 12, \"name\": \"\"}].")] NameEntry[] names,
+        [Description("The names to set, e.g. [{\"number\": 7, \"name\": \"Anna Huber\", \"oldName\": \"\"}, {\"number\": 12, \"name\": \"\", \"oldName\": \"Josef Maier\"}]. "
+            + "'oldName' is optional: the name as it is now; if the file says something else, nothing is written.")] NameEntry[] names,
         [Description("False (default): preview only, nothing is written. True: write the file.")] bool apply = false)
     {
         try
@@ -98,7 +143,9 @@ public static class McpTools
         + "Several files can be versions of the same photo: files with the same 'photoId' are the same photo for "
         + "certain. Older files have no photoId; there 'sourcePhoto' (file name of the photo the numbering "
         + "started from), 'photoWidth'/'photoHeight' and 'modified' help to tell; 'imageId' is typed by the user and "
-        + "may be a placeholder. 'rowCount' is the highest row; a row in between can be empty." + readOnlyNote)]
+        + "may be a placeholder. 'rowCount' is the highest row; a row in between can be empty. "
+        + "'namesListShown': false means the picture is set to draw no names list: the names are stored in the file "
+        + "but cannot be seen in the picture." + readOnlyNote)]
     public static string ListNumberedImages(
         [Description("The folder: a full path, or a name relative to the picture folders set up for the server (e.g. \"Beck\"). "
             + "Empty = the picture folders themselves.")] string? folder = null,
@@ -156,13 +203,12 @@ public static class McpTools
     [Description("Returns one image saved by AutoNumber as a picture, with its numbers visible. "
         + "Give 'highlight' to mark one or more numbers with a red ring, e.g. to show where a certain person stands; "
         + "with 'crop' the picture is cut down to the highlighted persons and their surroundings. "
-        + "A saved JPG also contains the title and the names list; 'photoOnly' leaves them out (a PDF always comes as "
-        + "the photo only). The picture is scaled down for display and, if needed, reduced further to fit the size "
+        + "The picture contains the title and the names list; 'photoOnly' leaves them out. The picture is scaled down for display and, if needed, reduced further to fit the size "
         + "limit of a chat; the text part of the result gives the original size, the part shown and the scale. "
-        + "'numberPositions' says whether rings and crops are exact; for very old files without layout data they can "
-        + "be estimated, and then the ring may sit above or below the number. "
+        + "The picture is drawn by AutoNumber's own code, as the app would show and save the file today. A file from a very "
+        + "old version can only be shown if its original photo still exists, as in the app. "
         + "The file on disk is not changed." + readOnlyNote)]
-    public static IEnumerable<ContentBlock> ShowNumberedImage(
+    public static async Task<IEnumerable<ContentBlock>> ShowNumberedImage(
         [Description("A JPG or PDF saved by AutoNumber: the full path as returned by list_numbered_images or find_person, "
             + "or a path relative to the picture folders set up for the server.")] string file,
         [Description("Numbers to mark with a red ring, e.g. [7] or [3, 12]. Empty for none.")] int[]? highlight = null,
@@ -173,8 +219,7 @@ public static class McpTools
         [Description("Room around the highlighted numbers of a crop, in number diameters, 1 to 40. Default 7; "
             + "smaller for a close-up of one person, larger for more surroundings. The face is close to the number, usually just above it, sometimes below.")] double cropMargin = PictureRenderer.DefaultCropMargin)
     {
-        var image = run(() => Catalog.Read(PictureFolders.ResolveFile(file)));
-        var picture = run(() => PictureRenderer.Render(image, new RenderOptions
+        var options = new RenderOptions
         {
             Highlight = highlight ?? [],
             Crop = crop,
@@ -182,7 +227,19 @@ public static class McpTools
             MaxSide = Math.Clamp(maxSize, 400, 3000),
             CropMargin = cropMargin,
             MaxBytes = PictureRenderer.ChatMaxBytes,
-        }));
+        };
+        NumberedImage image;
+        RenderedPicture picture;
+        try
+        {
+            image = Catalog.Read(PictureFolders.ResolveFile(file));
+            picture = await HeadlessEditor.Show(image.Path, source => PictureRenderer.Render(source, options));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            throw new McpException(ex.Message);
+        }
+
         var info = image.ToInfo();
 
         var note = new
@@ -195,19 +252,13 @@ public static class McpTools
             originalHeight = picture.Original.Height,
             shownPart = new { x = picture.Region.X, y = picture.Region.Y, width = picture.Region.Width, height = picture.Region.Height },
             photoPart = new { x = picture.Photo.X, y = picture.Photo.Y, width = picture.Photo.Width, height = picture.Photo.Height },
-            numberPositions = picture.PhotoCertainty switch
-            {
-                PhotoLocator.Certainty.FromData => "exact",
-                PhotoLocator.Certainty.Matched => "exact (old file, photo located by comparing with the original photo)",
-                PhotoLocator.Certainty.Estimated => "estimated (old file without layout data and the original photo is not available; the ring may sit too high or too low; saving the file again in AutoNumber fixes this)",
-                _ => "assumed (old file without layout data)",
-            },
             scale = Math.Round(picture.Scale, 3),
             scaled = Math.Abs(picture.Scale - 1) > 0.001,
             reducedToFitSizeLimit = picture.ReducedToFit,
             kilobytes = picture.JpegBytes.Length / 1024,
             highlighted = picture.Highlighted.Select(n => new { number = n, name = info.Persons.FirstOrDefault(p => p.Number == n)?.Name ?? string.Empty }),
             numbersNotInImage = picture.NotFound,
+            hint = smallPhotoHint(picture, options),
         };
 
         return

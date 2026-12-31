@@ -46,6 +46,9 @@ public sealed record ImageInfo(
 
     /// <summary>Compact listing only: the numbers without a name, which are then left out of <see cref="Persons"/>.</summary>
     public IReadOnlyList<int>? Unnamed { get; init; }
+
+    /// <summary>False if the names list is switched off for this picture: the names are stored but not drawn. Otherwise left out.</summary>
+    public bool? NamesListShown { get; init; }
 }
 
 /// <summary>
@@ -120,6 +123,9 @@ internal sealed class NumberedImage
         return new NumberedImage { Path = path, IsPdf = true, Metadata = payload.Metadata, PictureBytes = payload.BaseImageBytes };
     }
 
+    /// <summary>Whether the picture draws its names list; as NameManager decides on opening.</summary>
+    public bool NamesListShown => Metadata.Persons.Count > 0 && (Metadata.NamesEnabled ?? true);
+
     public const string RowsTopToBottom = "topToBottom";
     public const string RowsBottomToTop = "bottomToTop";
     public const string RowsAreGroups = "groups";
@@ -163,29 +169,8 @@ internal sealed class NumberedImage
             PhotoWidth = hasPhotoSize ? v2!.OriginalImageWidth : null,
             PhotoHeight = hasPhotoSize ? v2!.OriginalImageHeight : null,
             Unnamed = compact ? persons.Where(p => p.Name.Length == 0).Select(p => p.Number).ToList() : null,
+            NamesListShown = NamesListShown ? null : false,
         };
-    }
-
-    /// <summary>
-    /// Where the photo sits inside <see cref="PictureBytes"/>: the whole picture for a PDF, the part
-    /// between title and names list for a saved JPG (as the app cuts it out on reopening). Old files
-    /// do not say; there it is measured from the picture, see <see cref="PhotoLocator"/>.
-    /// </summary>
-    public (Rectangle Photo, PhotoLocator.Certainty Certainty) PhotoRegion(Bitmap picture)
-    {
-        var whole = new Rectangle(Point.Empty, picture.Size);
-        if (IsPdf)
-        {
-            return (whole, PhotoLocator.Certainty.FromData);
-        }
-
-        if (Metadata is AutoNumMetaData_V2 { OriginalImageWidth: > 0, OriginalImageHeight: > 0 } v2)
-        {
-            int top = Math.Max(0, Math.Min(v2.TitleHeight, picture.Height - v2.OriginalImageHeight));
-            return (Rectangle.Intersect(whole, new Rectangle(0, top, v2.OriginalImageWidth, v2.OriginalImageHeight)), PhotoLocator.Certainty.FromData);
-        }
-
-        return PhotoLocator.Locate(picture, Metadata);
     }
 
     /// <summary>
@@ -227,25 +212,21 @@ internal sealed class NumberedImage
 
     public string Diagnostics()
     {
-        using var picture = new Bitmap(new MemoryStream(PictureBytes));
         var v2 = Metadata as AutoNumMetaData_V2;
-        var first = Metadata.Persons.FirstOrDefault(p => p.Label is not null);
-        var located = PhotoRegion(picture);
-        var centres = LabelCentres(located.Photo);
         return string.Join(" | ",
             System.IO.Path.GetFileName(Path),
             $"{Metadata.GetType().Name[^2..]}/{Metadata.Version}",
             $"created {Metadata.Created:yyyy-MM-dd}",
-            $"picture {picture.Width}x{picture.Height}",
             $"photo {v2?.OriginalImageWidth}x{v2?.OriginalImageHeight}",
             $"titleH {v2?.TitleHeight}",
             $"labelsSize {Metadata.LabelsSize:0.#}",
             $"labelFont {Metadata.LabelsFont.Size:0.#}",
-            $"namesEnabled {Metadata.NamesEnabled}",
-            $"titleEnabled {Metadata.TitleEnabled}",
-            $"first {first?.Label.Number}@{first?.Label.CenterX:0},{first?.Label.CenterY:0}",
-            $"located {located.Photo} {located.Certainty}",
-            "centres " + string.Join(" ", centres.OrderBy(c => c.Key).Take(2).Select(c => $"{c.Key}@{c.Value.X:0},{c.Value.Y:0}")),
+            $"numbering {Metadata.NumberingMode}",
+            Metadata is AutoNumMetaData_V3 v3
+                ? $"baseLabelFont {v3.BaseLabelFontSize:0.#} baseTextFont {v3.BaseTextFontSize:0.#} nameScale {v3.NameScale:0.##} titleScale {v3.TitleScale:0.##} infoScale {v3.ImageInfoScale:0.##}"
+                : "no sizing data",
+            $"namesFont {Metadata.NamesFont.Size:0.#} titleFont {Metadata.TitleFont.Size:0.#} infoFont {Metadata.ImageInfoFont.Size:0.#}",
+            $"persons {Metadata.Persons.Count}",
             $"original exists {File.Exists(Metadata.OriginalImage)}");
     }
 
@@ -267,27 +248,4 @@ internal sealed class NumberedImage
 
     /// <summary>Before V5 the stored position was the label's top-left corner, not its centre.</summary>
     private double cornerOffset() => Metadata.Version == "V5" ? 0 : storedLabelDiameter() / 2;
-
-    /// <summary>Diameter of the number labels in picture pixels.</summary>
-    public float LabelDiameter(Size picture)
-    {
-        double size = storedLabelDiameter();
-        return size > 0 ? (float)size : Math.Max(picture.Width, picture.Height) / 60f;
-    }
-
-    /// <summary>
-    /// Centre of each number label in the coordinates of <see cref="PictureBytes"/>, given where the
-    /// photo sits in it (<see cref="PhotoRegion"/>): stored positions are relative to the photo.
-    /// </summary>
-    public IReadOnlyDictionary<int, PointF> LabelCentres(Rectangle photo)
-    {
-        float offset = (float)cornerOffset();
-        var centres = new Dictionary<int, PointF>();
-        foreach (var person in Metadata.Persons.Where(p => p.Label is not null))
-        {
-            centres[person.Label.Number] = new PointF(person.Label.CenterX + offset + photo.Left, person.Label.CenterY + offset + photo.Top);
-        }
-
-        return centres;
-    }
 }
