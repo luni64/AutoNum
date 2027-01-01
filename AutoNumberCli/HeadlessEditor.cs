@@ -416,7 +416,7 @@ internal static class HeadlessEditor
     /// it as the app would and runs <paramref name="check"/>; on any failure the file is put back.
     /// Returns the backup's path.
     /// </summary>
-    private static async Task<string> write(string file, Action<MainVM> change, Action check)
+    internal static async Task<string> write(string file, Action<MainVM> change, Action check)
     {
         if (openInApp(file) is string window)
         {
@@ -621,25 +621,32 @@ internal static class HeadlessEditor
         }
     }
 
-    /// <summary>The title of an AutoNumber window that shows this file, if any. The app names the file in its title.</summary>
     private const string NoListNote = " This picture is set to show no names list, so the names are not visible in the picture; "
         + "the user can switch the list on in AutoNumber (this server does not change settings).";
 
-    private static string? openWarning(string file) => openInApp(file) is string window
+    internal static string? openWarning(string file) => openInApp(file) is string window
         ? $"The file is open in AutoNumber (\"{window}\"). Tell the user now: it has to be closed there before the change can be applied."
         : null;
 
-    private static string? openInApp(string file)
+    /// <summary>The titles of the AutoNumber windows that are open. A test puts its own list here.</summary>
+    internal static Func<IReadOnlyList<string>> AppWindowTitles { get; set; } = runningAppTitles;
+
+    /// <summary>The title of an AutoNumber window that shows this file, if any. The app ends its title with the file name.</summary>
+    internal static string? openInApp(string file)
     {
         var name = Path.GetFileName(file);
+        return AppWindowTitles().FirstOrDefault(title => title.EndsWith(name, StringComparison.OrdinalIgnoreCase)
+            && (title.Length == name.Length || char.IsWhiteSpace(title[title.Length - name.Length - 1])));
+    }
+
+    private static IReadOnlyList<string> runningAppTitles()
+    {
+        var titles = new List<string>();
         foreach (var process in Process.GetProcessesByName("AutoNumber"))
         {
             try
             {
-                if (process.MainWindowTitle.EndsWith(name, StringComparison.OrdinalIgnoreCase))
-                {
-                    return process.MainWindowTitle;
-                }
+                titles.Add(process.MainWindowTitle);
             }
             catch (InvalidOperationException)
             {
@@ -651,7 +658,7 @@ internal static class HeadlessEditor
             }
         }
 
-        return null;
+        return titles;
     }
 
     /// <summary>A text of several lines: trimmed, with the line ends the app's text box writes.</summary>

@@ -626,11 +626,11 @@ Sie brauchen:
 
 - einen Windows-PC, auf dem AutoNumber läuft,
 - ein Chat-Programm, das **auf dem PC installiert** ist und **lokale** MCP-Server starten kann. Ein Assistent, der nur im Browser läuft, erreicht die Dateien auf Ihrem PC nicht,
-- die Datei `AutoNumber.mcpb` von der [Releases-Seite](https://github.com/luni64/AutoNum/releases/latest).
+- die Datei `AutoNumber-MCP-0.9.0.mcpb` (oder eine neuere Version) von der [Releases-Seite](https://github.com/luni64/AutoNum/releases/latest).
 
 Wie eine Erweiterung eingebunden wird, ist von Programm zu Programm verschieden und ändert sich häufig. Fragen Sie deshalb am besten Ihren Assistenten selbst, zum Beispiel:
 
-> Ich möchte den lokalen MCP-Server aus der Datei AutoNumber.mcpb in diesem Programm einrichten. Wie geht das Schritt für Schritt?
+> Ich möchte den lokalen MCP-Server aus der Datei AutoNumber-MCP-0.9.0.mcpb in diesem Programm einrichten. Wie geht das Schritt für Schritt?
 
 Die Programme verwenden dafür unterschiedliche Wörter: Erweiterung, Connector, Plugin, Tool oder MCP-Server. Manche öffnen die Datei mit einem Doppelklick, bei anderen tragen Sie das enthaltene Programm `autonum.exe` von Hand ein; die Angaben dazu stehen in der [README-Datei auf GitHub](https://github.com/luni64/AutoNum/blob/main/AutoNumberCli/README.md).
 

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Experimental: command-line tool and MCP server that give AI assistants read access to
-       images saved by AutoNumber. Not part of AutoNum.sln yet, so the release build is unaffected.
+  <!-- Experimental: command-line tool and MCP server that let AI assistants read and, if
+       allowed, change images saved by AutoNumber. Not part of AutoNum.sln yet, so the release build is unaffected.
        See README.md. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -14,9 +14,13 @@
     <AssemblyName>autonum</AssemblyName>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
-    <!-- The app sets its own icon and version; this tool follows the app's version by hand for now -->
-    <Version>0.1.0</Version>
+    <!-- Own version number, independent of the app; keep mcpb\manifest.json equal (build-mcpb.ps1 checks) -->
+    <Version>0.9.0</Version>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AutoNumberCli.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AutoNum\AutoNumber.csproj" />

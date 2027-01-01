@@ -357,9 +357,9 @@ Reviewed and deliberately kept:
 - `is null` / `is not null`, `nameof(...)`, PascalCase public API
 - Ongoing release notes in `docs/release/NEXT_RELEASE.md`
 
-## AI Interface (experimental, branch `feature/ai-interface`)
+## AI Interface (experimental)
 
-- `AutoNumberCli/` builds `autonum.exe`: a command-line tool and, as `autonum mcp`, an MCP server (stdin/stdout) for AI assistants. First step is read-only: `list` (numbered images of a folder with titles and persons) and `show` (a picture with numbers marked by a ring). See `AutoNumberCli/README.md`.
+- `AutoNumberCli/` builds `autonum.exe`: a command-line tool and, as `autonum mcp`, an MCP server (stdin/stdout) for AI assistants. It has its own version number (0.9), is not part of the installer and is attached to the GitHub release as `AutoNumber-MCP-<version>.mcpb`; `AutoNumberCli.Tests` holds its tests (`dotnet test AutoNumberCli.Tests`). Reading: `list` (numbered images of a folder with titles and persons) and `show` (a picture with numbers marked by a ring). See `AutoNumberCli/README.md`.
 - It references the app project and reads saved files through the app's own readers (`AppSegmentIO`, `PdfPayloadStore`, `GetLegacyMetadata`), which is why `AutoNumber.csproj` lists `autonum` under `InternalsVisibleTo`. It uses no view models and no WPF window.
 - No index or database: every call reads the files again.
 - `PhotoId` (in `AutoNumMetaData_V1`, optional) is a hidden GUID that identifies the photo: `ImageVM.UpdateMetadataBeforeSave` creates it at the first save, reopened files bring it along, so every saved version of one photo (JPG, PDF, copies) carries the same value. It is what lets the tool say that two files are the same picture. The user-typed `ImageId` is unrelated. Files written before 2.7 have none and get one at their next save.

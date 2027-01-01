@@ -1,11 +1,15 @@
 # autonum: AutoNumber for AI assistants (experimental)
 
-`autonum.exe` gives AI assistants and scripts **read access** to images saved by AutoNumber
-(numbered JPG or editable PDF). It is a command-line tool and, started as `autonum mcp`, an MCP
+`autonum.exe` lets AI assistants and scripts read images saved by AutoNumber (numbered JPG or
+editable PDF) and, if the user allows it, change names, details of persons, title and description. It is a command-line tool and, started as `autonum mcp`, an MCP
 server for chat apps such as Claude Desktop.
 
-Status: test version on the branch `feature/ai-interface`. Not part of the installer, not in the
-manual. This first step is read-only: nothing here writes to or changes an image.
+Status: experimental, version 0.9. Not part of the installer; it is attached to the GitHub release
+as `AutoNumber-MCP-<version>.mcpb` and described for users in chapter 12 of the manual. It has its
+own version number (`AutoNumberCli.csproj` and `mcpb\manifest.json`, kept equal). Writing is off
+unless the user switches it on.
+
+Tests: `dotnet test AutoNumberCli.Tests`.
 
 There is no index or database. Every call reads the files again; the saved images are the only
 source.
@@ -41,7 +45,7 @@ dotnet publish AutoNumberCli\AutoNumberCli.csproj -c Release -o artifacts\autonu
 pwsh AutoNumberCli\build-mcpb.ps1
 ```
 
-builds `artifacts\AutoNumber.mcpb` (about 35 MB): the server and `mcpb\manifest.json` in one file.
+builds `artifacts\AutoNumber-MCP-<version>.mcpb` (about 35 MB): the server and `mcpb\manifest.json` in one file.
 Double-click it, or drag it into Claude Desktop (Settings → Extensions). The install dialog asks for
 the picture folders. No JSON editing. If the server is also entered in `claude_desktop_config.json`
 (next section), remove it there, otherwise it shows up twice.

@@ -600,11 +600,11 @@ You need:
 
 - a Windows PC on which AutoNumber runs,
 - a chat program that is **installed on the PC** and can start **local** MCP servers. An assistant that only runs in the browser cannot reach the files on your PC,
-- the file `AutoNumber.mcpb` from the [releases page](https://github.com/luni64/AutoNum/releases/latest).
+- the file `AutoNumber-MCP-0.9.0.mcpb` (or a newer version) from the [releases page](https://github.com/luni64/AutoNum/releases/latest).
 
 How an extension is added differs from program to program and changes often. So the best way is to ask your assistant itself, for example:
 
-> I want to set up the local MCP server from the file AutoNumber.mcpb in this program. How do I do that, step by step?
+> I want to set up the local MCP server from the file AutoNumber-MCP-0.9.0.mcpb in this program. How do I do that, step by step?
 
 The programs use different words for it: extension, connector, plugin, tool or MCP server. Some open the file with a double-click, in others you enter the program `autonum.exe` it contains by hand; the details are in the [README file on GitHub](https://github.com/luni64/AutoNum/blob/main/AutoNumberCli/README.md).
 

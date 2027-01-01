@@ -8,13 +8,13 @@ using System.Text.Json;
 namespace AutoNumber.Cli;
 
 /// <summary>
-/// autonum: read access to images saved by AutoNumber, as a command-line tool and as an MCP server
+/// autonum: reads and, if allowed, changes images saved by AutoNumber, as a command-line tool and as an MCP server
 /// for AI assistants ("autonum mcp"). Experimental.
 /// </summary>
 internal static class Program
 {
     private const string usage = """
-        autonum - read images saved by AutoNumber (experimental)
+        autonum - read and change images saved by AutoNumber (experimental)
 
           autonum list <folder> [--recursive] [--name <text>] [--compact] [--positions]
               Lists the numbered images of a folder as JSON: title, description, image ID, numbers and names.

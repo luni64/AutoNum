@@ -1,11 +1,13 @@
-# Builds the Claude Desktop extension (AutoNumber.mcpb): the server plus manifest.json in one file
+# Builds the extension (AutoNumber-MCP-<version>.mcpb): the server plus manifest.json in one file
 # the user installs by double-click. A .mcpb is a zip file with manifest.json at its root, so no
 # extra tool is needed; 'npx @anthropic-ai/mcpb validate artifacts\mcpb' checks the manifest if Node.js is there.
 #   pwsh AutoNumberCli\build-mcpb.ps1
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $stage = Join-Path $repo 'artifacts\mcpb'
-$bundle = Join-Path $repo 'artifacts\AutoNumber.mcpb'
+$version = (Get-Content (Join-Path $PSScriptRoot 'mcpb\manifest.json') -Raw | ConvertFrom-Json).version
+if ((Get-Content (Join-Path $PSScriptRoot 'AutoNumberCli.csproj') -Raw) -notmatch "<Version>$([regex]::Escape($version))</Version>") { throw "manifest.json says $version, AutoNumberCli.csproj does not" }
+$bundle = Join-Path $repo "artifacts\AutoNumber-MCP-$version.mcpb"
 
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 dotnet publish (Join-Path $PSScriptRoot 'AutoNumberCli.csproj') -c Release -o (Join-Path $stage 'server') --nologo -v q

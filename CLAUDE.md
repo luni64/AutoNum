@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-AutoNum (product name "AutoNumber") is a Windows WPF desktop app (.NET 8, C# 12) for genealogists. It opens a photo, detects faces via OpenCV (OpenCvSharp4), places numbered markers on them, lets the user attach a name list/title/metadata, and exports a flattened JPG or an editable PDF. Single project, no test suite exists in this repo.
+AutoNum (product name "AutoNumber") is a Windows WPF desktop app (.NET 8, C# 12) for genealogists. It opens a photo, detects faces via OpenCV (OpenCvSharp4), places numbered markers on them, lets the user attach a name list/title/metadata, and exports a flattened JPG or an editable PDF. The app itself has no test suite; the AI interface (`AutoNumberCli`, builds `autonum.exe`) has a small one in `AutoNumberCli.Tests`.
 
 **Read `docs/ARCHITECTURE.md` first** — it is the authoritative architecture reference (project structure, design patterns, data flow for open/save/rotate, the scale-factor sizing model, and the slider↔scale mapping). Keep it in sync when architecture changes.
 
@@ -17,7 +17,7 @@ dotnet run --project AutoNum\AutoNumber.csproj
 dotnet publish AutoNum\AutoNumber.csproj -c Release   # produces build for the installer
 ```
 
-There is no automated test project — verification is manual (run the app and exercise the UI flow).
+The app has no automated tests — verification is manual (run the app and exercise the UI flow). `dotnet test AutoNumberCli.Tests` runs the tests of the AI interface.
 
 In VS Code, **F5** runs the "AutoNumber (Debug)" configuration in `.vscode/launch.json` (builds first, then launches with breakpoints). Requires the `ms-dotnettools.csharp` extension.
 
