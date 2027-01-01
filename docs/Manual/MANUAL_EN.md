@@ -13,7 +13,8 @@ AutoNumber helps you
 - automatically detect faces in photos and mark them with numbers,
 - place numbers manually directly on the image,
 - maintain a matching name list,
-- and save the result as a **JPG** or an **editable PDF**.
+- save the result as a **JPG** or an **editable PDF**,
+- and evaluate and complete your numbered images with an AI assistant (see [AI Assistant](AI_ASSISTANT_EN.md)).
 
 This lets you quickly prepare family photos, class pictures, or group shots for your genealogy work.
 
@@ -259,6 +260,44 @@ A name only breaks between its words; the number always stays with the first wor
 
 *Formatting the name list – video on YouTube, 45 seconds, German captions, no sound.*
 
+### 7.1 Person Details
+
+A name alone often does not help later generations: there are many people called "Hans Müller" in the church records. You can therefore enter details for each person that make it possible to find them in the sources.
+
+At the right edge of each row of the name list there is a small button. It opens the dialog **"Details zu Nr. …"** (details of no. …) for exactly this person:
+
+- **Born** ("Geboren") and **Died** ("Gestorben"): date and place each. The date is free text, for example "2.3.1854", "1854", "um 1854" (about 1854) or "vor 1860" (before 1860).
+- **Note** ("Zusatz"): free text, for example "son of Joseph Müller *1799", an occupation or the name of a farm.
+- **Reference** ("Kennung"): the number or ID of the person in your family tree program. It is saved with the image but never printed.
+
+All fields are optional. What you type applies at once, so the dialog only has a **Close** ("Schliessen") button.
+
+<img src="Pictures/07g_details_dialog.png" alt="Dialog with the details of person 3" width="520">
+
+In the name list the details appear in small print below the name. The button is coloured as soon as a person has details.
+
+![Main window with details in the name list](Pictures/07f_details_namensliste.png)
+
+**What the image shows:** In the name list's formatting dialog (gear icon), choose under **Details** how much follows the name:
+
+| Choice | Example |
+|---|---|
+| **Name only** ("Nur Name") | Anna Bakke |
+| **Life dates** ("Lebensdaten") | Anna Bakke (1887–1961) |
+| **All details** ("Alle Details") | Anna Bakke (*2.3.1887 Sogndal, †1961 Bergen, Schwester von Lars Bakke (7)) |
+
+- **Life dates** shows only the years. If only one date is known, it carries a star or a cross: "(*1889)" or "(†1961)". A word in front of the year is kept: "(*um 1892)".
+- The details always stand in the same line and font as the name, in the table, the running text and the PDF.
+- The choice applies to preview, JPG and PDF alike and is saved with the image. If you want a compact JPG and a detailed PDF, change the choice between the two saves.
+- The default is **Life dates**. Change the default for new images in Settings (see [10.2](#102-name-list)).
+- Persons without details look the same with every choice.
+
+![Saved image with life dates after the names](Pictures/07h_details_bild.jpg)
+
+*Saved JPG with the choice "Lebensdaten".*
+
+The details are saved with the image (JPG and PDF) and are available again when you reopen it. They also appear in the name template (see [9.7](#97-name-template-for-others)) and in the CSV/JSON export (see [Chapter 11](#11-csvjson-metadata-export)). To pass on an image without the details, save a copy without details (see [9.8](#98-saving-a-copy-without-details)). Details can also be entered by an AI assistant, for example from your family tree (see [AI Assistant](AI_ASSISTANT_EN.md)).
+
 ---
 
 ## 8. Title, Description, Image ID
@@ -361,7 +400,7 @@ There are two formats:
 - **Word (.docx):** contains the photo with its numbers, in a size suitable for e-mail, and a table with **No.**, **Name** and **Remark**. It can be filled in on the computer or printed. The headings and instructions are in German.
 - **Text (.txt):** one line per person, for example `4 = Maria Huber`, suitable for pasting into e-mails and messengers. Send the numbered image along with it.
 
-Title, description, image ID and row dividers are included if present. You enter the returned names in AutoNumber yourself.
+Title, description, image ID and row dividers are included if present. The names appear in the template as they do in the image's name list, i.e. with the details chosen there under **Details** (see [7.1](#71-person-details)); the reference is never included. You enter the returned names in AutoNumber yourself.
 
 ![Name template as a Word document](Pictures/09d_namensvorlage_word.png)
 
@@ -370,6 +409,17 @@ Title, description, image ID and row dividers are included if present. You enter
 [![Video: Name template: others enter the names](Pictures/video_namensvorlage.png)](https://www.youtube.com/watch?v=tyo82w1ym4A)
 
 *Name template: others enter the names – video on YouTube, 31 seconds, German captions, no sound.*
+
+### 9.8 Saving a Copy Without Details
+
+The details of the persons (see [7.1](#71-person-details)) are not only visible in the image but also stored invisibly in the saved file. To pass on an image that contains only the names, choose **File → "Kopie ohne Details speichern..."** (save a copy without details).
+
+<img src="Pictures/09e_kopie_ohne_details.png" alt="File menu with the entry for saving a copy without details" width="302">
+
+- The copy (JPG or PDF) contains the names but no details: neither printed nor in the embedded data.
+- The suggested file name is the name of your file with `_ohne_Details` added.
+- The open image keeps its details, and **Save** keeps writing to your own file.
+- The menu entry is only active when at least one person has details.
 
 ---
 
@@ -406,6 +456,7 @@ Here you set where the name list of new images sits and how it is laid out (see 
 - **Position:** below the image or to its right, with the width of the side list
 - **Layout:** table or running text, with alignment, number text and line break per row; the **number of columns** of the table
 - **Numbers without a name:** whether they are shown, and otherwise the text of the **summary line** ("Sammelzeile")
+- **Person details** ("Details zur Person"): what follows the name: only the name, the life dates or all details (see [7.1](#71-person-details))
 - **Row dividers** and **row text**
 
 Font size and colours of the name list are set on the *Formatting* tab. The **"Apply to current image"** button works as it does there.
@@ -499,6 +550,7 @@ This metadata includes:
 - Description
 - Image ID
 - Name list (No. / Name)
+- Person details, if entered (see [7.1](#71-person-details)): birth and death with date and place, note and reference. The CSV file gets six more columns for them.
 
 **Use case (further processing):**
 The metadata can be further processed in **Excel**, **databases**, or other applications.
@@ -526,7 +578,7 @@ Note:
 
 - Finish working on the photo before entering names: first the **orientation** (rotate), then set up **row mode** if needed and fine-tune the number label positions. Row mode and label positions can still be changed later, but it's more efficient to do this before assigning names.
 - Use the **image ID** for references (archive, album page, source).
-- Use short, clear name forms (e.g., "Anna Müller, b. 1904").
+- Use short, clear name forms and enter birth and death dates as details (see [7.1](#71-person-details)). The name list stays readable, and the person can still be identified later.
 - Save intermediate steps as an editable file (PDF) if you're still uncertain about some people.
 - Hover the mouse over a number to see the assigned name as a tooltip – a quick way to check assignments, especially on photos with many people.
 

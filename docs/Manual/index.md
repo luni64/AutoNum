@@ -12,7 +12,8 @@ AutoNumber hilft Ihnen dabei,
 - Nummern manuell direkt auf dem Bild zu platzieren,
 - eine passende Namensliste zu pflegen,
 - das Ergebnis als **JPG** oder **bearbeitbares PDF** zu speichern,
-- und auf Wunsch viele Bilder in einem Durchgang zu nummerieren.
+- auf Wunsch viele Bilder in einem Durchgang zu nummerieren,
+- und Ihre nummerierten Bilder mit einem KI-Assistenten auszuwerten und zu ergänzen (siehe [KI-Assistent](KI-ASSISTENT.md)).
 
 So können Sie Familienfotos, Klassenbilder oder Gruppenaufnahmen schnell aufbereiten.
 
@@ -236,7 +237,7 @@ Rechts im Bereich **Namensliste**:
 Über das Augen-Symbol blenden Sie die Namensliste ein/aus, über das Zahnrad-Symbol öffnen Sie die Formatierung (Schrift/Farben/Größe). Dort legen Sie auch die **Zahl der Spalten** (1–4) fest, in die die Namensliste in der Bildvorschau und im Export (JPG/PDF) aufgeteilt wird. Die Eingabetabelle im Text-/Listenbereich bleibt davon unverändert und zeigt weiterhin nur die zwei Spalten *Nr.* und *Name*.
 
 ![Formatierungsdialog der Namensliste](Pictures/07c_namensliste_formatieren.png)
-<!-- Zeigt: Formatierungsdialog der Namensliste mit Schrift/Farben, Aufbau (Darstellung, Spalten, Ausrichtung, Nummerntext, Reihentrenner, Reihentext, Ohne Namen mit Sammelzeile), Position und Breite. Screenshot für V2.7 aufgenommen. -->
+<!-- Zeigt: Formatierungsdialog der Namensliste mit Schrift/Farben, Aufbau (Darstellung, Spalten, Ausrichtung, Nummerntext, Reihentrenner, Reihentext, Ohne Namen mit Sammelzeile, Details), Position und Breite. Screenshot für V3.0 aufgenommen. -->
 
 **Tabelle oder Fließtext:** Unter **Darstellung** wählen Sie, wie die Namen im Bild stehen. Die *Tabelle* zeigt eine Zeile je Person. Der *Fließtext* schreibt alle Namen fortlaufend hintereinander, zum Beispiel „(1) Anna Huber, (2) Josef Maier, …", und braucht deutlich weniger Platz. Für den Fließtext gibt es drei weitere Einstellungen:
 
@@ -266,6 +267,47 @@ Ein Name wird nur zwischen seinen Wörtern umbrochen; die Nummer bleibt immer be
 [![Video: Die Namensliste gestalten](Pictures/video_namensliste.png)](https://www.youtube.com/watch?v=JWMS7Up6q1w)
 
 *Die Namensliste gestalten – Video auf YouTube, 45 Sekunden, ohne Ton.*
+
+### 7.1 Details zur Person
+
+Ein Name allein hilft späteren Generationen oft nicht weiter: Einen „Hans Müller“ gibt es in den Kirchenbüchern viele Male. Zu jeder Person können Sie deshalb Details eintragen, mit denen sie sich in den Quellen wiederfinden lässt.
+
+Am rechten Rand jeder Zeile der Namensliste steht dazu ein kleiner Button. Er öffnet den Dialog **Details zu Nr. …** für genau diese Person:
+
+- **Geboren** und **Gestorben:** jeweils Datum und Ort. Das Datum ist freier Text, zum Beispiel „2.3.1854“, „1854“, „um 1854“ oder „vor 1860“.
+- **Zusatz:** freier Text, zum Beispiel „Sohn des Joseph Müller *1799“, ein Beruf oder ein Hofname.
+- **Kennung:** die Nummer oder ID der Person in Ihrem Stammbaumprogramm. Sie wird mit dem Bild gespeichert, aber nie gedruckt.
+
+Alle Felder sind freiwillig. Was Sie eintippen, gilt sofort; der Dialog hat deshalb nur den Button **Schließen**.
+
+<img src="Pictures/07g_details_dialog.png" alt="Dialog „Details zu Nr. 3“" width="520">
+<!-- Zeigt: Dialog "Details zu Nr. 3" mit Name, Geboren/Gestorben (Datum und Ort), Zusatz und Kennung, ausgefüllt mit erfundenen Daten. Screenshot für V3.0 aufgenommen. -->
+
+In der Namensliste stehen die Details klein unter dem Namen. Der Button ist farbig, sobald zu einer Person Details eingetragen sind.
+
+![Hauptfenster mit Details in der Namensliste](Pictures/07f_details_namensliste.png)
+<!-- Zeigt: Hauptfenster mit dem Familienfoto im Garten; in der Namensliste rechts stehen bei fünf Personen Details unter dem Namen, in der Bildvorschau die Lebensdaten hinter den Namen. Screenshot für V3.0 aufgenommen. -->
+
+**Was im Bild steht:** Im Formatierungsdialog der Namensliste (Zahnrad-Symbol) wählen Sie unter **Details**, wie viel hinter dem Namen steht:
+
+| Auswahl | Beispiel |
+|---|---|
+| **Nur Name** | Anna Bakke |
+| **Lebensdaten** | Anna Bakke (1887–1961) |
+| **Alle Details** | Anna Bakke (*2.3.1887 Sogndal, †1961 Bergen, Schwester von Lars Bakke (7)) |
+
+- Bei **Lebensdaten** stehen nur die Jahre. Ist nur ein Datum bekannt, steht davor ein Stern oder ein Kreuz: „(*1889)“ oder „(†1961)“. Ein Wort vor dem Jahr bleibt erhalten: „(*um 1892)“.
+- Die Details stehen immer in derselben Zeile und Schrift wie der Name, in der Tabelle, im Fließtext und im PDF.
+- Die Auswahl gilt für Vorschau, JPG und PDF gleichermaßen und wird mit dem Bild gespeichert. Möchten Sie ein kompaktes JPG und ein ausführliches PDF, stellen Sie die Auswahl zwischen den beiden Speichervorgängen um.
+- Voreingestellt ist **Lebensdaten**. Den Standard für neue Bilder ändern Sie in den Einstellungen (siehe [10.2](#102-namensliste)).
+- Personen ohne Details sehen bei jeder Auswahl gleich aus.
+
+![Gespeichertes Bild mit Lebensdaten hinter den Namen](Pictures/07h_details_bild.jpg)
+
+*Gespeichertes JPG mit der Auswahl „Lebensdaten“.*
+<!-- Zeigt: gespeichertes JPG des Familienfotos im Garten, Namensliste rechts neben dem Bild, bei sechs Personen mit Lebensdaten. Für V3.0 erstellt. -->
+
+Die Details werden mit dem Bild gespeichert (JPG und PDF) und stehen beim erneuten Öffnen wieder zur Verfügung. Sie erscheinen auch in der Namensvorlage (siehe [9.7](#97-namensvorlage-für-andere)) und im CSV/JSON-Export (siehe [Kapitel 11](#11-csvjson-metadaten-export)). Wenn Sie ein Bild ohne die Details weitergeben möchten, speichern Sie eine Kopie ohne Details (siehe [9.8](#98-kopie-ohne-details-speichern)). Details lassen sich auch von einem KI-Assistenten eintragen, etwa aus Ihrem Stammbaum (siehe [KI-Assistent](KI-ASSISTENT.md)).
 
 ---
 
@@ -372,7 +414,7 @@ Es gibt zwei Formate:
 - **Word (.docx):** enthält das Foto mit Nummern in einer für E-Mails geeigneten Größe, dazu eine Tabelle mit **Nr.**, **Name** und **Bemerkung**. Sie lässt sich am Computer ausfüllen oder ausdrucken.
 - **Text (.txt):** eine Zeile je Person, zum Beispiel `4 = Maria Huber`, geeignet zum Einfügen in E-Mails und Messenger. Das nummerierte Bild schicken Sie dazu mit.
 
-Titel, Beschreibung, Bild-ID und Reihentrenner werden übernommen, sofern vorhanden. Die zurückgeschickten Namen tragen Sie selbst in AutoNumber ein.
+Titel, Beschreibung, Bild-ID und Reihentrenner werden übernommen, sofern vorhanden. Die Namen stehen in der Vorlage so wie in der Namensliste des Bildes, also mit den Details, die dort unter **Details** gewählt sind (siehe [7.1](#71-details-zur-person)); die Kennung steht nie darin. Die zurückgeschickten Namen tragen Sie selbst in AutoNumber ein.
 
 <img src="Pictures/09d_namensvorlage_word.png" alt="Namensvorlage als Word-Dokument" width="480">
 
@@ -382,6 +424,18 @@ Titel, Beschreibung, Bild-ID und Reihentrenner werden übernommen, sofern vorhan
 [![Video: Namensvorlage: andere tragen die Namen ein](Pictures/video_namensvorlage.png)](https://www.youtube.com/watch?v=tyo82w1ym4A)
 
 *Namensvorlage: andere tragen die Namen ein – Video auf YouTube, 31 Sekunden, ohne Ton.*
+
+### 9.8 Kopie ohne Details speichern
+
+Die Details zu den Personen (siehe [7.1](#71-details-zur-person)) stehen nicht nur sichtbar im Bild, sondern auch unsichtbar in der gespeicherten Datei. Wenn Sie ein Bild weitergeben möchten, das nur die Namen enthält, wählen Sie **Datei → Kopie ohne Details speichern...**.
+
+<img src="Pictures/09e_kopie_ohne_details.png" alt="Menü Datei mit „Kopie ohne Details speichern...“" width="302">
+<!-- Zeigt: Menü Datei mit dem Eintrag "Kopie ohne Details speichern...". Screenshot für V3.0 aufgenommen. -->
+
+- Die Kopie (JPG oder PDF) enthält die Namen, aber keine Details: weder gedruckt noch in den eingebetteten Daten.
+- Als Dateiname wird der Name Ihrer Datei mit dem Zusatz `_ohne_Details` vorgeschlagen.
+- Das geöffnete Bild behält seine Details, und **Speichern** schreibt weiterhin in Ihre eigene Datei.
+- Der Menüpunkt ist nur aktiv, wenn zu mindestens einer Person Details eingetragen sind.
 
 ---
 
@@ -419,12 +473,13 @@ Hier legen Sie fest, wo die Namensliste bei neuen Bildern steht und wie sie aufg
 - **Position:** unter dem Bild oder rechts daneben, mit der Breite der seitlichen Liste
 - **Aufbau:** Tabelle oder Fließtext, mit Ausrichtung, Nummerntext und Zeilenumbruch je Reihe; die **Spaltenzahl** der Tabelle
 - **Nummern ohne Namen:** ob sie angezeigt werden, und sonst der Text der **Sammelzeile**
+- **Details zur Person:** was hinter dem Namen steht: nur der Name, die Lebensdaten oder alle Details (siehe [7.1](#71-details-zur-person))
 - **Reihentrenner** und **Reihentext**
 
 Schriftgröße und Farben der Namensliste stellen Sie im Tab *Formatierung* ein. Der Button **„Auf das aktuelle Bild anwenden"** wirkt wie dort.
 
 ![Einstellungen – Tab Namensliste](Pictures/10h_einstellungen_namensliste.png)
-<!-- Zeigt: Namensliste-Tab mit Position, Breite der seitlichen Liste und Aufbau (Darstellung, Ausrichtung, Nummerntext, Spalten, Nummern ohne Namen mit Sammelzeile, Reihentrenner, Reihentext). Screenshot für V2.7 aufgenommen. -->
+<!-- Zeigt: Namensliste-Tab mit Position, Breite der seitlichen Liste und Aufbau (Darstellung, Ausrichtung, Nummerntext, Spalten, Nummern ohne Namen mit Sammelzeile, Details zur Person, Reihentrenner, Reihentext). Screenshot für V3.0 aufgenommen. -->
 
 ### 10.3 Sichtbarkeit
 
@@ -519,6 +574,7 @@ Diese Metadaten enthalten:
 - Beschreibung
 - Bild-ID
 - Namensliste (Nr. / Name)
+- Details zu den Personen, sofern eingetragen (siehe [7.1](#71-details-zur-person)): Geburt und Tod mit Datum und Ort, Zusatz und Kennung. Die CSV-Datei erhält dafür sechs weitere Spalten.
 
 **Anwendungsfall (Weiterverarbeitung):**
 Die Metadaten können in **Excel**, **Datenbanken** oder anderen Anwendungen weiterverarbeitet werden.
@@ -548,7 +604,7 @@ Hinweis:
 
 - Arbeiten Sie das Foto zuerst komplett auf, bevor Sie Namen eintragen: zunächst die **Ausrichtung** (Drehen), danach bei Bedarf den **Reihenmodus** einrichten und die Positionen der Nummern-Label feinjustieren. Reihenmodus und Label-Positionen lassen sich zwar auch später noch ändern, aber es ist effizienter, das vor der Namenszuordnung zu erledigen.
 - Nutzen Sie die **Bild-ID** für Signaturen (Archiv, Albumseite, Quelle).
-- Verwenden Sie kurze, klare Namensformen (z. B. „Anna Müller, geb. 1904“).
+- Verwenden Sie kurze, klare Namensformen und tragen Sie Geburts- und Sterbedaten als Details ein (siehe [7.1](#71-details-zur-person)). So bleibt die Namensliste lesbar, und die Person lässt sich später trotzdem eindeutig zuordnen.
 - Speichern Sie Zwischenschritte als bearbeitbare Datei (PDF), wenn noch Unsicherheiten bei Personen bestehen.
 - Halten Sie den Mauszeiger über eine Nummer, um den zugeordneten Namen als Tooltip zu sehen – so prüfen Sie die Zuordnung schnell, gerade bei Fotos mit vielen Personen.
 
