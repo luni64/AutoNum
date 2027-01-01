@@ -2,3 +2,7 @@
 out/
 *.mp4
 *.mkv
+# Story, texts and material of a single chat video; only chat.ps1 and cut.py are kept
+ki/*
+!ki/chat.ps1
+!ki/cut.py
