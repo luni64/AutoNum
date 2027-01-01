@@ -79,7 +79,7 @@ internal static class PictureRenderer
             g.SmoothingMode = SmoothingMode.AntiAlias;
             foreach (var number in found)
             {
-                drawRing(g, source.LabelCentres[number], source.LabelDiameter);
+                drawRing(g, source.LabelCentres[number], source.LabelDiameter, tight: options.Crop);
             }
         }
 
@@ -152,10 +152,14 @@ internal static class PictureRenderer
         return stream.ToArray();
     }
 
-    private static void drawRing(Graphics g, PointF centre, float diameter)
+    /// <param name="tight">
+    /// A close-up: a thin ring right around the number, so that it does not cover the face next to
+    /// it. In a whole picture the ring is wide and bold, so that it is found among many numbers.
+    /// </param>
+    private static void drawRing(Graphics g, PointF centre, float diameter, bool tight)
     {
-        float radius = diameter * 1.05f;
-        float width = Math.Max(4f, diameter * 0.22f);
+        float radius = diameter * (tight ? 0.64f : 1.05f);
+        float width = Math.Max(4f, diameter * (tight ? 0.09f : 0.22f));
         var bounds = new RectangleF(centre.X - radius, centre.Y - radius, 2 * radius, 2 * radius);
 
         // White halo first so the ring stays visible on dark and on red backgrounds
