@@ -9,7 +9,7 @@
     <ApplicationIcon>autonumber_taskbar.ico</ApplicationIcon>
     <!-- Single source for the app version shown in the window title (MainVM.Title).
          The installer version in installer\setup.iss is still bumped separately at release time. -->
-    <Version>2.6.1</Version>
+    <Version>3.0.0</Version>
     <!-- The title shows the version including a suffix such as "-beta1", but not the commit hash -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- Pin the runtime so builds only contain win-x64 native libraries.

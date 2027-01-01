@@ -247,7 +247,7 @@ Ein Name wird nur zwischen seinen Wörtern umbrochen; die Nummer bleibt immer be
 **Reihentrenner:** Bei der Nummerierungsart *Reihenweise* steht vor jeder Reihe eine Trennzeile, im Fließtext der Reihentext. Bei der *manuellen Nummerierung* wird die Liste nach Nummern unterteilt: Tragen Sie im Formatierungsdialog unter **Trennen nach Nr.** die letzte Nummer jeder Gruppe ein. „7, 16" ergibt zum Beispiel die Gruppen 1–7, 8–16 und ab 17. Ein leeres Feld bedeutet keine Unterteilung. Wechseln Sie von *Reihenweise* zur manuellen Nummerierung, ist das Feld mit den bisherigen Reihen vorbelegt. Den Text der Trennzeilen ändern Sie unter **Reihentext**, z. B. in „Gruppe n:".
 
 ![Formatierungsdialog der Namensliste bei manueller Nummerierung](Pictures/07d_namensliste_manuell.png)
-<!-- Zeigt: Formatierungsdialog der Namensliste bei manueller Nummerierung mit dem Feld "Trennen nach Nr.". Screenshot für V2.7 aufgenommen. -->
+<!-- Zeigt: Formatierungsdialog der Namensliste bei manueller Nummerierung mit dem Feld "Trennen nach Nr." und der Auswahl "Details". Screenshot für V3.0 aufgenommen. -->
 
 **Position der Namensliste:** Standardmäßig steht die Namensliste unter dem Bild. Alternativ lässt sie sich **rechts neben das Bild** setzen – praktisch bei Hochformat-Fotos oder wenn das Ergebnis eher breit als hoch werden soll. Position und Breite der seitlichen Liste (15–100 % der Bildbreite) stellen Sie im Formatierungsdialog der Namensliste für das aktuelle Bild ein; über „Als Standard übernehmen" oder im Reiter *Formatierung* der Einstellungen (siehe [10.1](#101-formatierung)) wird die Wahl zum Standard für neu geöffnete Bilder. Überschrift und Beschreibung erstrecken sich dann über Bild und Liste, die Bild-ID bleibt unter dem Bild. Ist die Liste länger als das Bild hoch ist, wird das Ergebnis entsprechend höher.
 
@@ -858,7 +858,7 @@ Beide Varianten enthalten dieselbe Programmversion – welche Sie wählen, ist r
 
 ### 16.2 Versionshinweis
 
-Dieses Handbuch beschreibt AutoNumber V2.6. Es wird bei Bedarf um weitere Screenshots und Beispiele ergänzt.
+Dieses Handbuch beschreibt AutoNumber V3.0. Es wird bei Bedarf um weitere Screenshots und Beispiele ergänzt.
 
 ---
 

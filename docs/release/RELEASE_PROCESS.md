@@ -1,7 +1,7 @@
 # Release process
 
 Step-by-step process for releasing AutoNumber version X.Y.Z, last executed
-for v2.6.1. Commands are PowerShell from the repo root; `gh` is the GitHub CLI
+for v3.0.0. Commands are PowerShell from the repo root; `gh` is the GitHub CLI
 (on PATH as of v2.4.0: `C:\Program Files\GitHub CLI\gh.exe`, authenticated as `luni64`
 with `repo` scope — the older `D:\apps\githubcli\gh.exe` path is gone).
 
@@ -28,7 +28,7 @@ All user-facing texts are **German**. Sources: the entries collected in
    is not in git).
 4. **Reset `docs/release/NEXT_RELEASE.md`** to the empty skeleton
    (`# Next Release` / `## Features` / `## Bug Fixes`).
-5. **Manual version note** — chapter 15.2 ("Versionshinweis" / "Version Note")
+5. **Manual version note** — chapter 16.2 ("Versionshinweis" / "Version Note")
    in **both** `docs/Manual/index.md` and `docs/Manual/MANUAL_EN.md` names the
    version the manual describes (`Dieses Handbuch beschreibt AutoNumber VX.Y`).
    Bump it to the new X.Y; it was missed in v2.4.0 and still read V2.3 after
@@ -70,6 +70,20 @@ Smoke test: start `publish\AutoNumber.exe`, confirm it stays up, kill it.
 > sufficient for it, no EV needed. Do this at the next release that touches the
 > installer, or immediately on the first complaint. The signing pass belongs
 > **here**, before the ZIP and ISCC steps, so both artifacts get it.
+
+## 3a. Extension for AI assistants
+
+`autonum.exe` (`AutoNumberCli`) is not part of the installer. It has its own version number
+(`AutoNumberCli\AutoNumberCli.csproj` and `AutoNumberCli\mcpb\manifest.json`, kept equal; bump
+both when the server changed since the last release) and is attached to the release as one file:
+
+```powershell
+dotnet test AutoNumberCli.Tests                 # must pass
+pwsh AutoNumberCli\build-mcpb.ps1               # -> artifacts\AutoNumber-MCP-<version>.mcpb
+```
+
+The manual (chapter 12.2) names the file `AutoNumber-MCP-0.9.0.mcpb` "or a newer version" and
+sends users to the releases page, so the file has to be among the release's assets. It is unsigned.
 
 ## 4. Release ZIP (portable version)
 
@@ -156,7 +170,7 @@ phone ready before starting the build, the step cannot run unattended).
 ```powershell
 gh release create vX.Y.Z --repo luni64/AutoNum --draft --target main `
     --title "VX.Y.Z" --notes-file <body.md> `
-    installer\bin\AutoNum-X.Y.Z-Setup.exe AutoNumber_vX_Y_Z.zip
+    installer\bin\AutoNum-X.Y.Z-Setup.exe AutoNumber_vX_Y_Z.zip artifacts\AutoNumber-MCP-<version>.mcpb
 ```
 
 Release body = the WHATS_NEW content plus an *Installation* section naming

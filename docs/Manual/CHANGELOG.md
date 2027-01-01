@@ -2,6 +2,34 @@
 
 Alle wesentlichen Änderungen an AutoNumber werden in dieser Datei dokumentiert. Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/); die Versionen entsprechen den getaggten [GitHub-Releases](https://github.com/luni64/AutoNum/releases).
 
+## V3.0.0 - 2027-01-01
+
+**Neu**
+
+- Details zur Person: Jede Zeile der Namensliste hat am rechten Rand eine kleine Schaltfläche. Sie öffnet „Details zur Person“ mit Geburt und Tod (Datum und Ort), einem Zusatz (zum Beispiel „Sohn des Joseph Müller *1799“) und einer Kennung, etwa der Nummer der Person im Stammbaumprogramm. So bleibt eine Person auch für spätere Generationen eindeutig zu finden. Im Formatierungsdialog der Namensliste wählen Sie unter „Details“, wie viel davon im Bild steht: nur der Name, die Lebensdaten („(1839–1901)“, „(*1839)“, „(†1901)“) oder alle Details. Die Details werden mit dem Bild gespeichert und erscheinen auch in der Namensvorlage und im CSV/JSON-Export.
+- Kopie ohne Details: „Datei → Kopie ohne Details speichern...“ schreibt ein JPG oder PDF zum Weitergeben, das die Namen enthält, aber keine Details, weder sichtbar noch in der Datei verborgen.
+- Namensliste als Fließtext: Im Formatierungsdialog der Namensliste schalten Sie unter „Darstellung“ zwischen Tabelle und Fließtext um („(1) Anna Huber, (2) Josef Maier, …“). Der Fließtext braucht deutlich weniger Platz. Einstellbar sind die Ausrichtung (linksbündig, zentriert, Blocksatz), die Schreibweise der Nummer („Nummerntext“) und ob jede Reihe in einer neuen Zeile beginnt. Der Fließtext erscheint in der Vorschau und im JPG; das PDF zeigt weiterhin die Tabelle.
+- Nummern ohne Namen: Mit dem neuen Schalter „Nummern ohne Namen anzeigen“ lassen sich Nummern ohne Namen aus der Liste weglassen. Auf Wunsch nennt eine Sammelzeile am Ende die weggelassenen Nummern, zum Beispiel „Nicht identifiziert: 1, 7, 9“.
+- Nummern sperren: Ein neuer Schalter (Vorhängeschloss) neben der Nummerierung schützt die Nummern vor versehentlichem Verschieben, Hinzufügen und Löschen. Solange er eingeschaltet ist, verschiebt das Ziehen auf einer Nummer den Bildausschnitt.
+- Ausrichtung für Überschrift und Beschreibung: Beide lassen sich linksbündig, zentriert oder rechtsbündig setzen.
+- KI-Assistent (experimentell): Mit der neuen AutoNumber-Erweiterung kann ein KI-Assistent Ihre nummerierten Bilder lesen und, wenn Sie es erlauben, Namen, Details, Überschrift und Beschreibung eintragen, zum Beispiel aus einer E-Mail oder aus Ihrem Stammbaum. Er zeigt jede Änderung vorher an; der alte Stand bleibt als Sicherung erhalten. Die Erweiterung ist nicht Teil des Installationsprogramms, sondern eine eigene Datei auf der Download-Seite. Das Handbuch beschreibt sie in Kapitel 12, ein Video zeigt eine Sitzung. Erprobt ist sie bisher mit Claude Desktop.
+
+**Geändert**
+
+- Einstellungen: Position und Aufbau der Namensliste stehen jetzt in einem eigenen Reiter „Namensliste“. Der Reiter „Formatierung“ enthält nur noch Größen, Farben und die Ausrichtung von Überschrift und Beschreibung.
+- Im gespeicherten JPG sind die Reihentexte der Namensliste („Reihe 2:“) jetzt fett, wie in der Vorschau.
+- Jedes gespeicherte Bild trägt jetzt eine unsichtbare Kennung des Fotos. Damit lassen sich verschiedene Fassungen desselben Fotos (JPG, PDF, Kopien) als zusammengehörig erkennen. Ältere Dateien erhalten sie beim nächsten Speichern.
+- Handbuch: Die Beispielbilder sind jetzt gemeinfreie historische Fotos mit erfundenen Namen; ein neues Kapitel „Bildnachweis“ nennt die Quellen. Neu ist außerdem der Abschnitt „Alte und beschädigte Fotos“.
+
+**Behoben**
+
+- Die Beschreibung stand in der Vorschau linksbündig, im gespeicherten JPG aber zentriert. Jetzt ist sie auch im JPG linksbündig.
+- Im gespeicherten JPG wurde eine mehrzeilige Beschreibung am Rand des Fotos abgeschnitten, wenn es auch eine Überschrift gab. Jeder Text bekommt jetzt die Höhe, die seine Zeilen brauchen.
+- Dateien aus AutoNumber 2.2 oder älter wurden mit viel zu großen Texten geöffnet (Namensliste, Überschrift, Beschreibung, Bild-ID). Sie öffnen sich jetzt mit den gespeicherten Schriftgrößen.
+- Beim Verschieben aller Nummern mit Strg+Ziehen konnten Nummern über eine Reihengrenze geraten und wurden dann neu nummeriert. Die Reihengrenzen wandern jetzt mit.
+- In der Namensliste wurde eine Zeile ohne Namen bei drei oder vier Spalten doppelt so hoch.
+- In den Einstellungen war die Beschriftung von „Jede Reihe in neuer Zeile“ bei der Standardbreite des Fensters abgeschnitten.
+
 ## V2.6.1 - 2026-12-30
 
 **Behoben**

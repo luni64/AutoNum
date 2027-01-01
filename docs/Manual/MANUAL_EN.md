@@ -832,7 +832,7 @@ Both options contain the same program version – which one you choose is purely
 
 ### 16.2 Version Note
 
-This manual describes AutoNumber V2.6. It will be extended with more screenshots and examples as needed.
+This manual describes AutoNumber V3.0. It will be extended with more screenshots and examples as needed.
 
 ---
 
