@@ -13,7 +13,7 @@ AutoNumber hilft Ihnen dabei,
 - eine passende Namensliste zu pflegen,
 - das Ergebnis als **JPG** oder **bearbeitbares PDF** zu speichern,
 - auf Wunsch viele Bilder in einem Durchgang zu nummerieren,
-- und Ihre nummerierten Bilder mit einem KI-Assistenten auszuwerten und zu ergänzen (siehe [KI-Assistent](KI-ASSISTENT.md)).
+- und Ihre nummerierten Bilder mit einem KI-Assistenten auszuwerten und zu ergänzen (siehe [Kapitel 12](#12-ki-assistent)).
 
 So können Sie Familienfotos, Klassenbilder oder Gruppenaufnahmen schnell aufbereiten.
 
@@ -40,7 +40,7 @@ Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportiere
 ![Hauptfenster – Gesamtansicht](Pictures/02_oberflaeche_gesamt.png)
 <!-- Zeigt: Hauptfenster mit dem Klassenfoto von 1910, Namensliste als Tabelle mit 4 Spalten, Beschriftung der Bedienelemente (Quelle: GUI.svg). Screenshot für V2.7 aufgenommen. -->
 
-*Die Beispielfotos in diesem Handbuch sind historische Aufnahmen aus Wikimedia Commons. Die Namen darin sind frei erfunden (siehe [Kapitel 16](#16-bildnachweis)).*
+*Die Beispielfotos in diesem Handbuch sind historische Aufnahmen aus Wikimedia Commons. Die Namen darin sind frei erfunden (siehe [Kapitel 17](#17-bildnachweis)).*
 
 ---
 
@@ -55,9 +55,7 @@ Das Menü **Datei** enthält alle Aktionen zum Öffnen, Speichern und Exportiere
 
 Die wichtigsten Schritte zeigen auch die [Kurzvideos auf YouTube](https://www.youtube.com/playlist?list=PLUnAHePqKPKk).
 
-[![Video: Vom Foto zur fertigen Namensliste](Pictures/video_schnellstart.png)](https://www.youtube.com/watch?v=fcaSpdGS7Xc)
-
-*Vom Foto zur fertigen Namensliste – Video auf YouTube, 37 Sekunden, ohne Ton.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=fcaSpdGS7Xc) Video auf YouTube: [Vom Foto zur fertigen Namensliste](https://www.youtube.com/watch?v=fcaSpdGS7Xc), 37 Sekunden, ohne Ton.
 
 ---
 
@@ -77,9 +75,7 @@ Die wichtigsten Schritte zeigen auch die [Kurzvideos auf YouTube](https://www.yo
 
 ![Datei-Menü mit Öffnen](Pictures/04_bild_oeffnen.png)
 
-[![Video: Bilder schneller öffnen](Pictures/video_bilder_oeffnen.png)](https://www.youtube.com/watch?v=OuN6Br5BskE)
-
-*Bilder schneller öffnen – Video auf YouTube, 35 Sekunden, ohne Ton.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=OuN6Br5BskE) Video auf YouTube: [Bilder schneller öffnen](https://www.youtube.com/watch?v=OuN6Br5BskE), 35 Sekunden, ohne Ton.
 
 ---
 
@@ -146,13 +142,9 @@ Direkt in der Bildvorschau können Sie die Nummern-Label mit der Maus bearbeiten
 
 So können Sie auch bei schwierigen Fotos (unscharf, seitlich, teilweise verdeckt) schnell eine saubere Nummerierung aufbauen.
 
-[![Video: Nummern setzen, verschieben, gestalten](Pictures/video_nummern_bearbeiten.png)](https://www.youtube.com/watch?v=Op_MwiMH_OE)
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=Op_MwiMH_OE) Video auf YouTube: [Nummern setzen, verschieben, gestalten](https://www.youtube.com/watch?v=Op_MwiMH_OE), 47 Sekunden, ohne Ton.
 
-*Nummern setzen, verschieben, gestalten – Video auf YouTube, 47 Sekunden, ohne Ton.*
-
-[![Video: Drei Arten zu nummerieren](Pictures/video_nummerierungsarten.png)](https://www.youtube.com/watch?v=64ivAXk8Yzs)
-
-*Drei Arten zu nummerieren – Video auf YouTube, 42 Sekunden, ohne Ton.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=64ivAXk8Yzs) Video auf YouTube: [Drei Arten zu nummerieren](https://www.youtube.com/watch?v=64ivAXk8Yzs), 42 Sekunden, ohne Ton.
 
 ### 6.3 Reihenmodus
 
@@ -187,9 +179,7 @@ Wenn Sie das Bild gar nicht in Reihen aufteilen möchten, wählen Sie die Nummer
 3. Bei Bedarf Reihenmodus nutzen, um die Zählreihenfolge reihenweise zu korrigieren
 4. Namen in der Liste eintragen
 
-[![Video: Reihen erkennen und anpassen](Pictures/video_reihen.png)](https://www.youtube.com/watch?v=iWV1IP_z9Tg)
-
-*Reihen erkennen und anpassen – Video auf YouTube, 38 Sekunden, ohne Ton.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=iWV1IP_z9Tg) Video auf YouTube: [Reihen erkennen und anpassen](https://www.youtube.com/watch?v=iWV1IP_z9Tg), 38 Sekunden, ohne Ton.
 
 ### 6.4 Formatieren
 
@@ -264,9 +254,7 @@ Ein Name wird nur zwischen seinen Wörtern umbrochen; die Nummer bleibt immer be
 ![Namensliste rechts neben dem Bild](Pictures/07b_namensliste_seitlich.jpg)
 <!-- Zeigt: gespeichertes JPG eines nummerierten Gruppenfotos mit der Namensliste (mit Reihentrennern) rechts daneben. Für V2.7 erstellt. -->
 
-[![Video: Die Namensliste gestalten](Pictures/video_namensliste.png)](https://www.youtube.com/watch?v=JWMS7Up6q1w)
-
-*Die Namensliste gestalten – Video auf YouTube, 45 Sekunden, ohne Ton.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=JWMS7Up6q1w) Video auf YouTube: [Die Namensliste gestalten](https://www.youtube.com/watch?v=JWMS7Up6q1w), 45 Sekunden, ohne Ton.
 
 ### 7.1 Details zur Person
 
@@ -307,7 +295,7 @@ In der Namensliste stehen die Details klein unter dem Namen. Der Button ist farb
 *Gespeichertes JPG mit der Auswahl „Lebensdaten“.*
 <!-- Zeigt: gespeichertes JPG des Familienfotos im Garten, Namensliste rechts neben dem Bild, bei sechs Personen mit Lebensdaten. Für V3.0 erstellt. -->
 
-Die Details werden mit dem Bild gespeichert (JPG und PDF) und stehen beim erneuten Öffnen wieder zur Verfügung. Sie erscheinen auch in der Namensvorlage (siehe [9.7](#97-namensvorlage-für-andere)) und im CSV/JSON-Export (siehe [Kapitel 11](#11-csvjson-metadaten-export)). Wenn Sie ein Bild ohne die Details weitergeben möchten, speichern Sie eine Kopie ohne Details (siehe [9.8](#98-kopie-ohne-details-speichern)). Details lassen sich auch von einem KI-Assistenten eintragen, etwa aus Ihrem Stammbaum (siehe [KI-Assistent](KI-ASSISTENT.md)).
+Die Details werden mit dem Bild gespeichert (JPG und PDF) und stehen beim erneuten Öffnen wieder zur Verfügung. Sie erscheinen auch in der Namensvorlage (siehe [9.7](#97-namensvorlage-für-andere)) und im CSV/JSON-Export (siehe [Kapitel 11](#11-csvjson-metadaten-export)). Wenn Sie ein Bild ohne die Details weitergeben möchten, speichern Sie eine Kopie ohne Details (siehe [9.8](#98-kopie-ohne-details-speichern)). Details lassen sich auch von einem KI-Assistenten eintragen, etwa aus Ihrem Stammbaum (siehe [Kapitel 12](#12-ki-assistent)).
 
 ---
 
@@ -363,9 +351,7 @@ In den Einstellungen (Tab **Export**) können Sie zusätzlich ein Suffix festleg
 - Layout, Sichtbarkeit der Elemente, Schriftgrößen und Namenszuordnung werden dabei wiederhergestellt.
 - Da es sich nicht mehr um das Originalfoto handelt, ist **Speichern** danach sofort verfügbar.
 
-[![Video: Speichern und später weiterbearbeiten](Pictures/video_weiterbearbeiten.png)](https://www.youtube.com/watch?v=sYOpCIm5LBI)
-
-*Speichern und später weiterbearbeiten – Video auf YouTube, 33 Sekunden, ohne Ton.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=sYOpCIm5LBI) Video auf YouTube: [Speichern und später weiterbearbeiten](https://www.youtube.com/watch?v=sYOpCIm5LBI), 33 Sekunden, ohne Ton.
 
 ### 9.6 Mehrere Bilder nummerieren
 
@@ -398,9 +384,7 @@ Die Liste zeigt zu jedem Bild das Ergebnis. Ein Doppelklick öffnet das Bild in 
 - CSV- und JSON-Dateien werden hier nicht erstellt. Sie entstehen wie gewohnt, wenn Sie ein Bild mit seinen Namen speichern (siehe [Kapitel 11](#11-csvjson-metadaten-export)).
 - Mit **Abbrechen** wird nur das laufende Bild noch fertiggestellt. Bis dahin einzeln gespeicherte Bilder bleiben erhalten, eine ZIP-Datei wird nicht erstellt.
 
-[![Video: Viele Bilder auf einmal nummerieren](Pictures/video_mehrere_bilder.png)](https://www.youtube.com/watch?v=FFLpG0M2FVI)
-
-*Viele Bilder auf einmal nummerieren – Video auf YouTube, 51 Sekunden, ohne Ton.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=FFLpG0M2FVI) Video auf YouTube: [Viele Bilder auf einmal nummerieren](https://www.youtube.com/watch?v=FFLpG0M2FVI), 51 Sekunden, ohne Ton.
 
 ### 9.7 Namensvorlage für andere
 
@@ -421,9 +405,7 @@ Titel, Beschreibung, Bild-ID und Reihentrenner werden übernommen, sofern vorhan
 *Die Namensvorlage als Word-Dokument.*
 <!-- Zeigt: erste Seite der Word-Namensvorlage zum Klassenfoto von 1910; nur drei Namen sind schon eingetragen, der Rest ist leer. Für V2.7 erstellt. -->
 
-[![Video: Namensvorlage: andere tragen die Namen ein](Pictures/video_namensvorlage.png)](https://www.youtube.com/watch?v=tyo82w1ym4A)
-
-*Namensvorlage: andere tragen die Namen ein – Video auf YouTube, 31 Sekunden, ohne Ton.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=tyo82w1ym4A) Video auf YouTube: [Namensvorlage: andere tragen die Namen ein](https://www.youtube.com/watch?v=tyo82w1ym4A), 31 Sekunden, ohne Ton.
 
 ### 9.8 Kopie ohne Details speichern
 
@@ -600,7 +582,226 @@ Hinweis:
 
 ---
 
-## 12. Tipps für die Ahnenforschung
+## 12. KI-Assistent
+
+Mit der AutoNumber-Erweiterung kann ein KI-Assistent (ein Chat-Programm wie Claude Desktop oder ein anderes, das den Standard MCP unterstützt) Ihre nummerierten Bilder lesen und, wenn Sie es erlauben, ergänzen. Sie schreiben in normaler Sprache, was Sie möchten, zum Beispiel:
+
+> Auf welchen Bildern ist Anna Bakke zu sehen? Zeig sie mir mit markierter Nummer.
+
+> Meine Cousine hat mir die Namen zu diesem Foto geschickt. Trag sie bitte ein.
+
+Der Assistent arbeitet mit den Dateien, die Sie mit AutoNumber gespeichert haben (JPG und PDF). AutoNumber selbst muss dazu nicht geöffnet sein.
+
+*Diese Funktion ist neu und wird noch erprobt. Die Beispielnamen in diesem Kapitel sind frei erfunden.*
+
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=LfLcLpZbel0) Video auf YouTube: [Bilder beschriften mit dem KI-Assistenten](https://www.youtube.com/watch?v=LfLcLpZbel0), 4 Minuten, ohne Ton. Es zeigt die Bildschirmaufnahme einer echten Sitzung: Namen aus einer E-Mail eintragen, mit dem Stammbaum abgleichen, eine Person auf mehreren Bildern suchen.
+
+### 12.1 Was der Assistent kann
+
+| Aufgabe | Beispiel |
+|---|---|
+| **Bilder auflisten** | Alle nummerierten Bilder eines Ordners mit Titel, Beschreibung, Nummern, Reihen, Namen und Details |
+| **Personen suchen** | Eine Person über Namen, Ort, Datum oder Kennung in allen Bildern finden; Umlaute, Groß- und Kleinschreibung und die Reihenfolge der Wörter spielen keine Rolle |
+| **Bilder zeigen** | Ein Bild im Chat anzeigen, auf Wunsch mit rot markierten Nummern oder als Ausschnitt um eine Person |
+| **Namen eintragen** | Namen zu Nummern eintragen, ändern oder entfernen |
+| **Details eintragen** | Geburt und Tod (Datum und Ort), Zusatz und Kennung einer Person eintragen (siehe [Abschnitt 7.1](#71-details-zur-person)) |
+| **Titel und Beschreibung ändern** | Überschrift und Beschreibung eines Bildes setzen |
+| **Änderung rückgängig machen** | Den Stand vor einer Änderung zurückholen |
+
+Alles Weitere erledigt der Assistent selbst: Schreibweisen abgleichen, Tabellen erstellen, eine E-Mail auswerten, Ihren Stammbaum durchsuchen. Die Erweiterung liefert ihm dafür die Daten aus den Bildern und speichert die Änderungen so, wie AutoNumber es tun würde: Die Namensliste im Bild wird neu gezeichnet, und die Datei lässt sich danach wie gewohnt in AutoNumber öffnen.
+
+**Was der Assistent nicht kann:**
+
+- Fotos nummerieren, Nummern verschieben oder löschen
+- Schriften, Farben, Position der Namensliste oder andere Einstellungen ändern
+- Dateien außerhalb der von Ihnen gewählten Bilderordner lesen
+
+Dafür verwenden Sie wie bisher AutoNumber.
+
+### 12.2 Einrichten
+
+Die Erweiterung ist ein sogenannter **MCP-Server**: ein kleines Programm auf Ihrem PC, über das ein Chat-Programm auf Ihre Bilder zugreift. MCP ist ein offener Standard, den viele Chat-Programme unterstützen. Die Erweiterung ist daher nicht an einen bestimmten Anbieter gebunden; erprobt ist sie bisher mit Claude Desktop.
+
+Sie brauchen:
+
+- einen Windows-PC, auf dem AutoNumber läuft,
+- ein Chat-Programm, das **auf dem PC installiert** ist und **lokale** MCP-Server starten kann. Ein Assistent, der nur im Browser läuft, erreicht die Dateien auf Ihrem PC nicht,
+- die Datei `AutoNumber.mcpb` von der [Releases-Seite](https://github.com/luni64/AutoNum/releases/latest).
+
+Wie eine Erweiterung eingebunden wird, ist von Programm zu Programm verschieden und ändert sich häufig. Fragen Sie deshalb am besten Ihren Assistenten selbst, zum Beispiel:
+
+> Ich möchte den lokalen MCP-Server aus der Datei AutoNumber.mcpb in diesem Programm einrichten. Wie geht das Schritt für Schritt?
+
+Die Programme verwenden dafür unterschiedliche Wörter: Erweiterung, Connector, Plugin, Tool oder MCP-Server. Manche öffnen die Datei mit einem Doppelklick, bei anderen tragen Sie das enthaltene Programm `autonum.exe` von Hand ein; die Angaben dazu stehen in der [README-Datei auf GitHub](https://github.com/luni64/AutoNum/blob/main/AutoNumberCli/README.md).
+
+Zwei Dinge legen Sie beim Einrichten fest:
+
+- **Bilderordner:** die Ordner, in denen Ihre nummerierten Bilder liegen. Unterordner gehören dazu; außerhalb liest die Erweiterung nichts.
+- **Änderungen erlauben:** Lassen Sie das zunächst ausgeschaltet. Der Assistent kann dann nur lesen.
+
+Beides können Sie später in den Einstellungen der Erweiterung ändern.
+
+### 12.3 Datenschutz
+
+- Die Erweiterung läuft auf Ihrem PC und liest nur in den Bilderordnern, die Sie gewählt haben.
+- Was der Assistent liest oder anzeigt (Namen, Details, Titel, Bilder), wird Teil des Chats und damit **an den Anbieter des KI-Assistenten übertragen**. Wählen Sie die Bilderordner entsprechend aus.
+- AutoNumber selbst schickt weiterhin keine Daten ins Internet.
+
+### 12.4 Änderungen: erst ansehen, dann zustimmen
+
+Solange **Änderungen erlauben** ausgeschaltet ist, kann der Assistent nichts verändern. Eingeschaltet gilt:
+
+1. **Vorschau:** Der Assistent zeigt Ihnen zuerst, was sich ändern würde, mit altem und neuem Text. Dabei wird nichts geschrieben.
+2. **Zustimmung:** Erst wenn Sie zustimmen, schreibt er die Datei.
+3. **Sicherung:** Vor jeder Änderung wird die Datei in den Unterordner `AutoNumber-Sicherung` neben dem Bild kopiert, mit Datum und Uhrzeit im Namen.
+4. **Rückgängig:** Sie können den Assistenten jederzeit bitten, eine Änderung zurückzunehmen.
+
+Außerdem:
+
+- Ein Bild, das gerade in AutoNumber geöffnet ist, ändert der Assistent nicht. Schließen Sie es dort zuerst.
+- Ein JPG wird bei jedem Speichern neu komprimiert. Geben Sie dem Assistenten deshalb möglichst alle Änderungen zu einem Bild auf einmal.
+- JPG und PDF desselben Fotos sind zwei Dateien. Eine Änderung an der einen ändert die andere nicht.
+- Wie viel von den Details im Bild steht (nur der Name, die Lebensdaten oder alles), bleibt so, wie Sie es in AutoNumber eingestellt haben. Der Assistent sagt Ihnen, wenn Details gespeichert, aber im Bild nicht zu sehen sind.
+
+### 12.5 Beispiele
+
+Die folgenden Anfragen sind nur Beispiele und sollen zeigen, was möglich ist. Sie brauchen keine bestimmte Formulierung: Schreiben Sie dem Assistenten in Ihren eigenen Worten, was Sie möchten. Auch die Ordner- und Dateinamen sind Beispiele. Mit „meine Bilder“ sind die eingestellten Bilderordner gemeint; Sie können auch einen Unterordner nennen, etwa „im Ordner Bakke“.
+
+#### 12.5.1 Überblick gewinnen
+
+> Welche nummerierten Bilder gibt es in meinen Bilderordnern? Gib mir eine Liste mit Titel, Zahl der Personen und wie viele davon einen Namen haben.
+
+> Auf welchen Bildern fehlen noch Namen? Fang mit denen an, bei denen am wenigsten fehlt.
+
+> Erstelle eine Excel-Tabelle aller Personen auf meinen Bildern mit den Spalten Bild, Datei, Nummer, Reihe, Name, Geburtsjahr und Sterbejahr.
+
+> Gibt es Fotos, die doppelt vorhanden sind, zum Beispiel als JPG und als PDF? Unterscheiden sich die Namen in den beiden Fassungen?
+
+#### 12.5.2 Personen finden
+
+> Auf welchen Bildern ist Anna Bakke zu sehen? Zeig mir jedes Bild mit markierter Nummer.
+
+> Zeig mir Ole Haugen auf dem Bild „Familie im Garten“ als Ausschnitt.
+
+> Wer steht auf dem Bild „Familie im Garten“ in der zweiten Reihe?
+
+> Wer auf meinen Bildern ist in Sogndal geboren?
+
+> Auf welchen Bildern sind Anna Bakke und Lars Bakke gemeinsam zu sehen?
+
+> Gibt es Personen, die auf verschiedenen Bildern unterschiedlich geschrieben sind, zum Beispiel einmal mit und einmal ohne Geburtsnamen?
+
+> Auf meinen Bildern gibt es zwei Personen namens Ole Haugen. Woran kann ich sie unterscheiden?
+
+#### 12.5.3 Namen eintragen
+
+> Trag im Bild „Familie im Garten“ bei Nummer 4 „Kari Moen, geb. Lien“ ein.
+
+> Nummer 7 heißt nicht Lars, sondern Lasse Bakke. Bitte korrigieren.
+
+> Bei Nummer 12 bin ich mir nicht mehr sicher. Nimm den Namen wieder heraus.
+
+Die Namen aus einer E-Mail oder einer ausgefüllten Namensvorlage (siehe [Abschnitt 9.7](#97-namensvorlage-für-andere)) übernimmt der Assistent, wenn Sie den Text in den Chat kopieren oder die Datei anhängen:
+
+> Meine Cousine hat mir zu dem Bild „Familie im Garten“ geschrieben:
+>
+> „Hallo, ich habe mir das Foto angesehen. Die 4 ist Tante Kari, die 9 müsste Sigrid Dahl sein, und der Mann mit dem Bart, die 18, ist Großvater Ole. Die 20 ist vermutlich Knut als kleiner Junge, sicher bin ich nicht.“
+>
+> Trag bitte die Namen ein. Unsichere Angaben kennzeichne mit einem Fragezeichen.
+
+Auch der Abgleich zweier Fassungen funktioniert, bei denen die Nummern nicht übereinstimmen:
+
+> Ich habe das Foto „Schulklasse“ neu nummeriert, die Datei heißt Schulklasse_neu_num.jpg. Die Namen stehen noch in der alten Datei Schulklasse_num.jpg, dort aber mit anderen Nummern. Übertrage die Namen anhand der Positionen der Personen in die neue Datei und zeig mir vorher die Zuordnung.
+
+#### 12.5.4 Details ergänzen
+
+> Trag bei Nummer 3 im Bild „Familie im Garten“ ein: geboren am 2.3.1887 in Sogndal, gestorben 1961 in Bergen, Schwester von Lars Bakke.
+
+> Ich hänge einen Auszug aus meinem Stammbaum an (GEDCOM-Datei). Ergänze bei den Personen auf dem Bild „Familie im Garten“ Geburts- und Sterbedaten und die Kennung aus dem Stammbaum. Frag nach, wenn mehrere Personen in Frage kommen, und trag nichts ein, was nicht im Stammbaum steht.
+
+> Bei welchen Personen auf meinen Bildern fehlt noch ein Geburtsdatum?
+
+> Prüfe die Lebensdaten auf dem Bild „Familie im Garten“: Passt das Alter der Personen zum Aufnahmejahr um 1910?
+
+> Das Sterbedatum von Nummer 7 ist unsicher. Ändere es in „vor 1930“.
+
+#### 12.5.5 Titel und Beschreibung
+
+> Schlag mir für das Bild „Familie im Garten“ eine Überschrift und eine kurze Beschreibung vor: Anlass, Ort, ungefähres Jahr und wer zu sehen ist. Trag sie erst ein, wenn ich einverstanden bin.
+
+> Ergänze in der Beschreibung des Bildes, dass das Foto aus dem Nachlass von Ingrid Haugen stammt.
+
+#### 12.5.6 Weitergeben und nachfragen
+
+> Was ist auf dem Bild „Familie im Garten“ noch offen? Stell mir die Fragen zusammen, die ich meiner Tante beim nächsten Besuch stellen sollte.
+
+> Erstelle eine Liste aller Bilder, auf denen Ole Haugen zu sehen ist, mit Titel und Nummer, zum Einfügen in meine Familienchronik.
+
+#### 12.5.7 Rückgängig machen
+
+> Mach die letzte Änderung am Bild „Familie im Garten“ rückgängig.
+
+> Welche früheren Stände gibt es von dem Bild „Familie im Garten“?
+
+#### 12.5.8 Fertige Vorlagen
+
+Die Erweiterung bringt drei fertige Anfragen mit, die Sie nur noch abschicken müssen. Wo sie zu finden sind, hängt vom Chat-Programm ab, meist in einem Menü am Eingabefeld:
+
+- **Namensliste als Tabelle:** alle Personen eines Ordners als Excel-Tabelle
+- **Wer ist noch unbekannt?:** je Bild die Nummern ohne Namen
+- **Person auf den Bildern suchen:** eine Person suchen und in den Bildern zeigen
+
+### 12.6 So läuft eine Änderung ab
+
+Ein Beispiel mit der E-Mail aus 5.3. Der Wortlaut des Assistenten ist von Fall zu Fall verschieden.
+
+**Sie:** Meine Cousine hat mir zu dem Bild „Familie im Garten“ geschrieben: „Die 4 ist Tante Kari, die 9 müsste Sigrid Dahl sein, und der Mann mit dem Bart, die 18, ist Großvater Ole.“ Trag bitte die Namen ein.
+
+**Assistent:** Ich habe das Bild gefunden: Familie_im_Garten_num.jpg, 24 Personen. Ich würde Folgendes eintragen:
+
+| Nr. | bisher | neu |
+|---|---|---|
+| 4 | (leer) | Kari Moen |
+| 9 | (leer) | Sigrid Dahl |
+| 18 | (leer) | Ole Haugen |
+
+Bei Nummer 4 und 18 nennt die E-Mail nur den Vornamen. Auf dem Bild stehen bereits „Johan Moen“ und „Olav Haugen“; ich habe die Familiennamen deshalb als Moen und Haugen angenommen. Stimmt das, und soll ich die Namen eintragen?
+
+**Sie:** Ja, das stimmt. Bitte eintragen.
+
+**Assistent:** Erledigt. Die Namensliste im Bild ist neu gezeichnet. Der Stand von vorher liegt im Ordner AutoNumber-Sicherung; sagen Sie Bescheid, wenn ich die Änderung zurücknehmen soll.
+
+### 12.7 Tipps
+
+- **Sagen Sie, woher die Angaben stammen.** Der Assistent soll nur eintragen, was Sie ihm geben oder was in Ihren Unterlagen steht, und nichts erraten. Bitten Sie ihn im Zweifel ausdrücklich, bei Unklarheiten nachzufragen.
+- **Lesen Sie die Vorschau.** Sie zeigt jeden alten und neuen Text. Das ist der Moment, in dem sich ein Irrtum am leichtesten korrigieren lässt.
+- **Unsichere Angaben kennzeichnen.** Daten sind freier Text: „um 1854“, „vor 1860“ oder ein Fragezeichen hinter einem Namen bleiben so stehen, wie sie eingetragen werden.
+- **Gleiche Namen:** Mutter und Tochter oder Vater und Sohn heißen oft gleich. Ein Treffer bei der Suche ist eine Übereinstimmung des Namens, kein Beweis, dass es dieselbe Person ist. Details und die Kennung aus dem Stammbaumprogramm helfen bei der Unterscheidung.
+- **Ein Bild nach dem anderen.** Bei vielen Änderungen behalten Sie so den Überblick über die Vorschau.
+
+### 12.8 Wenn etwas nicht klappt
+
+**Der Assistent findet keine Bilder.**
+Prüfen Sie die Bilderordner in den Einstellungen der Erweiterung. Gefunden werden nur JPG- und PDF-Dateien, die mit AutoNumber gespeichert wurden; ein Foto ohne Nummern muss zuerst in AutoNumber nummeriert werden.
+
+**Der Assistent meldet, dass Änderungen ausgeschaltet sind.**
+Schalten Sie in den Einstellungen der Erweiterung **Änderungen erlauben** ein.
+
+**Der Assistent meldet, dass die Datei in AutoNumber geöffnet ist.**
+Schließen Sie das Bild in AutoNumber und bitten Sie den Assistenten, es noch einmal zu versuchen.
+
+**Die eingetragenen Namen oder Details sind im Bild nicht zu sehen.**
+Die Namensliste ist für dieses Bild ausgeblendet, oder unter **Details** ist „Nur Name“ oder „Lebensdaten“ gewählt. Die Angaben sind gespeichert; ändern Sie die Anzeige in AutoNumber (siehe [Kapitel 7](#7-namensliste)).
+
+**Ein sehr altes Bild lässt sich nicht ändern oder anzeigen.**
+Dateien aus sehr frühen AutoNumber-Versionen enthalten das Originalfoto nicht. Öffnen Sie eine solche Datei einmal in AutoNumber und speichern Sie sie neu.
+
+**Eine Änderung war falsch.**
+Bitten Sie den Assistenten, sie rückgängig zu machen. Die früheren Stände liegen außerdem als normale Dateien im Unterordner `AutoNumber-Sicherung`.
+
+---
+
+## 13. Tipps für die Ahnenforschung
 
 - Arbeiten Sie das Foto zuerst komplett auf, bevor Sie Namen eintragen: zunächst die **Ausrichtung** (Drehen), danach bei Bedarf den **Reihenmodus** einrichten und die Positionen der Nummern-Label feinjustieren. Reihenmodus und Label-Positionen lassen sich zwar auch später noch ändern, aber es ist effizienter, das vor der Namenszuordnung zu erledigen.
 - Nutzen Sie die **Bild-ID** für Signaturen (Archiv, Albumseite, Quelle).
@@ -610,7 +811,7 @@ Hinweis:
 
 ---
 
-## 13. Häufige Fragen (FAQ)
+## 14. Häufige Fragen (FAQ)
 
 **Gesichter wurden nicht erkannt – was tun?**
 - Prüfen Sie Ausrichtung und Bildqualität.
@@ -629,7 +830,7 @@ Hinweis:
 
 ---
 
-## 14. Installation
+## 15. Installation
 
 AutoNumber steht auf der [GitHub-Releases-Seite](https://github.com/luni64/AutoNum/releases) zum Download bereit. Dort finden Sie zu jeder Version zwei Download-Möglichkeiten:
 
@@ -640,9 +841,9 @@ Beide Varianten enthalten dieselbe Programmversion – welche Sie wählen, ist r
 
 ---
 
-## 15. Anhang
+## 16. Anhang
 
-### 15.1 Tastatur- und Maus-Kurzreferenz
+### 16.1 Tastatur- und Maus-Kurzreferenz
 
 | Aktion | Bedienung |
 |---|---|
@@ -655,13 +856,13 @@ Beide Varianten enthalten dieselbe Programmversion – welche Sie wählen, ist r
 | Reihengrenze kippen | Ziehen an einem Endpunkt |
 | Speichern | Strg+S |
 
-### 15.2 Versionshinweis
+### 16.2 Versionshinweis
 
 Dieses Handbuch beschreibt AutoNumber V2.6. Es wird bei Bedarf um weitere Screenshots und Beispiele ergänzt.
 
 ---
 
-## 16. Bildnachweis
+## 17. Bildnachweis
 
 Die Beispielfotos in diesem Handbuch sind historische Aufnahmen aus Wikimedia Commons. Sie sind gemeinfrei, weil der Fotograf vor mehr als 70 Jahren gestorben ist oder die Aufnahme anonym vor über 100 Jahren entstand; für das Titelbild sind laut dem besitzenden Archiv keine urheberrechtlichen Beschränkungen bekannt. Für das Handbuch wurden sie mit AutoNumber bearbeitet: Nummern, Namen und Texte wurden ergänzt, einige Bilder sind beschnitten.
 

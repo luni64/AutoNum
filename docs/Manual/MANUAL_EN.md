@@ -14,7 +14,7 @@ AutoNumber helps you
 - place numbers manually directly on the image,
 - maintain a matching name list,
 - save the result as a **JPG** or an **editable PDF**,
-- and evaluate and complete your numbered images with an AI assistant (see [AI Assistant](AI_ASSISTANT_EN.md)).
+- and evaluate and complete your numbered images with an AI assistant (see [Chapter 12](#12-ai-assistant)).
 
 This lets you quickly prepare family photos, class pictures, or group shots for your genealogy work.
 
@@ -40,7 +40,7 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 
 ![Main window – overview](Pictures/02_oberflaeche_gesamt.png)
 
-*The example photos in this manual are historical photographs from Wikimedia Commons. The names shown in them are fictitious (see [Chapter 16](#16-image-credits)).*
+*The example photos in this manual are historical photographs from Wikimedia Commons. The names shown in them are fictitious (see [Chapter 17](#17-image-credits)).*
 
 ---
 
@@ -55,9 +55,7 @@ The **File** menu holds all actions for opening, saving, and exporting (see [Cha
 
 The most important steps are also shown in [short videos on YouTube](https://www.youtube.com/playlist?list=PLUnAHePqKPKk).
 
-[![Video: From the photo to the finished name list](Pictures/video_schnellstart.png)](https://www.youtube.com/watch?v=fcaSpdGS7Xc)
-
-*From the photo to the finished name list – video on YouTube, 37 seconds, German captions, no sound.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=fcaSpdGS7Xc) Video on YouTube: [From the photo to the finished name list](https://www.youtube.com/watch?v=fcaSpdGS7Xc), 37 seconds, German captions, no sound.
 
 ---
 
@@ -77,9 +75,7 @@ The most important steps are also shown in [short videos on YouTube](https://www
 
 ![File menu with Open](Pictures/04_bild_oeffnen.png)
 
-[![Video: Opening images faster](Pictures/video_bilder_oeffnen.png)](https://www.youtube.com/watch?v=OuN6Br5BskE)
-
-*Opening images faster – video on YouTube, 35 seconds, German captions, no sound.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=OuN6Br5BskE) Video on YouTube: [Opening images faster](https://www.youtube.com/watch?v=OuN6Br5BskE), 35 seconds, German captions, no sound.
 
 ---
 
@@ -144,13 +140,9 @@ You can edit number labels directly in the image preview with the mouse:
 
 This lets you build a clean numbering even on difficult photos (blurry, angled, partially obscured) quickly.
 
-[![Video: Adding, moving, and formatting numbers](Pictures/video_nummern_bearbeiten.png)](https://www.youtube.com/watch?v=Op_MwiMH_OE)
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=Op_MwiMH_OE) Video on YouTube: [Adding, moving, and formatting numbers](https://www.youtube.com/watch?v=Op_MwiMH_OE), 47 seconds, German captions, no sound.
 
-*Adding, moving, and formatting numbers – video on YouTube, 47 seconds, German captions, no sound.*
-
-[![Video: Three ways of numbering](Pictures/video_nummerierungsarten.png)](https://www.youtube.com/watch?v=64ivAXk8Yzs)
-
-*Three ways of numbering – video on YouTube, 42 seconds, German captions, no sound.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=64ivAXk8Yzs) Video on YouTube: [Three ways of numbering](https://www.youtube.com/watch?v=64ivAXk8Yzs), 42 seconds, German captions, no sound.
 
 ### 6.3 Row Mode
 
@@ -184,9 +176,7 @@ If you don't want to split the image into rows at all, choose the numbering type
 3. Use row mode if needed to correct the counting order by row
 4. Enter names in the list
 
-[![Video: Detecting and adjusting rows](Pictures/video_reihen.png)](https://www.youtube.com/watch?v=iWV1IP_z9Tg)
-
-*Detecting and adjusting rows – video on YouTube, 38 seconds, German captions, no sound.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=iWV1IP_z9Tg) Video on YouTube: [Detecting and adjusting rows](https://www.youtube.com/watch?v=iWV1IP_z9Tg), 38 seconds, German captions, no sound.
 
 ### 6.4 Formatting
 
@@ -256,9 +246,7 @@ A name only breaks between its words; the number always stays with the first wor
 
 ![Name list to the right of the image](Pictures/07b_namensliste_seitlich.jpg)
 
-[![Video: Formatting the name list](Pictures/video_namensliste.png)](https://www.youtube.com/watch?v=JWMS7Up6q1w)
-
-*Formatting the name list – video on YouTube, 45 seconds, German captions, no sound.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=JWMS7Up6q1w) Video on YouTube: [Formatting the name list](https://www.youtube.com/watch?v=JWMS7Up6q1w), 45 seconds, German captions, no sound.
 
 ### 7.1 Person Details
 
@@ -296,7 +284,7 @@ In the name list the details appear in small print below the name. The button is
 
 *Saved JPG with the choice "Lebensdaten".*
 
-The details are saved with the image (JPG and PDF) and are available again when you reopen it. They also appear in the name template (see [9.7](#97-name-template-for-others)) and in the CSV/JSON export (see [Chapter 11](#11-csvjson-metadata-export)). To pass on an image without the details, save a copy without details (see [9.8](#98-saving-a-copy-without-details)). Details can also be entered by an AI assistant, for example from your family tree (see [AI Assistant](AI_ASSISTANT_EN.md)).
+The details are saved with the image (JPG and PDF) and are available again when you reopen it. They also appear in the name template (see [9.7](#97-name-template-for-others)) and in the CSV/JSON export (see [Chapter 11](#11-csvjson-metadata-export)). To pass on an image without the details, save a copy without details (see [9.8](#98-saving-a-copy-without-details)). Details can also be entered by an AI assistant, for example from your family tree (see [Chapter 12](#12-ai-assistant)).
 
 ---
 
@@ -350,9 +338,7 @@ In Settings (tab **Export**) you can additionally set a suffix that AutoNumber a
 - Layout, element visibility, font sizes, and name assignments are restored.
 - Since it's no longer the original photo, **Save** is available immediately afterward.
 
-[![Video: Saving and editing again later](Pictures/video_weiterbearbeiten.png)](https://www.youtube.com/watch?v=sYOpCIm5LBI)
-
-*Saving and editing again later – video on YouTube, 33 seconds, German captions, no sound.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=sYOpCIm5LBI) Video on YouTube: [Saving and editing again later](https://www.youtube.com/watch?v=sYOpCIm5LBI), 33 seconds, German captions, no sound.
 
 ### 9.6 Numbering Several Images
 
@@ -384,9 +370,7 @@ The list shows the result for each image. Double-click a line to open the image 
 - No CSV or JSON files are created here. They are created as usual when you save an image with its names (see [Chapter 11](#11-csvjson-metadata-export)).
 - **Cancel** ("Abbrechen") only finishes the current image. Images saved individually up to then are kept, no ZIP file is created.
 
-[![Video: Numbering many images at once](Pictures/video_mehrere_bilder.png)](https://www.youtube.com/watch?v=FFLpG0M2FVI)
-
-*Numbering many images at once – video on YouTube, 51 seconds, German captions, no sound.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=FFLpG0M2FVI) Video on YouTube: [Numbering many images at once](https://www.youtube.com/watch?v=FFLpG0M2FVI), 51 seconds, German captions, no sound.
 
 ### 9.7 Name Template for Others
 
@@ -406,9 +390,7 @@ Title, description, image ID and row dividers are included if present. The names
 
 *The name template as a Word document.*
 
-[![Video: Name template: others enter the names](Pictures/video_namensvorlage.png)](https://www.youtube.com/watch?v=tyo82w1ym4A)
-
-*Name template: others enter the names – video on YouTube, 31 seconds, German captions, no sound.*
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=tyo82w1ym4A) Video on YouTube: [Name template: others enter the names](https://www.youtube.com/watch?v=tyo82w1ym4A), 31 seconds, German captions, no sound.
 
 ### 9.8 Saving a Copy Without Details
 
@@ -574,7 +556,226 @@ Note:
 
 ---
 
-## 12. Tips for Genealogy Research
+## 12. AI Assistant
+
+With the AutoNumber extension an AI assistant (a chat program such as Claude Desktop or another one that supports the MCP standard) can read your numbered images and, if you allow it, add to them. You write in plain language what you want, for example:
+
+> Which pictures show Anna Bakke? Show them to me with her number marked.
+
+> My cousin sent me the names for this photo. Please enter them.
+
+The assistant works with the files you saved with AutoNumber (JPG and PDF). AutoNumber itself does not have to be open.
+
+*This feature is new and still being tried out. The example names in this chapter are invented. The extension's settings and the texts in the images are German, as in the app.*
+
+[![Video](Pictures/video.svg)](https://www.youtube.com/watch?v=LfLcLpZbel0) Video on YouTube: [Labelling pictures with the AI assistant](https://www.youtube.com/watch?v=LfLcLpZbel0), 4 minutes, German, no sound. It shows the screen recording of a real session: entering names from an e-mail, matching them with the family tree, finding a person on several pictures.
+
+### 12.1 What the Assistant Can Do
+
+| Task | Example |
+|---|---|
+| **List images** | All numbered images of a folder with title, description, numbers, rows, names and details |
+| **Find persons** | Find a person by name, place, date or reference in all images; umlauts, upper and lower case and the order of the words do not matter |
+| **Show images** | Show an image in the chat, with numbers marked in red or cut down to one person if you like |
+| **Enter names** | Enter, change or remove the names of numbers |
+| **Enter details** | Enter birth and death (date and place), note and reference of a person (see [section 7.1](#71-person-details)) |
+| **Change title and description** | Set the title and the description of an image |
+| **Undo a change** | Bring back the state before a change |
+
+The assistant does everything else itself: matching spellings, building tables, reading an e-mail, searching your family tree. The extension gives it the data from the images and saves changes the way AutoNumber would: the name list in the image is redrawn, and the file opens in AutoNumber as usual afterwards.
+
+**What the assistant cannot do:**
+
+- number photos, move or delete numbers
+- change fonts, colours, the position of the name list or other settings
+- read files outside the picture folders you chose
+
+Use AutoNumber for these, as before.
+
+### 12.2 Setting Up
+
+The extension is a so-called **MCP server**: a small program on your PC through which a chat program reaches your images. MCP is an open standard that many chat programs support, so the extension is not tied to one provider; so far it has been tried with Claude Desktop.
+
+You need:
+
+- a Windows PC on which AutoNumber runs,
+- a chat program that is **installed on the PC** and can start **local** MCP servers. An assistant that only runs in the browser cannot reach the files on your PC,
+- the file `AutoNumber.mcpb` from the [releases page](https://github.com/luni64/AutoNum/releases/latest).
+
+How an extension is added differs from program to program and changes often. So the best way is to ask your assistant itself, for example:
+
+> I want to set up the local MCP server from the file AutoNumber.mcpb in this program. How do I do that, step by step?
+
+The programs use different words for it: extension, connector, plugin, tool or MCP server. Some open the file with a double-click, in others you enter the program `autonum.exe` it contains by hand; the details are in the [README file on GitHub](https://github.com/luni64/AutoNum/blob/main/AutoNumberCli/README.md).
+
+You decide two things when setting up:
+
+- **Picture folders** ("Bilderordner"): the folders that hold your numbered images. Subfolders are included; the extension reads nothing outside them.
+- **Allow changes** ("Änderungen erlauben"): leave this switched off at first. The assistant can then only read.
+
+You can change both later in the extension's settings.
+
+### 12.3 Privacy
+
+- The extension runs on your PC and reads only in the picture folders you chose.
+- What the assistant reads or shows (names, details, titles, images) becomes part of the chat and is therefore **sent to the provider of the AI assistant**. Choose the picture folders accordingly.
+- AutoNumber itself still sends no data to the internet.
+
+### 12.4 Changes: Look First, Then Agree
+
+As long as **"Änderungen erlauben"** is switched off, the assistant cannot change anything. Switched on:
+
+1. **Preview:** The assistant first shows you what would change, with the old and the new text. Nothing is written at this point.
+2. **Agreement:** It writes the file only after you agree.
+3. **Backup:** Before every change the file is copied to the subfolder `AutoNumber-Sicherung` next to the image, with date and time in its name.
+4. **Undo:** You can ask the assistant at any time to take a change back.
+
+Also:
+
+- The assistant does not change an image that is open in AutoNumber. Close it there first.
+- A JPG is compressed anew every time it is saved. Give the assistant all changes to one image at once where possible.
+- The JPG and the PDF of the same photo are two files. A change to one does not change the other.
+- How much of the details the image shows (only the name, the life dates or everything) stays as you set it in AutoNumber. The assistant tells you when details are saved but not visible in the image.
+
+### 12.5 Examples
+
+The following requests are only examples, meant to show what is possible. No particular wording is needed: tell the assistant in your own words what you want. Folder and file names are examples too. "My pictures" means the picture folders you set up; you can also name a subfolder, such as "in the folder Bakke".
+
+#### 12.5.1 Getting an Overview
+
+> Which numbered images are in my picture folders? Give me a list with title, number of persons and how many of them have a name.
+
+> Which images still lack names? Start with those where the fewest are missing.
+
+> Create an Excel table of all persons in my pictures with the columns image, file, number, row, name, year of birth and year of death.
+
+> Are there photos that exist twice, for example as JPG and as PDF? Do the names differ between the two versions?
+
+#### 12.5.2 Finding Persons
+
+> Which pictures show Anna Bakke? Show me each one with her number marked.
+
+> Show me Ole Haugen in the picture "Familie im Garten" as a close-up.
+
+> Who is in the second row of the picture "Familie im Garten"?
+
+> Who in my pictures was born in Sogndal?
+
+> Which pictures show Anna Bakke and Lars Bakke together?
+
+> Are there persons who are spelled differently on different pictures, for example once with and once without the birth name?
+
+> There are two persons called Ole Haugen in my pictures. How can I tell them apart?
+
+#### 12.5.3 Entering Names
+
+> In the picture "Familie im Garten", enter "Kari Moen, née Lien" for number 4.
+
+> Number 7 is not Lars but Lasse Bakke. Please correct it.
+
+> I am no longer sure about number 12. Take the name out again.
+
+The assistant takes names from an e-mail or a filled-in name template (see [section 9.7](#97-name-template-for-others)) when you paste the text into the chat or attach the file:
+
+> My cousin wrote to me about the picture "Familie im Garten":
+>
+> "Hello, I had a look at the photo. Number 4 is Aunt Kari, 9 should be Sigrid Dahl, and the man with the beard, 18, is Grandfather Ole. Number 20 is probably Knut as a little boy, but I am not sure."
+>
+> Please enter the names. Mark uncertain ones with a question mark.
+
+Matching two versions whose numbers do not agree works as well:
+
+> I renumbered the photo "Schulklasse"; the file is Schulklasse_neu_num.jpg. The names are still in the old file Schulklasse_num.jpg, but with different numbers. Transfer the names to the new file by the positions of the persons, and show me the matching first.
+
+#### 12.5.4 Adding Details
+
+> For number 3 in the picture "Familie im Garten" enter: born 2.3.1887 in Sogndal, died 1961 in Bergen, sister of Lars Bakke.
+
+> I am attaching an extract from my family tree (GEDCOM file). Add birth and death dates and the reference from the family tree to the persons in the picture "Familie im Garten". Ask me when more than one person fits, and enter nothing that is not in the family tree.
+
+> Which persons in my pictures still have no birth date?
+
+> Check the life dates in the picture "Familie im Garten": do the ages of the persons fit a photo taken around 1910?
+
+> The death date of number 7 is uncertain. Change it to "vor 1930".
+
+#### 12.5.5 Title and Description
+
+> Suggest a title and a short description for the picture "Familie im Garten": occasion, place, approximate year and who is shown. Enter them only when I agree.
+
+> Add to the description of the picture that the photo comes from the estate of Ingrid Haugen.
+
+#### 12.5.6 Passing On and Asking
+
+> What is still open in the picture "Familie im Garten"? Put together the questions I should ask my aunt on my next visit.
+
+> Make a list of all pictures that show Ole Haugen, with title and number, to paste into my family chronicle.
+
+#### 12.5.7 Undoing
+
+> Undo the last change to the picture "Familie im Garten".
+
+> Which earlier states exist of the picture "Familie im Garten"?
+
+#### 12.5.8 Ready-Made Requests
+
+The extension comes with three ready-made requests (in German) that you only have to send. Where to find them depends on the chat program, usually in a menu at the input field:
+
+- **"Namensliste als Tabelle":** all persons of a folder as an Excel table
+- **"Wer ist noch unbekannt?":** the numbers without a name, per image
+- **"Person auf den Bildern suchen":** find a person and show them in the pictures
+
+### 12.6 How a Change Goes
+
+An example with the e-mail from 5.3. The assistant's wording differs from case to case.
+
+**You:** My cousin wrote to me about the picture "Familie im Garten": "Number 4 is Aunt Kari, 9 should be Sigrid Dahl, and the man with the beard, 18, is Grandfather Ole." Please enter the names.
+
+**Assistant:** I found the picture: Familie_im_Garten_num.jpg, 24 persons. I would enter the following:
+
+| No. | now | new |
+|---|---|---|
+| 4 | (empty) | Kari Moen |
+| 9 | (empty) | Sigrid Dahl |
+| 18 | (empty) | Ole Haugen |
+
+For numbers 4 and 18 the e-mail gives only the first name. The picture already has "Johan Moen" and "Olav Haugen", so I assumed the surnames Moen and Haugen. Is that right, and shall I enter the names?
+
+**You:** Yes, that is right. Please enter them.
+
+**Assistant:** Done. The name list in the picture has been redrawn. The earlier state is in the folder AutoNumber-Sicherung; tell me if I should take the change back.
+
+### 12.7 Tips
+
+- **Say where the information comes from.** The assistant should enter only what you give it or what your records say, and guess nothing. If in doubt, ask it explicitly to check back with you when something is unclear.
+- **Read the preview.** It shows every old and new text. This is the moment when a mistake is easiest to correct.
+- **Mark uncertain information.** Dates are free text: "um 1854" (about 1854), "vor 1860" (before 1860) or a question mark after a name stay exactly as entered.
+- **Same names:** mother and daughter or father and son often carry the same name. A search hit is a match of the name, not proof that it is the same person. Details and the reference from the family tree program help to tell them apart.
+- **One image after the other.** With many changes this keeps the preview manageable.
+
+### 12.8 If Something Does Not Work
+
+**The assistant finds no images.**
+Check the picture folders in the extension's settings. Only JPG and PDF files saved with AutoNumber are found; a photo without numbers has to be numbered in AutoNumber first.
+
+**The assistant reports that changes are switched off.**
+Switch on **"Änderungen erlauben"** in the extension's settings.
+
+**The assistant reports that the file is open in AutoNumber.**
+Close the image in AutoNumber and ask the assistant to try again.
+
+**The names or details entered do not appear in the image.**
+The name list is hidden for this image, or "Nur Name" or "Lebensdaten" is chosen under **Details**. The information is saved; change the display in AutoNumber (see [Chapter 7](#7-name-list)).
+
+**A very old image cannot be changed or shown.**
+Files from very early AutoNumber versions do not contain the original photo. Open such a file once in AutoNumber and save it again.
+
+**A change was wrong.**
+Ask the assistant to undo it. The earlier states are also ordinary files in the subfolder `AutoNumber-Sicherung`.
+
+---
+
+## 13. Tips for Genealogy Research
 
 - Finish working on the photo before entering names: first the **orientation** (rotate), then set up **row mode** if needed and fine-tune the number label positions. Row mode and label positions can still be changed later, but it's more efficient to do this before assigning names.
 - Use the **image ID** for references (archive, album page, source).
@@ -584,7 +785,7 @@ Note:
 
 ---
 
-## 13. Frequently Asked Questions (FAQ)
+## 14. Frequently Asked Questions (FAQ)
 
 **Faces weren't detected – what now?**
 - Check the orientation and image quality.
@@ -603,7 +804,7 @@ Note:
 
 ---
 
-## 14. Installation
+## 15. Installation
 
 AutoNumber is available for download on the [GitHub releases page](https://github.com/luni64/AutoNum/releases). Each version offers two download options:
 
@@ -614,9 +815,9 @@ Both options contain the same program version – which one you choose is purely
 
 ---
 
-## 15. Appendix
+## 16. Appendix
 
-### 15.1 Keyboard and Mouse Quick Reference
+### 16.1 Keyboard and Mouse Quick Reference
 
 | Action | Control |
 |---|---|
@@ -629,13 +830,13 @@ Both options contain the same program version – which one you choose is purely
 | Tilt row boundary | Drag an endpoint |
 | Save | Ctrl+S |
 
-### 15.2 Version Note
+### 16.2 Version Note
 
 This manual describes AutoNumber V2.6. It will be extended with more screenshots and examples as needed.
 
 ---
 
-## 16. Image Credits
+## 17. Image Credits
 
 The example photos in this manual are historical photographs from Wikimedia Commons. They are in the public domain because the photographer died more than 70 years ago, or because the photograph was taken anonymously more than 100 years ago; for the banner picture, the archive that holds it knows of no copyright restrictions. For the manual they were edited with AutoNumber: numbers, names and texts were added, and some pictures are cropped.
 

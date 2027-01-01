@@ -28,7 +28,7 @@ Fertige Builds gibt es auf der [Releases-Seite](https://github.com/luni64/AutoNu
 - **ZIP-Archiv** herunterladen, entpacken und `AutoNumber.exe` starten — keine Installation nötig, oder
 - **Setup-Installer** herunterladen und ausführen.
 
-Details siehe [Kapitel 14 im Handbuch](https://autonumber.niggl-schlagbauer.de/#14-installation).
+Details siehe [Kapitel 15 im Handbuch](https://autonumber.niggl-schlagbauer.de/#15-installation).
 
 Benötigt wird das **.NET 8.0**-Runtime; falls die automatische Installation fehlschlägt, steht sie auf [Microsofts Website](https://dotnet.microsoft.com/de-de/download/dotnet/8.0) zum manuellen Download bereit.
 

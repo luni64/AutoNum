@@ -15,8 +15,6 @@ docs_dir: docs/Manual
 nav:
   - Handbuch: index.md
   - English Manual: MANUAL_EN.md
-  - KI-Assistent: KI-ASSISTENT.md
-  - AI Assistant: AI_ASSISTANT_EN.md
   - Changelog: CHANGELOG.md
   # External link: always points at the newest GitHub release (download page)
   - Installation: https://github.com/luni64/AutoNum/releases/latest
